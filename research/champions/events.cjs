@@ -6,10 +6,11 @@ const keys=['win','other','hit','multi','twice','weak','friendlyKO','policy','gi
   'revive','firstSwap','flash','blocked','justified','four','late','simple','commander','amp','exit',
   'song','perish','boostedKO','active','chain','recipe','finish','mega','holdMax','iceDouble','shed',
   'direct','policyGift','assist','triple','boostCopy'];
-if(keys.length>52) throw Error('Too many flags');
-const value=Object.fromEntries(keys.map((k,i)=>[k,2**i]));
+const extraKeys=['armor','healed','smash'];
+if(keys.length+extraKeys.length>53) throw Error('Too many flags');
+const value=Object.fromEntries(keys.concat(extraKeys).map((k,i)=>[k,2**i]));
 const has=(v,k)=>Math.floor(v/value[k])%2===1;
-function classify(g,p) {
+function observed(g,p) {
   const e=new Set();
   const add=k=>e.add(k);
   const is=k=>e.has(k);
@@ -59,6 +60,7 @@ function classify(g,p) {
     if(kind==='-start'&&partner(who)&&detail==='move: Octolock'&&partner(actor)&&who!==actor) add('octo');
     if(kind==='-ability'&&partner(who)) {
       currentAbility.set(who,detail);
+      if(detail==='Weak Armor'&&partner(actor)&&actor!==who)add('armor');
       if(detail==='Simple'&&partner(actor)&&who!==actor&&move==='Simple Beam')add('simple');
       if(detail==='Justified'&&partner(actor)&&who!==actor) {
         add('justified');if(++just>=4)add('four');
@@ -78,6 +80,7 @@ function classify(g,p) {
     if (kind==='-enditem' && partner(who) && detail==='Weakness Policy' && !arg && partner(actor)&&who!==actor)add('policy');
     if(kind==='-supereffective'&&partner(who)&&partner(actor)&&actor!==who)add('weak');
     if(kind==='-heal'&&partner(who)&&line.includes('Revival Blessing'))add('revive');
+    if(kind==='-heal'&&partner(who)&&move==='Fling'&&partner(actor)&&actor!==who&&arg.includes('Berry'))add('healed');
     if(['-boost','-unboost','-setboost'].includes(kind)&&partner(who)) {
       const n=(kind==='-unboost'?-1:1)*Number(arg);
       const s=stage(who);
@@ -89,6 +92,7 @@ function classify(g,p) {
         if(!ticks.has(turn))ticks.set(turn,new Set());
         ticks.get(turn).add(detail);
       }
+      if(move==='Shell Smash'&&actor===who&&detail==='spa'&&n>0)add('smash');
       if(s.atk===6)add('holdMax');
     }
     if(kind==='-copyboost'&&partner(who)&&partner(detail)) {
@@ -154,6 +158,12 @@ function classify(g,p) {
     is('amp')||is('late')||is('double')&&is('revive'))add('chain');
   if(is('copyKO')||is('iceDouble')||is('blocked')||is('repeated')&&is('storm')||
     is('direct')&&is('four'))add('finish');
-  return [...e].reduce((mask,k)=>mask+value[k],0);
+  return e;
 }
-module.exports={keys,value,has,classify};
+function encode(e) {
+  const mask=[...e].reduce((acc,k)=>acc+value[k],0);
+  if(!Number.isSafeInteger(mask))throw Error('Unknown event or unsafe integer');
+  return mask;
+}
+function classify(g,p) {return encode(observed(g,p));}
+module.exports={keys,extraKeys,value,has,observed,encode,classify};

@@ -1,6 +1,6 @@
 'use strict';
 const path=require('node:path');
-const {keys,has}=require('./events.cjs');
+const {keys,has,extraKeys}=require('./events.cjs');
 const {list}=require('./teams.cjs');
 const {comparisons}=require('./comparisons.cjs');
 const {schedules}=require('./field.cjs');
@@ -67,7 +67,7 @@ function events(d,mode) {
   const i=d.modes.indexOf(mode);
   if(i<0)throw Error('Missing '+mode);
   const counts={other:0,helped:0,winHelped:0};
-  const tracked=keys.slice(2);
+  const tracked=keys.slice(2).concat(extraKeys);
   for(const k of tracked){counts[k]=0;counts[winName(k)]=0;}
   for(const row of d.games.flat()){
     const v=row[i],w=v&1;
