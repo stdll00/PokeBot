@@ -1,0 +1,64 @@
+# Species | Item | Ability | Tera | Nature | EVs (HP/Atk/Def/SpA/SpD/Spe) | moves
+Incineroar|Safety Goggles|Intimidate|Ghost|Adamant|252 116 4 0 76 60|fakeout,knockoff,flareblitz,partingshot
+Gholdengo|Life Orb|Good as Gold|Steel|Modest|4 0 0 252 0 252|makeitrain,shadowball,protect,nastyplot
+Archaludon|Assault Vest|Stamina|Fairy|Modest|252 0 4 252 0 0|electroshot,flashcannon,bodypress,dracometeor
+Sneasler|White Herb|Unburden|Flying|Jolly|4 252 0 0 0 252|closecombat,direclaw,acrobatics,protect
+Dragonite|Loaded Dice|Multiscale|Steel|Adamant|4 252 0 0 0 252|scaleshot,extremespeed,haze,protect
+Rillaboom|Assault Vest|Grassy Surge|Fire|Adamant|252 116 4 0 76 60|fakeout,grassyglide,woodhammer,highhorsepower
+Ursaluna-Bloodmoon|Life Orb|Mind's Eye|Normal|Modest|4 0 0 252 0 252|earthpower,hypervoice,bloodmoon,protect
+Annihilape|Choice Scarf|Defiant|Fire|Jolly|252 4 0 0 0 252|ragefist,closecombat,finalgambit,uturn
+Pelipper|Focus Sash|Drizzle|Ghost|Timid|4 0 0 252 0 252|weatherball,hurricane,tailwind,wideguard
+Amoonguss|Sitrus Berry|Regenerator|Water|Bold|244 0 156 0 108 0|ragepowder,spore,pollenpuff,protect
+Ursaluna|Flame Orb|Guts|Normal|Brave|252 252 0 0 4 0|facade,headlongrush,earthquake,protect
+Whimsicott|Focus Sash|Prankster|Dark|Timid|4 0 0 252 0 252|tailwind,moonblast,encore,sunnyday
+Kingambit|Black Glasses|Defiant|Dark|Adamant|252 252 0 0 4 0|suckerpunch,kowtowcleave,ironhead,protect
+Indeedee|Focus Sash|Psychic Surge|Psychic|Timid|4 0 0 252 0 252|expandingforce,dazzlinggleam,trickroom,imprison
+Volcarona|Covert Cloak|Flame Body|Grass|Modest|4 0 0 252 0 252|heatwave,quiverdance,gigadrain,protect
+Basculegion|Choice Band|Swift Swim|Water|Adamant|0 252 4 0 0 252|lastrespects,wavecrash,aquajet,flipturn
+Garchomp|Clear Amulet|Rough Skin|Ground|Jolly|4 252 0 0 0 252|earthquake,stompingtantrum,dragonclaw,protect
+Indeedee-F|Psychic Seed|Psychic Surge|Fairy|Relaxed|252 0 252 0 4 0|followme,trickroom,helpinghand,psychic
+Ninetales-Alola|Light Clay|Snow Warning|Fire|Timid|4 0 0 252 0 252|blizzard,freezedry,auroraveil,protect
+Dondozo|Leftovers|Unaware|Dragon|Adamant|4 252 0 0 0 252|wavecrash,earthquake,orderup,protect
+Maushold|Wide Lens|Friend Guard|Ghost|Jolly|4 252 0 0 0 252|followme,protect,taunt,populationbomb
+Electabuzz|Eviolite|Vital Spirit|Ghost|Timid|148 0 100 4 4 252|followme,protect,electroweb,taunt
+Torkoal|Charcoal|Drought|Fire|Quiet|252 0 0 252 4 0|eruption,weatherball,earthpower,protect
+Sinistcha|Sitrus Berry|Hospitality|Fire|Calm|236 0 52 0 220 0|matchagotcha,ragepowder,trickroom,lifedew
+Primarina|Throat Spray|Liquid Voice|Steel|Modest|252 0 0 252 4 0|hypervoice,moonblast,protect,haze
+Tyranitar|Assault Vest|Sand Stream|Flying|Adamant|252 252 0 0 4 0|rockslide,knockoff,lowkick,icepunch
+Talonflame|Covert Cloak|Gale Wings|Ghost|Jolly|4 252 0 0 0 252|tailwind,willowisp,flareblitz,bravebird
+Porygon2|Eviolite|Download|Fighting|Modest|252 0 28 204 20 4|trickroom,recover,icebeam,thunderbolt
+Tatsugiri|Choice Scarf|Commander|Water|Timid|0 0 0 252 4 252|muddywater,dracometeor,icywind,dragonpulse
+Typhlosion-Hisui|Choice Scarf|Blaze|Fire|Modest|4 0 0 252 0 252|eruption,shadowball,heatwave,overheat
+Armarouge|Power Herb|Flash Fire|Psychic|Modest|4 0 0 252 0 252|expandingforce,heatwave,meteorbeam,trickroom
+Farigiraf|Throat Spray|Armor Tail|Fairy|Quiet|252 0 0 252 4 0|trickroom,hypervoice,protect,psychic
+Dragapult|Choice Band|Clear Body|Dragon|Adamant|4 252 0 0 0 252|dragondarts,phantomforce,uturn,psychicfangs
+Murkrow|Eviolite|Prankster|Ghost|Calm|244 0 12 0 192 60|tailwind,haze,foulplay,taunt
+Grimmsnarl|Light Clay|Prankster|Ghost|Careful|244 0 148 0 116 0|spiritbreak,lightscreen,reflect,partingshot
+Gallade|Clear Amulet|Sharpness|Fighting|Brave|252 252 4 0 0 0|sacredsword,psychocut,trickroom,wideguard
+Corviknight|Sitrus Berry|Mirror Armor|Dragon|Adamant|252 76 4 0 92 84|bravebird,ironhead,tailwind,protect
+Excadrill|Focus Sash|Sand Rush|Ground|Jolly|0 252 0 0 4 252|ironhead,protect,highhorsepower,earthquake
+Magmar|Eviolite|Vital Spirit|Ghost|Modest|252 0 196 12 4 44|followme,heatwave,willowisp,protect
+Weezing-Galar|Choice Specs|Neutralizing Gas|Fairy|Modest|116 0 4 196 116 76|strangesteam,sludgebomb,dazzlinggleam,flamethrower
+Baxcalibur|Loaded Dice|Thermal Exchange|Poison|Adamant|12 252 12 0 28 204|protect,iciclespear,iceshard,scaleshot
+Kommo-o|Throat Spray|Soundproof|Steel|Timid|196 0 12 76 4 220|protect,clangingscales,clangoroussoul,flamethrower
+Kilowattrel|Focus Sash|Competitive|Electric|Timid|0 0 0 252 4 252|airslash,tailwind,thunderbolt,protect
+Hatterene|Life Orb|Magic Bounce|Psychic|Quiet|212 0 44 252 0 0|dazzlinggleam,trickroom,expandingforce,protect
+Gothitelle|Sitrus Berry|Shadow Tag|Dark|Sassy|252 0 116 0 140 0|fakeout,protect,psychic,trickroom
+Hydreigon|Choice Specs|Levitate|Steel|Timid|4 0 0 252 0 252|dracometeor,darkpulse,snarl,flashcannon
+Glimmora|Power Herb|Toxic Debris|Grass|Modest|4 0 0 252 0 252|earthpower,sludgebomb,spikyshield,meteorbeam
+Lilligant-Hisui|Focus Sash|Chlorophyll|Ghost|Jolly|0 252 4 0 0 252|afteryou,closecombat,sleeppowder,leafblade
+Meowscarada|Focus Sash|Overgrow|Grass|Jolly|4 252 0 0 0 252|flowertrick,knockoff,protect,tripleaxel
+Politoed|Leftovers|Drizzle|Grass|Calm|252 0 60 4 76 116|protect,weatherball,icywind,helpinghand
+Milotic|Safety Goggles|Competitive|Grass|Bold|252 0 196 36 4 20|scald,protect,haze,icywind
+Smeargle|Focus Sash|Moody|Ghost|Jolly|252 0 4 0 0 252|spore,followme,fakeout,wideguard
+Zoroark-Hisui|Choice Specs|Illusion|Normal|Timid|4 0 0 252 0 252|hypervoice,shadowball,icywind,flamethrower
+Gastrodon|Leftovers|Storm Drain|Fire|Quiet|252 0 4 252 0 0|earthpower,protect,icebeam,clearsmog
+Pawmot|Focus Sash|Natural Cure|Electric|Jolly|4 252 0 0 0 252|closecombat,doubleshock,fakeout,protect
+Clefairy|Eviolite|Friend Guard|Water|Sassy|252 0 140 0 116 0|followme,helpinghand,moonblast,protect
+Arcanine-Hisui|Choice Band|Intimidate|Normal|Adamant|52 196 0 0 28 228|flareblitz,rockslide,extremespeed,headsmash
+Gengar|Focus Sash|Cursed Body|Ghost|Timid|4 0 0 252 0 252|shadowball,sludgebomb,icywind,taunt
+Sylveon|Pixie Plate|Pixilate|Fire|Modest|252 0 4 252 0 0|hypervoice,quickattack,shadowball,protect
+Weavile|Focus Sash|Pressure|Ghost|Jolly|4 252 0 0 0 252|fakeout,tripleaxel,knockoff,protect
+Gardevoir|Choice Scarf|Telepathy|Fairy|Timid|4 0 0 252 0 252|dazzlinggleam,psychic,moonblast,shadowball
+Magnezone|Choice Specs|Sturdy|Electric|Modest|252 0 4 252 0 0|thunderbolt,flashcannon,electroweb,voltswitch
+Slaking|Clear Amulet|Truant|Normal|Adamant|4 252 0 0 0 252|doubleedge,highhorsepower,knockoff,protect

@@ -33,6 +33,9 @@ function rank(p,t,m,spread,tera) {
       break;
     case 'expandingforce': if (psy) bp *= 1.5; break;
     case 'electroshot': bp *= rain ? 1.5 : .65; break;
+    case 'dragondarts': if (!spread) bp *= 2; break;
+    case 'doubleshock': if (!p.hasType('Electric')) return 0; break;
+    case 'finalgambit': if (!t.hasType('Ghost')) return Math.min(p.hp,t.hp)/t.maxhp + (p.hp>=t.hp ? .25 : 0); break;
     case 'beatup': bp = 13 * p.side.pokemonLeft; break;
     case 'storedpower': case 'powertrip': bp = 20*(1+Object.values(p.boosts).reduce((s,v)=>s+Math.max(0,v),0)); break;
     case 'fling': if (!p.item) return 0; bp = 10; break;
@@ -58,6 +61,7 @@ function rank(p,t,m,spread,tera) {
       if (m.multihit) bp *= Array.isArray(m.multihit) ? p.hasAbility('skilllink') ? 5 : p.hasItem('loadeddice') ? 4.5 : 3 : m.multihit;
   }
   if (m.flags.sound && p.hasAbility('liquidvoice')) type = 'Water';
+  if (type === 'Normal' && p.hasAbility('pixilate')) {type='Fairy';bp*=1.2;}
   if (type === 'Normal' && p.hasAbility('galvanize')) { type = 'Electric'; bp *= 1.2; }
   if (priority > 0 && p.side !== t.side && ((psy && t.isGrounded()) || protectedFromPriority(t))) return 0;
   const bypassGhost = ['Normal','Fighting'].includes(type) && p.hasAbility(['mindseye','scrappy']);
@@ -96,9 +100,9 @@ function rank(p,t,m,spread,tera) {
 
 function attack(s,i,skip,tera=false,forecast) {
   const p = forecast || s.active[i];
-  if (!p?.hp) return 'pass';
+  if (!p?.hp || p.volatiles.commanding) return 'pass';
   const mate = s.active[1-i];
-  const foes = s.foe.active.filter(t=>t?.hp);
+  const foes = s.foe.active.filter(t=>t?.hp && !t.volatiles.commanding);
   const options = s.activeRequest.active[i].moves.filter(x=>!x.disabled);
   let best = -Infinity, choice;
   for (const option of options) {
