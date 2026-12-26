@@ -74,10 +74,13 @@ pivotTeam[0].moves[2] = 'Volt Switch';
 const pivot = {id:'pivot',team:pivotTeam,packed:pack(pivotTeam)};
 module.exports = {formatid, plans, pack, pivot};
 if (require.main === module) {
-  const plan = [pivot,...plans].find(p=>p.id === process.argv[2]);
+  const six = {id:'six',team:['tree','bug','lamp','bell','ghost','dragon'].map(k=>makeSet(sets[k]))};
+  pack(six.team);
+  const choices = [...plans,pivot,six];
+  const plan = choices.find(p=>p.id === process.argv[2]);
   if (plan) {
     const team = plan.team.map(set=>({...set,name:set.species,gender:''}));
     console.log(Teams.export(team).replace(/ +$/gm,'').trim());
   }
-  else console.log([...plans,pivot].map(p=>p.id + ' ' + p.team.map(s=>s.species).join(' / ')).join('\n'));
+  else console.log(choices.map(p=>p.id + ' ' + p.team.map(s=>s.species).join(' / ')).join('\n'));
 }
