@@ -20,6 +20,10 @@
 
 ## ルールと相手
 
+[全ペアの月別同居率](pairs.csv) ｜ [点数と対照の読み方](METHOD.md) ｜ [メカニクスの確認](mechanics.test.cjs)
+
+同居率表の slots は構築データ順の2枠。装備したメガストーンによる形態を equipped=1 とし、メガ前の表記も別行で残した。形態間の値は足し合わせない。きずなへんげのシミュレータ内の別名 Greninja-Bond は統計の Greninja に対応させる。8〜11月にヘイラッシャ、シャリタツ、カラミンゴは収録されていない。
+
 [ルールと型のチェック](rules.cjs) ｜ [相手の型](sets.csv) ｜ [選出一覧](field.csv) ｜ [行動の決め方](actions.cjs)
 
 - @pkmn/sim と @pkmn/mods をともに0.11.3に固定。`champions` に収録された `gen9championsvgc2026regmd` を使う。レベル50、能力ポイントは1能力32まで、計66。双方とも6匹を TeamValidator で検証し、最初の4匹を決めた順で選出する。登録用に付ける残り2匹は戦わない。
@@ -36,6 +40,7 @@
 ```bash
 cd research/champions
 npm ci --ignore-scripts
+node --test mechanics.test.cjs
 node teams.cjs
 node teams.cjs V002 bond
 node teams.cjs V001 stack 6
@@ -48,6 +53,10 @@ node play.cjs V006 S002 swap 1
 node play.cjs V007 S001 after 1
 RESUME=1 node run.cjs screen /tmp/champ-screen
 RESUME=1 node run.cjs test /tmp/champ-test
+node summary.cjs screen /tmp/champ-screen /tmp/preview
+node summary.cjs test /tmp/champ-test /tmp/test
+# 使用統計をダウンロード済みの場合
+node pairs.cjs /tmp/champ-stats /tmp/pairs.csv
 ```
 
 対戦には同梱の表を使う。[使用統計](usage.cjs)から相手を作り直す場合は `node usage.cjs /tmp/champ-stats --download`、`node field.cjs /tmp/champ-stats /tmp`。対戦の中間結果は出力先の .progress に8組単位で書く。条件を変えた再試行では出力先を替える。

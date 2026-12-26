@@ -69,7 +69,7 @@ function schedule(phase,options=settings[phase]) {
     opponent:{...board,aware:!!(k%2)},seed,
   }))}));
 }
-module.exports={play,schedule,settings};
+module.exports={logOf,play,schedule,settings};
 if(require.main===module) {
   const [id,board,mode,k='1']=process.argv.slice(2);
   const row=list().find(p=>p.id===id);

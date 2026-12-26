@@ -126,7 +126,7 @@ function transfer(b,p,a) {
     if(['bulk','fort','coach'].includes(m)&&!g.activeMoveActions&&can(s,armor,'bulkup'))a[armor]='move bulkup';
     if(m==='coach'&&g.hasAbility('flashfire')) {
       if(allyName(helper)==='Gengar')a[other]=replacement(s,other,'Pawmot')||a[other];
-      if(can(s,other,'coaching')&&g.boosts.atk<3)a[other]='move coaching';
+      if(can(s,other,'coaching')&&g.boosts.atk<3)a[other]='move coaching -'+(armor+1);
     }
   }
 }
