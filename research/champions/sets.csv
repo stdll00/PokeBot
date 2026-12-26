@@ -1,0 +1,73 @@
+name,species,item,ability,profile,moves
+Sneasler,Sneasler,White Herb,Unburden,Adamant:2/32/0/0/0/32,Close Combat|Protect|Dire Claw|Fake Out
+Rillaboom,Rillaboom,Miracle Seed,Grassy Surge,Adamant:24/32/1/0/1/8,Fake Out|Grassy Glide|Wood Hammer|High Horsepower
+Kingambit,Kingambit,Chople Berry,Defiant,Adamant:32/32/0/0/2/0,Kowtow Cleave|Sucker Punch|Iron Head|Protect
+Incineroar,Incineroar,Sitrus Berry,Intimidate,Careful:28/0/2/0/10/26,Fake Out|Parting Shot|Flare Blitz|Darkest Lariat
+Basculegion,Basculegion,Life Orb,Adaptability,Jolly:2/32/0/0/0/32,Last Respects|Aqua Jet|Wave Crash|Protect
+Charizard-Mega-Y,Charizard,Charizardite Y,Blaze,Modest:2/0/0/32/0/32,Heat Wave|Protect|Weather Ball|Solar Beam
+Garchomp,Garchomp,Choice Scarf,Rough Skin,Adamant:2/32/0/0/0/32,Dragon Claw|Rock Slide|Earthquake|Stomping Tantrum
+Whimsicott,Whimsicott,Focus Sash,Prankster,Timid:2/0/0/32/0/32,Tailwind|Moonblast|Encore|Protect
+Indeedee-F,Indeedee-F,Rocky Helmet,Psychic Surge,Bold:32/0/32/0/2/0,Follow Me|Psychic|Helping Hand|Trick Room
+Salamence-Mega,Salamence,Salamencite,Intimidate,Timid:2/0/0/32/0/32,Protect|Hyper Voice|Draco Meteor|Tailwind
+Floette-Mega,Floette-Eternal,Floettite,Flower Veil,Modest:10/0/25/16/0/15,Protect|Dazzling Gleam|Moonblast|Calm Mind
+Farigiraf,Farigiraf,Sitrus Berry,Armor Tail,Calm:31/0/15/0/20/0,Trick Room|Helping Hand|Psychic|Protect
+Archaludon,Archaludon,Leftovers,Stamina,Modest:2/0/0/32/0/32,Electro Shot|Protect|Dragon Pulse|Flash Cannon
+Raichu-Mega-Y,Raichu,Raichunite Y,Lightning Rod,Timid:2/0/0/32/0/32,Zap Cannon|Focus Blast|Protect|Fake Out
+Pelipper,Pelipper,Sitrus Berry,Drizzle,Timid:2/0/0/32/0/32,Hurricane|Weather Ball|Wide Guard|Tailwind
+Gholdengo,Gholdengo,Life Orb,Good as Gold,Modest:2/0/0/32/0/32,Make It Rain|Shadow Ball|Protect|Nasty Plot
+Staraptor-Mega,Staraptor,Staraptite,Intimidate,Jolly:29/1/0/0/4/32,Close Combat|Protect|Brave Bird|Tailwind
+Milotic,Milotic,Leftovers,Competitive,Calm:32/0/17/8/5/4,Protect|Scald|Ice Beam|Muddy Water
+Sinistcha,Sinistcha,Colbur Berry,Hospitality,Bold:32/0/14/0/19/1,Matcha Gotcha|Rage Powder|Protect|Trick Room
+Sylveon,Sylveon,Fairy Feather,Pixilate,Modest:7/0/32/20/0/7,Hyper Voice|Detect|Quick Attack|Hyper Beam
+Volcarona,Volcarona,Grassy Seed,Flame Body,Modest:32/0/4/5/1/24,Protect|Struggle Bug|Rage Powder|Quiver Dance
+Golisopod-Mega,Golisopod,Golisopite,Emergency Exit,Adamant:32/32/0/0/2/0,Leech Life|Iron Head|Protect|Sucker Punch
+Froslass-Mega,Froslass,Froslassite,Cursed Body,Timid:2/0/0/32/0/32,Blizzard|Protect|Shadow Ball|Aurora Veil
+Gengar-Mega,Gengar,Gengarite,Cursed Body,Timid:2/0/0/32/0/32,Shadow Ball|Protect|Sludge Bomb|Perish Song
+Garchomp-Mega-Z,Garchomp,Garchompite Z,Rough Skin,Modest:2/0/0/32/0/32,Protect|Power Gem|Earth Power|Draco Meteor
+Primarina,Primarina,Leftovers,Liquid Voice,Modest:22/0/24/4/0/16,Protect|Hyper Voice|Moonblast|Calm Mind
+Delphox-Mega,Delphox,Delphoxite,Blaze,Timid:10/0/9/15/0/32,Protect|Heat Wave|Nasty Plot|Psychic
+Gardevoir-Mega,Gardevoir,Gardevoirite,Trace,Timid:2/0/0/32/0/32,Hyper Voice|Protect|Expanding Force|Thunderbolt
+Armarouge,Armarouge,Focus Sash,Flash Fire,Modest:2/0/0/32/0/32,Expanding Force|Armor Cannon|Wide Guard|Protect
+Arcanine-Hisui,Arcanine-Hisui,Focus Sash,Rock Head,Jolly:2/32/0/0/0/32,Flare Blitz|Protect|Head Smash|Extreme Speed
+Tyranitar-Mega,Tyranitar,Tyranitarite,Sand Stream,Jolly:18/16/0/0/0/32,Rock Slide|Protect|Knock Off|Dragon Dance
+Kommo-o,Kommo-o,Life Orb,Soundproof,Modest:2/0/0/32/0/32,Clanging Scales|Protect|Aura Sphere|Clangorous Soul
+Politoed,Politoed,Sitrus Berry,Drizzle,Quiet:12/0/30/24/0/0,Protect|Weather Ball|Muddy Water|Ice Beam
+Excadrill,Excadrill,Focus Sash,Sand Rush,Adamant:2/32/0/0/0/32,Protect|Iron Head|High Horsepower|Rock Slide
+Dragonite-Mega,Dragonite,Dragoninite,Multiscale,Modest:2/0/0/32/0/32,Dragon Pulse|Protect|Tailwind|Heat Wave
+Basculegion-F,Basculegion-F,Focus Sash,Swift Swim,Modest:2/0/0/32/0/32,Shadow Ball|Muddy Water|Ice Beam|Protect
+Venusaur,Venusaur,Focus Sash,Chlorophyll,Modest:2/0/0/32/0/32,Sludge Bomb|Protect|Leaf Storm|Sleep Powder
+Grimmsnarl,Grimmsnarl,Light Clay,Prankster,Careful:32/0/19/0/15/0,Light Screen|Reflect|Parting Shot|Spirit Break
+Indeedee,Indeedee,Focus Sash,Psychic Surge,Timid:2/0/0/32/0/32,Expanding Force|Trick Room|Imprison|Hyper Voice
+Raichu-Mega-X,Raichu,Raichunite X,Lightning Rod,Jolly:30/0/4/0/0/32,Fake Out|Volt Tackle|Volt Switch|Feint
+Metagross-Mega,Metagross,Metagrossite,Clear Body,Jolly:2/32/0/0/0/32,Psychic Fangs|Protect|Stomping Tantrum|Steel Roller
+Torkoal,Torkoal,Charcoal,Drought,Quiet:32/0/0/32/2/0,Eruption|Protect|Weather Ball|Heat Wave
+Glimmora,Glimmora,Focus Sash,Toxic Debris,Modest:2/0/0/32/0/32,Power Gem|Earth Power|Sludge Bomb|Spiky Shield
+Blastoise-Mega,Blastoise,Blastoisinite,Torrent,Modest:2/0/0/32/0/32,Water Spout|Dark Pulse|Aura Sphere|Protect
+Camerupt-Mega,Camerupt,Cameruptite,Solid Rock,Quiet:32/0/2/32/0/0,Earth Power|Protect|Heat Wave|Ancient Power
+Annihilape,Annihilape,Choice Scarf,Defiant,Jolly:2/32/0/0/0/32,Close Combat|Rage Fist|Ice Punch|Drain Punch
+Swampert-Mega,Swampert,Swampertite,Torrent,Adamant:2/32/0/0/0/32,Protect|Wave Crash|Ice Punch|High Horsepower
+Maushold,Maushold,Wide Lens,Friend Guard,Jolly:2/32/0/0/0/32,Follow Me|Protect|Population Bomb|Encore
+Glimmora-Mega,Glimmora,Glimmoranite,Toxic Debris,Timid:2/0/0/32/0/32,Power Gem|Sludge Bomb|Earth Power|Spiky Shield
+Tyranitar,Tyranitar,Shuca Berry,Sand Stream,Jolly:2/32/0/0/0/32,Rock Slide|Knock Off|Protect|Ice Punch
+Scovillain-Mega,Scovillain,Scovillainite,Chlorophyll,Bold:32/0/15/0/19/0,Rage Powder|Protect|Overheat|Giga Drain
+Drampa,Drampa,Life Orb,Cloud Nine,Modest:26/0/0/32/0/8,Protect|Flamethrower|Dragon Pulse|Earth Power
+Hatterene,Hatterene,Life Orb,Magic Bounce,Quiet:32/0/2/32/0/0,Dazzling Gleam|Trick Room|Expanding Force|Protect
+Pyroar-Mega,Pyroar,Pyroarite,Rivalry,Timid:2/0/0/32/0/32,Heat Wave|Protect|Overheat|Solar Beam
+Hydreigon,Hydreigon,Choice Scarf,Levitate,Modest:2/0/0/32/0/32,Dark Pulse|Draco Meteor|Snarl|Earth Power
+Absol-Mega-Z,Absol,Absolite Z,Super Luck,Jolly:2/32/0/0/0/32,Night Slash|Close Combat|Protect|Shadow Claw
+Ninetales-Alola,Ninetales-Alola,Focus Sash,Snow Warning,Timid:2/0/0/32/0/32,Blizzard|Freeze-Dry|Protect|Aurora Veil
+Hippowdon,Hippowdon,Leftovers,Sand Stream,Careful:32/0/6/0/28/0,Protect|High Horsepower|Yawn|Stone Edge
+Talonflame,Talonflame,Sharp Beak,Gale Wings,Jolly:2/32/0/0/0/32,Tailwind|Flare Blitz|Protect|Brave Bird
+Toxapex,Toxapex,Leftovers,Regenerator,Bold:32/0/18/0/16/0,Toxic|Infestation|Baneful Bunker|Wide Guard
+Gengar,Gengar,Focus Sash,Cursed Body,Quiet:32/0/2/32/0/0,Trick Room|Shadow Ball|Sludge Bomb|Destiny Bond
+Blaziken-Mega,Blaziken,Blazikenite,Blaze,Adamant:2/32/0/0/0/32,Close Combat|Flare Blitz|Rock Slide|Detect
+Vivillon,Vivillon,Focus Sash,Compound Eyes,Timid:2/0/0/32/0/32,Sleep Powder|Rage Powder|Protect|Hurricane
+Ceruledge,Ceruledge,Grassy Seed,Flash Fire,Adamant:31/7/24/0/3/1,Bitter Blade|Shadow Sneak|Protect|Swords Dance
+Aerodactyl-Mega,Aerodactyl,Aerodactylite,Rock Head,Jolly:2/32/0/0/0/32,Rock Slide|Dual Wingbeat|Tailwind|Protect
+Dragapult,Dragapult,Life Orb,Clear Body,Timid:2/0/0/32/0/32,Protect|Draco Meteor|Will-O-Wisp|Shadow Ball
+Espathra,Espathra,Electric Seed,Speed Boost,Timid:32/0/14/0/2/18,Protect|Lumina Crash|Calm Mind|Baton Pass
+Corviknight,Corviknight,Psychic Seed,Mirror Armor,Careful:32/1/1/0/15/17,Brave Bird|Roost|Bulk Up|Tailwind
+Garchomp-Mega,Garchomp,Garchompite,Rough Skin,Adamant:9/20/0/0/22/15,Protect|Rock Slide|Stomping Tantrum|Scale Shot
+Mawile-Mega,Mawile,Mawilite,Intimidate,Brave:32/32/0/0/2/0,Play Rough|Protect|Sucker Punch|Iron Head
+Sableye,Sableye,Light Clay,Prankster,Calm:32/0/2/0/32/0,Light Screen|Reflect|Will-O-Wisp|Foul Play
+Lucario-Mega-Z,Lucario,Lucarionite Z,Steadfast,Timid:2/0/0/32/0/32,Aura Sphere|Flash Cannon|Detect|Protect
