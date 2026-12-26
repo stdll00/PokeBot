@@ -18,7 +18,7 @@ function projected(s,a,tera) {
   if (p.hasItem('weaknesspolicy') && Dex.getEffectiveness(m.type,type?[type]:r)>0) {
     add('atk',2); add('spa',2);
   }
-  if (m.id==='fling') add('spe',1);
+  if (m.id==='fling') add(l.hasItem('petayaberry')?'spa':'spe',1);
   if (p.hasAbility('weakarmor') && m.category==='Physical') {add('spe',hits*2); add('def',-hits);}
   if (p.hasAbility('rattled')) add('spe',hits);
   if (p.hasAbility('stamina')) add('def',hits);
