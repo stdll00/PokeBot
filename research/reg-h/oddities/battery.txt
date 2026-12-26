@@ -1,0 +1,45 @@
+Golem-Alola @ Choice Scarf
+Ability: Galvanize
+Level: 50
+Tera Type: Electric
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Explosion
+- Double-Edge
+- High Horsepower
+- Rock Slide
+
+Pawmot @ Covert Cloak
+Ability: Volt Absorb
+Level: 50
+Tera Type: Fighting
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Revival Blessing
+- Close Combat
+- Ice Punch
+- Thunder Punch
+
+Gengar @ Focus Sash
+Ability: Cursed Body
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Shadow Ball
+- Sludge Bomb
+- Perish Song
+- Protect
+
+Kommo-o @ Throat Spray
+Ability: Soundproof
+Level: 50
+Tera Type: Steel
+EVs: 4 HP / 252 SpA / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Clanging Scales
+- Aura Sphere
+- Flamethrower
+- Protect

@@ -1,0 +1,46 @@
+Electrode-Hisui @ Covert Cloak
+Ability: Soundproof
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Electroweb
+- Thunderbolt
+- Energy Ball
+- Protect
+
+Gengar @ Focus Sash
+Ability: Cursed Body
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Shadow Ball
+- Sludge Bomb
+- Perish Song
+- Protect
+
+Gothitelle @ Sitrus Berry
+Ability: Shadow Tag
+Level: 50
+Tera Type: Dark
+EVs: 252 HP / 156 Def / 100 SpD
+Bold Nature
+- Fake Out
+- Psychic
+- Protect
+- Thunderbolt
+
+Kommo-o @ Throat Spray
+Ability: Soundproof
+Level: 50
+Tera Type: Steel
+EVs: 4 HP / 252 SpA / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Clanging Scales
+- Aura Sphere
+- Flamethrower
+- Protect

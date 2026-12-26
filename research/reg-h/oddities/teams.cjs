@@ -69,9 +69,15 @@ const plans = entries.map(([id,left,right,kind,trigger]) => {
   const team = [left,right,back,'dragon'].map(key=>makeSet(sets[key]));
   return {id,kind,trigger,team,packed:pack(team)};
 });
-module.exports = {formatid, plans, pack};
+const pivotTeam = structuredClone(plans.find(p=>p.id==='count').team);
+pivotTeam[0].moves[2] = 'Volt Switch';
+const pivot = {id:'pivot',team:pivotTeam,packed:pack(pivotTeam)};
+module.exports = {formatid, plans, pack, pivot};
 if (require.main === module) {
-  const plan = plans.find(p=>p.id === process.argv[2]);
-  if (plan) console.log(Teams.export(plan.team));
-  else console.log(plans.map(p=>p.id + ' ' + p.team.map(s=>s.species).join(' / ')).join('\n'));
+  const plan = [pivot,...plans].find(p=>p.id === process.argv[2]);
+  if (plan) {
+    const team = plan.team.map(set=>({...set,name:set.species,gender:''}));
+    console.log(Teams.export(team).replace(/ +$/gm,'').trim());
+  }
+  else console.log([...plans,pivot].map(p=>p.id + ' ' + p.team.map(s=>s.species).join(' / ')).join('\n'));
 }

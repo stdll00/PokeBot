@@ -41,7 +41,8 @@ for (const [family,source,target] of families) {
     const enough = Math.min(left.count,right.count) >= 500;
     const peak = Math.max(x??0,y??0);
     const frequency = peak >= 0.05 ? 'familiar' : !enough || x == null || y == null ? 'unknown' : 'rare';
-    const id = focus.get(a+'/'+b) || '';
+    const pair = focus.get(a+'/'+b);
+    const id = pair === 'count' && family !== 'soundproof-song' ? '' : pair || '';
     if (id) seen.add(id);
     console.log([family,a,b,left.count,right.count,x,y,frequency,id].join(','));
   }

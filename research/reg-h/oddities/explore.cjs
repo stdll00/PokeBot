@@ -1,7 +1,8 @@
 // Usage: node explore.cjs [repetitions] [plan IDs] [board IDs] [modes]
 const {Battle, PRNG} = require('@pkmn/sim');
-const {formatid, plans, pack} = require('./teams.cjs');
-const boards = require('../opponents.cjs');
+const {formatid, plans, pack, pivot} = require('./teams.cjs');
+const extra = process.env.EXTRA === '1';
+const boards = extra ? require('./extra.cjs') : require('../opponents.cjs');
 const {blue,red} = require('./policy.cjs');
 const {events,measure} = require('./events.cjs');
 const defiant = structuredClone(plans.find(p=>p.id==='relay').team);
@@ -13,7 +14,8 @@ function choose(b,side,action) {
 }
 function play(plan,board,mode,seed,trace) {
   const b = new Battle({formatid,seed:[...seed]});
-  b.setPlayer('p1',{name:'Blue',team:mode === 'defiant' ? noReceiver : plan.packed});
+  const team = mode.startsWith('pivot') ? pivot.packed : mode === 'defiant' ? noReceiver : plan.packed;
+  b.setPlayer('p1',{name:'Blue',team});
   b.setPlayer('p2',{name:'Red',team:board.packed});
   choose(b,b.p1,'team 1234');
   choose(b,b.p2,'team 1234');
@@ -24,7 +26,7 @@ function play(plan,board,mode,seed,trace) {
       continue;
     }
     const left = blue(b,plan,mode,leads);
-    const right = red(b,board,mode === 'early');
+    const right = red(b,board,mode === 'early' || mode === 'pivotEarly');
     choose(b,b.p1,left.join(', '));
     choose(b,b.p2,right.join(', '));
   }
@@ -49,9 +51,10 @@ for (const board of boards) {
     const modes = ['plain','full'];
     if (plan.kind !== 'trap') modes.push('core','song');
     if (['revive','repeat'].includes(plan.kind)) modes.push('once');
-    if (plan.kind === 'trap') modes.push('early');
+    if (plan.kind === 'trap') modes.push('early','pivot','pivotEarly','pivotPlain');
     if (plan.kind === 'relay') modes.push('defiant');
     for (const mode of modes) {
+      if (extra && ['song','defiant'].includes(mode)) continue;
       if (!selected(5,mode)) continue;
       let totals = {};
       for (const seed of seeds) {

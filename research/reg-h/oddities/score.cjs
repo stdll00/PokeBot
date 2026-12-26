@@ -14,7 +14,8 @@ function read(file) {
 }
 const data = read(process.argv[2] || __dirname + '/matches.csv');
 const candidates = read(__dirname + '/candidates.csv');
-const scenarios = boards.filter(b=>b.id.includes('-') === (process.argv[3] === 'tera'));
+const scenarios = process.argv[3] === 'extra' ? require('./extra.cjs') :
+  boards.filter(b=>b.id.includes('-') === (process.argv[3] === 'tera'));
 const scores = [];
 for (const {id} of plans) {
   const candidate = candidates.find(x=>x.plan === id);
@@ -29,7 +30,7 @@ for (const {id} of plans) {
     const out = byMode[mode] = {};
     for (const key of Object.keys(group[0]).slice(3)) out[key] = group.reduce((sum,r)=>sum + Number(r[key]),0);
   }
-  const {plain,full,core,once,song,early,defiant} = byMode;
+  const {plain,full,core,once,song,early,defiant,pivot,pivotEarly,pivotPlain} = byMode;
   const lift = full.win - plain.win;
   const metrics = {...full,lift};
   const points = Object.entries(weights).reduce((s,[key,w])=>s+w*metrics[key]/full.n,0);
@@ -38,6 +39,7 @@ for (const {id} of plans) {
     pairMaxPct:candidate.frequency === 'unknown' ? '' : (100*peak).toFixed(2),
     points:points.toFixed(2), n:full.n,plain:plain.win,full:full.win,liftPP:(100*lift/full.n).toFixed(1),
     once:once?.win,core:core?.win,songOnly:song?.win,early:early?.win,defiant:defiant?.win,
+    pivot:pivot?.win,pivotEarly:pivotEarly?.win,pivotPlain:pivotPlain?.win,
     ...Object.fromEntries(Object.entries(full).slice(4))});
 }
 const order = ['rare','unknown','familiar'];

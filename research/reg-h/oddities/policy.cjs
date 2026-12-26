@@ -32,7 +32,7 @@ function flee(s, actions, threshold) {
 }
 
 function red(b,board,early) {
-  if (b.turn === 1) return board.moves.map(m=>move(m));
+  if (b.turn === 1 && board.moves) return board.moves.map(m=>move(m));
   const s = b.p2;
   const a = [attack(s,0),attack(s,1)];
   flee(s,a,early ? 3 : 2);
@@ -56,6 +56,34 @@ function trap(b,a) {
   return a;
 }
 
+// Volt Switch brings Shadow Tag in before the song. Switch the singer first
+// and keep the trapper until both opponents have locked in their final turn.
+function pivotTrap(b,a,sing) {
+  const s = b.p1;
+  if (b.turn === 1) {
+    const target = b.p2.active.find(p=>!p.hasType('Ground') && !p.hasType('Ghost')) ||
+      b.p2.active.find(p=>!p.hasType('Ground')) || b.p2.active[0];
+    a[0] = move('voltswitch ' + (target.position + 1));
+    if (sing) a[1] = move('perishsong');
+    return a;
+  }
+  if (!sing) return a;
+  const bench = legalReserve(s);
+  const goth = bench.find(p=>p.species.id === 'gothitelle');
+  for (const [i,p] of s.active.entries()) {
+    if (!p?.hp) continue;
+    if (timer(p) === 3 && p.species.id === 'gengar' && goth && !p.trapped) {
+      a[i] = swap(goth);
+    } else if (timer(p) === 2 && p.species.id === 'gengar' && bench.length && !p.trapped) {
+      a[i] = swap(bench[0]);
+    } else if ((timer(p) === 3 || b.p2.active.some(t=>timer(t) === 1)) && can(s,i,'protect')) {
+      a[i] = move('protect');
+    }
+  }
+  flee(s,a,1);
+  return a;
+}
+
 function blue(b,plan,mode,leads) {
   const s = b.p1;
   const a = [attack(s,0,exclude),attack(s,1,exclude)];
@@ -64,6 +92,7 @@ function blue(b,plan,mode,leads) {
   const song = ['full','early','song'].includes(mode);
   const useCore = mode !== 'plain' && mode !== 'song';
   const once = mode === 'once';
+  if (mode.startsWith('pivot')) return pivotTrap(b,a,mode !== 'pivotPlain');
   if (plan.kind === 'trap' && song) return trap(b,a);
   if (first && plan.kind === 'trap') a[0] = move('electroweb');
 
