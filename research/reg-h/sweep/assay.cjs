@@ -10,8 +10,10 @@ const sources={
   relay:{module:require('./relay.cjs'),series:9},
   mawile:{module:require('./mawile.cjs'),series:10},
   blast:{module:require('./blast.cjs'),series:11},
+  unlisted:{module:require('./unlisted.cjs'),series:12},
 };
 const comparisons={
+  unlisted:[['open','plain'],['open','standard'],['select','open'],['repeat','open']],
   relay:[['hit','plain'],['early','hit'],['early','scrappy'],['hit','natural'],['aid','noAid'],
     ['aid','hit'],['psych','hit'],['safePsych','guard'],['safePsych','psych'],['guard','hit'],
     ['early','swapOnly'],['wait','hit']],

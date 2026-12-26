@@ -9,7 +9,7 @@ const {avoid}=require('./redirect.cjs');
 const {choices}=require('./compare.cjs');
 const {scenarios,batch,run}=require('./validate.cjs');
 const orders=choices([__dirname+'/screen-modes.csv',__dirname+'/extended-modes.csv']);
-const arm=p=>orders.get(p.parent).mode;
+const arm=p=>p.opening||orders.get(p.parent).mode;
 const controls=['plain','standard'];
 const modes=controls.concat('open','select');
 function use(p,id) {return p.moveSlots.some(m=>m.id===id && m.pp>0);}

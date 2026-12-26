@@ -1,0 +1,56 @@
+# Initiator | Ability | Training | Three attacks | Replacement for the ally hit
+Banette|Cursed Body|offense|poltergeist,knockoff,suckerpunch|gunkshot
+Basculegion-F|Adaptability|fast|shadowball,hydropump,icywind|icebeam
+Beartic|Slush Rush|jolly|iciclecrash,closecombat,rockslide|aquajet
+Blissey|Serene Grace|special|icebeam,thunderbolt,dazzlinggleam|hypervoice
+Bruxish|Dazzling|jolly|psychicfangs,wavecrash,crunch|icefang
+Chesnaught|Bulletproof|jolly|woodhammer,closecombat,knockoff|rockslide
+Cinccino|Skill Link|jolly|tailslap,bulletseed,knockoff|tripleaxel
+Crawdaunt|Adaptability|jolly|liquidation,knockoff,closecombat|rockslide
+Cryogonal|Levitate|fast|freezedry,icebeam,icywind|flashcannon
+Decidueye|Long Reach|fast|shadowball,leafstorm,hurricane|energyball
+Decidueye-Hisui|Scrappy|jolly|triplearrows,leafblade,knockoff|bravebird
+Dedenne|Cheek Pouch|fast|thunderbolt,dazzlinggleam,grassknot|voltswitch
+Dewgong|Thick Fat|fast|icywind,hydropump,icebeam|fakeout
+Emboar|Reckless|jolly|flareblitz,closecombat,rockslide|knockoff
+Feraligatr|Sheer Force|jolly|liquidation,icepunch,crunch|rockslide
+Gardevoir|Telepathy|fast|moonblast,psychic,dazzlinggleam|shadowball
+Glaceon|Snow Cloak|special|freezeDry,icebeam,shadowball|icywind
+Grafaiai|Unburden|jolly|acrobatics,gunkshot,knockoff|poisonjab
+Hariyama|Thick Fat|offense|closecombat,knockoff,rockslide|fakeout
+Haxorus|Mold Breaker|jolly|dragonclaw,closecombat,rockslide|poisonjab
+Heracross|Moxie|jolly|closecombat,megahorn,knockoff|rockslide
+Hitmonchan|Inner Focus|jolly|closecombat,icepunch,knockoff|fakeout
+Hitmonlee|Unburden|jolly|closecombat,knockoff,rockslide|fakeout
+Houndstone|Fluffy|offense|lastrespects,playrough,crunch|bodypress
+Hypno|Inner Focus|fast|psychic,dazzlinggleam,shadowball|focusblast
+Illumise|Tinted Lens|fast|bugbuzz,dazzlinggleam,thunderbolt|shadowball
+Jolteon|Volt Absorb|fast|thunderbolt,shadowball,alluringvoice|voltswitch
+Klawf|Anger Shell|jolly|rockslide,knockoff,highhorsepower|crabhammer
+Kleavor|Sharpness|jolly|stoneaxe,xscissor,closecombat|rockslide
+Komala|Comatose|offense|doubleedge,knockoff,rockslide|playrough
+Ludicolo|Swift Swim|fast|energyball,hydropump,icebeam|fakeout
+Lycanroc|Steadfast|jolly|rockslide,closecombat,accelerock|playrough
+Magmortar|Flame Body|fast|heatwave,thunderbolt,scorchingsands|overheat
+Mamoswine|Thick Fat|jolly|highhorsepower,iciclecrash,rockslide|knockoff
+Masquerain|Intimidate|fast|bugbuzz,hurricane,icywind|hydropump
+Minun|Volt Absorb|fast|thunderbolt,grassknot,nuzzle|voltswitch
+Mismagius|Levitate|fast|shadowball,dazzlinggleam,thunderbolt|icywind
+Morpeko|Hunger Switch|jolly|aurawheel,knockoff,psychicfangs|fakeout
+Oranguru|Telepathy|special|psychic,shadowball,focusblast|thunderbolt
+Pachirisu|Volt Absorb|fast|nuzzle,superfang,thunderbolt|grassknot
+Perrserker|Tough Claws|offense|ironhead,closecombat,knockoff|fakeout
+Plusle|Lightning Rod|fast|thunderbolt,grassknot,nuzzle|voltswitch
+Poliwrath|Water Absorb|jolly|liquidation,closecombat,rockslide|icepunch
+Qwilfish|Intimidate|jolly|gunkshot,liquidation,crunch|icywind
+Rampardos|Sheer Force|jolly|rockslide,headsmash,firepunch|zenheadbutt
+Samurott|Torrent|fast|hydropump,icebeam,grassknot|icywind
+Sandslash-Alola|Slush Rush|jolly|tripleaxel,ironhead,knockoff|rockslide
+Shiftry|Wind Rider|fast|leafstorm,darkpulse,heatwave|hurricane
+Spiritomb|Infiltrator|modest|darkpulse,shadowball,icywind|snarl
+Stonjourner|Power Spot|jolly|rockslide,highhorsepower,bodypress|stoneedge
+Torterra|Shell Armor|offense|woodhammer,headlongrush,rockslide|superpower
+Toxicroak|Dry Skin|jolly|gunkshot,closecombat,knockoff|fakeout
+Toxtricity-Low-Key|Punk Rock|fast|overdrive,sludgebomb,snarl|hypervoice
+Volbeat|Prankster|jolly|lunge,playrough,acrobatics|tailwind
+Zangoose|Immunity|jolly|doubleedge,closecombat,knockoff|throatchop
