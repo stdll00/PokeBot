@@ -1,0 +1,7 @@
+{
+  "name": "reg-h-doubles-study",
+  "private": true,
+  "dependencies": {
+    "@pkmn/sim": "0.9.25"
+  }
+}

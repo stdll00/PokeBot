@@ -1,0 +1,11 @@
+Bruxish @ Choice Scarf
+Ability: Dazzling
+Level: 50
+Tera Type: Water
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Flip Turn
+- Psychic
+- Icy Wind
+- Ice Beam
