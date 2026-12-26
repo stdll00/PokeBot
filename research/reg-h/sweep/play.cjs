@@ -27,7 +27,7 @@ function choose(b,s,command) {
   if (!b.choose(s.id,command)) throw Error([b.turn,s.id,command,s.choice.error].join(' '));
 }
 function play(plan,board,mode,seed,options={}) {
-  const b = new Battle({formatid,seed:[...seed]});
+  const b = new Battle({formatid:options.formatid || formatid,seed:[...seed]});
   try {
     b.setPlayer('p1',{name:'Blue',team:plan.packed});
     b.setPlayer('p2',{name:'Red',team:board.packed});
@@ -42,6 +42,7 @@ function play(plan,board,mode,seed,options={}) {
       }
       const a = (options.blue || blue)(b,plan,mode,leads);
       const c = (options.red || red)(b,board);
+      if(options.chosen) options.chosen(b,a,c);
       choose(b,b.p1,a.join(', '));
       choose(b,b.p2,c.join(', '));
     }

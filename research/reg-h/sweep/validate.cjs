@@ -39,11 +39,28 @@ function run({dir,id,fixtures,modes,series,simulate,resume}) {
     }
     return 0;
   }
-  const games=fixtures.map(({sample})=>sample.map(({seed,opponent})=>
-    modes.map(mode=>simulate(opponent,mode,seed))));
-  const temp=file+'.part';
-  fs.writeFileSync(temp,JSON.stringify({id,series,n,modes,boards,games}));
-  fs.renameSync(temp,file);
+  // Persist complete opponent blocks, keeping partial work outside the set
+  // consumed by reports. An interrupted run can restart at the next block.
+  const cache=path.join(dir,'.progress');
+  const checkpoint=path.join(cache,id+'.json');
+  const games=[];
+  if (resume && fs.existsSync(checkpoint)) {
+    const d=read(cache,id);
+    if (d.series!==series || d.n!==n || d.modes.join()!==modes.join() ||
+        d.boards.join()!==boards.slice(0,d.boards.length).join()) {
+      throw Error('Incompatible checkpoint '+checkpoint);
+    }
+    games.push(...d.games);
+  }
+  for(const {sample} of fixtures.slice(games.length)) {
+    games.push(sample.map(({seed,opponent})=>modes.map(mode=>simulate(opponent,mode,seed))));
+    if (games.length===boards.length || resume && games.length%16===0) {
+      fs.mkdirSync(cache,{recursive:true});
+      fs.writeFileSync(checkpoint+'.part',JSON.stringify({id,series,n,modes,boards:boards.slice(0,games.length),games}));
+      fs.renameSync(checkpoint+'.part',checkpoint);
+    }
+  }
+  fs.renameSync(checkpoint,file);
   return fixtures.length*n*modes.length;
 }
 function batch(options,work) {
