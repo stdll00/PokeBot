@@ -34,8 +34,12 @@ function rank(p,t,m,spread,tera) {
     case 'expandingforce': if (psy) bp *= 1.5; break;
     case 'electroshot': bp *= rain ? 1.5 : .65; break;
     case 'beatup': bp = 13 * p.side.pokemonLeft; break;
+    case 'storedpower': case 'powertrip': bp = 20*(1+Object.values(p.boosts).reduce((s,v)=>s+Math.max(0,v),0)); break;
+    case 'fling': if (!p.item) return 0; bp = 10; break;
+    case 'nightshade': if (!t.hasType('Normal')) return Math.min(50,t.hp)/t.maxhp; break;
+    case 'ruination': return hit * .5 * t.hp/t.maxhp;
     case 'ragefist': bp = Math.min(350,50 * (p.timesAttacked+1)); break;
-    case 'lastrespects': bp = 50 * (p.side.totalFainted + 1); break;
+    case 'lastrespects': bp = 50 * (p.side.totalFainted + 1 + (p.anticipatedFaints || 0)); break;
     case 'facade': if (p.status) bp *= 2; break;
     case 'waterspout': case 'eruption': bp *= p.hp / p.maxhp; break;
     case 'fakeout': if (p.activeMoveActions) return 0; break;
@@ -90,8 +94,8 @@ function rank(p,t,m,spread,tera) {
   return hit * (Math.min(d,t.hp)/t.maxhp + (ko ? priority > 0 ? 1.2 : .8 : 0));
 }
 
-function attack(s,i,skip,tera=false) {
-  const p = s.active[i];
+function attack(s,i,skip,tera=false,forecast) {
+  const p = forecast || s.active[i];
   if (!p?.hp) return 'pass';
   const mate = s.active[1-i];
   const foes = s.foe.active.filter(t=>t?.hp);

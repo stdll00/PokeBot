@@ -1,0 +1,57 @@
+# Custom partners for the second search. NFE and forms absent from usage data are allowed.
+Dragapult|Clear Body|dragonclaw,phantomforce,suckerpunch
+Greninja|Torrent|darkpulse,icebeam,hydropump
+Jolteon|Volt Absorb|thunderbolt,shadowball,alluringvoice
+Garchomp|Rough Skin|stompingtantrum,dragonclaw,rockslide
+Raichu|Lightning Rod|thunderbolt,grassknot,alluringvoice
+Raichu-Alola|Surge Surfer|psychic,thunderbolt,grassknot
+Mimikyu|Disguise|playrough,shadowclaw,drainpunch
+Zoroark-Hisui|Illusion|hypervoice,shadowball,flamethrower
+Dewgong|Thick Fat|icebeam,icywind,hydropump
+Cloyster|Skill Link|liquidation,icespinner,poisonjab
+Dugtrio|Arena Trap|stompingtantrum,rockslide,suckerpunch
+Lycanroc|Sand Rush|accelerock,rockslide,closecombat
+Lycanroc-Dusk|Tough Claws|accelerock,rockslide,closecombat
+Gardevoir|Telepathy|dazzlinggleam,psychic,moonblast
+Mismagius|Levitate|shadowball,thunderbolt,dazzlinggleam
+Misdreavus|Levitate|shadowball,icywind,dazzlinggleam
+Dusclops|Frisk|nightshade,icepunch,shadowpunch
+Tinkaton|Own Tempo|gigatonhammer,playrough,knockoff
+Hatterene|Magic Bounce|psychic,dazzlinggleam,mysticalfire
+Hawlucha|Unburden|acrobatics,closecombat,rockslide
+Sneasler|Unburden|direclaw,closecombat,throatchop
+Infernape|Blaze|heatwave,aurasphere,grassknot
+Salazzle|Corrosion|heatwave,sludgebomb,dragonpulse
+Cinderace|Blaze|pyroball,highjumpkick,zenheadbutt
+Pikachu|Lightning Rod|thunderbolt,grassknot,playrough
+Ninetales-Alola|Snow Warning|blizzard,freezedry,moonblast
+Lapras|Water Absorb|freezedry,muddywater,icebeam
+Mamoswine|Thick Fat|highhorsepower,iciclecrash,iceshard
+Kilowattrel|Volt Absorb|thunderbolt,airslash,hurricane
+Rotom-Heat|Levitate|overheat,thunderbolt,shadowball
+Rotom-Wash|Levitate|hydropump,thunderbolt,shadowball
+Porygon-Z|Adaptability|triattack,shadowball,icebeam
+Pawmot|Volt Absorb|closecombat,thunderpunch,icepunch
+Pachirisu|Volt Absorb|superfang,nuzzle,thunderbolt
+Lanturn|Volt Absorb|scald,thunderbolt,icebeam
+Flareon|Flash Fire|flamethrower,shadowball,hypervoice
+Salamence|Intimidate|dracometeor,airslash,heatwave
+Charizard|Blaze|heatwave,airslash,dragonpulse
+Gyarados|Intimidate|waterfall,icefang,crunch
+Hydreigon|Levitate|darkpulse,dracometeor,heatwave
+Flygon|Levitate|earthpower,dragonpulse,flamethrower
+Lucario|Inner Focus|aurasphere,flashcannon,darkpulse
+Arcanine|Intimidate|extremespeed,flareblitz,closecombat
+Arcanine-Hisui|Intimidate|extremespeed,flareblitz,rockslide
+Gallade|Sharpness|psychocut,sacredsword,leafblade
+Porygon2|Download|triattack,icebeam,thunderbolt
+Sableye|Prankster|knockoff,foulplay,shadowclaw
+Tentacruel|Clear Body|muddywater,sludgebomb,icebeam
+Milotic|Competitive|scald,icebeam,icywind
+Cramorant|Gulp Missile|airslash,icebeam,hydropump
+Drednaw|Strong Jaw|liquidation,rockslide,crunch
+Basculin-Blue-Striped|Adaptability|wavecrash,liquidation,crunch
+Basculin-White-Striped|Adaptability|wavecrash,liquidation,crunch
+Quaxly|Torrent|liquidation,aerialace,bravebird
+Froakie|Torrent|icebeam,hydropump,waterpulse
+Smeargle|Own Tempo|superfang,ruination,icebeam

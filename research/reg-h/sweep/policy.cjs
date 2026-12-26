@@ -1,3 +1,4 @@
+const {Dex} = require('@pkmn/sim');
 const {attack,hasMove:can} = require('./attack.cjs');
 const timer = p => p?.volatiles.perishsong?.duration;
 const reserve = s => s.pokemon.filter(p=>!p.isActive && p.hp);
@@ -63,14 +64,14 @@ function blue(b,plan,mode,leads) {
     if (core) trap(s,a);
   } else if (core && together && (first || (b.turn === 2 && !single)) && can(s,0,trigger)) {
     if (trigger === 'explosion') {
-      const revive = plan.family === 'boom-revive' && !single;
+      const revive = ['boom-revive','boom-pawmot'].includes(plan.family) && !single;
       if (first || (revive && b.log.some(l=>l.startsWith('|-heal|p1') && l.includes('Revival Blessing')))) {
         a[0] = 'move explosion';
         if (revive && first) a[1] = 'move revivalblessing';
       }
     } else if (first || trigger !== 'frostbreath' || leads[1].boosts.atk < 6) {
-      const spread = ['lavaplume','petalblizzard'].includes(trigger);
-      a[0] = 'move ' + trigger + (spread ? '' : ' -2');
+      const spread = Dex.moves.get(trigger).target === 'allAdjacent';
+      if (trigger !== 'fling' || leads[0].item) a[0] = 'move ' + trigger + (spread ? '' : ' -2');
     }
   }
   if (['full','song'].includes(mode) && trigger !== 'perishsong') endgame(s,a);

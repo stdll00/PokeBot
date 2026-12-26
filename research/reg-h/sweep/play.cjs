@@ -60,6 +60,9 @@ if (require.main === module) {
   const input = pool.opening.concat(pool.extra);
   const index = input.findIndex(x=>x.id === boardID);
   if (index < 0 || !Number.isInteger(+rep) || +rep <= 0) throw Error('Use plan, board, mode, repetition (1-based)');
-  const p = prepare(catalog().find(r=>r.id === id));
-  play(p,boards([input[index]])[0],mode,seeds(1,index,+rep).at(-1),{trace:true});
+  const ext = id.startsWith('E');
+  const {extensions,extend} = require('./extensions.cjs');
+  const p = prepare((ext?extensions():catalog()).find(r=>r.id === id),ext?extend:undefined);
+  const pilot = ext ? require('./forecast.cjs').anticipate : blue;
+  play(p,boards([input[index]])[0],mode,seeds(1,index,+rep).at(-1),{trace:true,blue:pilot});
 }

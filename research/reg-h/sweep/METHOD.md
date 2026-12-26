@@ -4,7 +4,7 @@
 
 ## 1戦と全対戦
 
-Node.js 24、@pkmn/sim 0.9.25。以下は `research/reg-h` から。1行目は S017 のほうの初手に相手がこのゆびとまれ＋トリックルームを出す第1試行。2行目から全対戦とスコア再集計。
+Node.js 24、@pkmn/sim 0.9.25。以下は `research/reg-h` から。1行目は S017 に対して相手が初手にこのゆびとまれ＋トリックルームを出す第1試行。2行目から全対戦とスコア再集計。
 
 ```bash
 node sweep/play.cjs S017 redirect core 1

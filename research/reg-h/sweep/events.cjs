@@ -24,7 +24,7 @@ function measure({log,winner},plan) {
       user = who;
       move = what;
       side = user.slice(0,2);
-      trigger = user === a && move === name;
+      trigger = (user === a || (plan.team[0].ability === 'Illusion' && user.startsWith('p1a: '))) && move === name;
       attacking = user === b && linked;
       explosion = side === 'p1' && move === 'Explosion';
       if (attacking && Dex.moves.get(move).category !== 'Status') bits |= flag.boostAttack;
@@ -49,6 +49,7 @@ function measure({log,winner},plan) {
       if (what === '0 fnt') bits |= flag.friendlyKO;
     }
     const ability = (event === '-ability' && activated.has(what)) ||
+      (event === '-start' && what === 'Charge' && line.includes('[from] ability:')) ||
       (event === '-setboost' && line.includes('ability: Anger Point'));
     const policy = event === '-enditem' && what === 'Weakness Policy' && !arg;
     if (ability || policy) {

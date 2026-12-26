@@ -5,7 +5,8 @@ const [dir,file] = process.argv.slice(2);
 const all = [], top = [];
 const boards = pool.opening.concat(pool.extra).map(b=>b.id);
 let total=0, other=0;
-for (const plan of catalog()) {
+const plans = process.env.EXTENDED==='1' ? require('./extensions.cjs').extensions() : catalog();
+for (const plan of plans) {
   const d = read(dir,plan.id);
   if (d.boards.join()!==boards.join() || d.n !== (all.length ? all[0].n/boards.length : d.n)) throw Error('Mixed board sets or repetitions');
   const byMode = {};
