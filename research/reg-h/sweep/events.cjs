@@ -2,7 +2,7 @@ const {Dex} = require('@pkmn/sim');
 // Per-battle bit masks keep the paired comparisons and the event audit small.
 const flags = ['win','other','boom','double','revive','song','perish','hit','multi','twice',
   'ability','policy','link','engaged','convert','friendlyKO','repeatBoost','crit','boostAttack',
-  'blocked','trapped','covered','super','triggerKO','enemy','alliedDamage'];
+  'button','tag','gift','super','triggerKO','enemy','copy','instruct','chain','last','pass','resist'];
 const flag = Object.fromEntries(flags.map((k,i)=>[k,2**i]));
 const activated = new Set(['Stamina','Water Compaction','Wind Rider','Well-Baked Body','Steam Engine',
   'Weak Armor','Rattled','Justified','Sap Sipper','Storm Drain','Motor Drive','Berserk','Anger Shell',
@@ -19,6 +19,10 @@ function measure({log,winner},plan) {
     const [,event,who='',what='',arg=''] = line.split('|');
     if (event === 'turn') turn = Number(who);
     if (event === 'switch' && who.startsWith('p1b')) linked = false;
+    if (turn===1 && event==='switch' && who.startsWith('p1') && what.startsWith('Gothitelle,')) bits |= flag.tag;
+    if (event==='-activate' && what==='ability: Symbiosis' && who===a && line.includes('[of] '+b)) bits |= flag.gift;
+    if (event==='-copyboost' && who.startsWith('p1') && line.includes('Costar') && linked) bits |= flag.copy;
+    if (event==='-singleturn' && what==='move: Instruct' && who===b && line.includes('[of] '+a)) bits |= flag.instruct;
     if (['turn','switch','upkeep','cant','drag'].includes(event)) trigger = attacking = explosion = false;
     if (event === 'move') {
       user = who;
@@ -36,6 +40,7 @@ function measure({log,winner},plan) {
     }
     if (event === '-damage' && !arg && who.startsWith('p2')) {
       if (explosion) { booms++; explosion = false; }
+      if (booms && side==='p1' && move==='Last Respects') bits |= flag.last;
       if (trigger) bits |= flag.enemy;
       if (what === '0 fnt' && attacking) bits |= flag.convert;
       if (what === '0 fnt' && trigger) bits |= flag.triggerKO;
@@ -48,6 +53,7 @@ function measure({log,winner},plan) {
       interactions.add(turn);
       if (what === '0 fnt') bits |= flag.friendlyKO;
     }
+    if (event==='-enditem' && what==='Eject Button' && !arg) bits |= flag.button | flag.link;
     const ability = (event === '-ability' && activated.has(what)) ||
       (event === '-start' && what === 'Charge' && line.includes('[from] ability:')) ||
       (event === '-setboost' && line.includes('ability: Anger Point'));
@@ -59,6 +65,10 @@ function measure({log,winner},plan) {
       linked = true;
     }
   }
+  if (plan.family==='eject' && (bits & flag.tag) && (bits & flag.song) && (bits & flag.button)) bits |= flag.chain;
+  if (plan.family==='gift' && (bits & flag.gift) && (bits & flag.policy)) bits |= flag.chain;
+  if (plan.family==='costar' && (bits & flag.copy)) bits |= flag.chain;
+  if (plan.family==='last' && (bits & flag.last)) bits |= flag.chain;
   if (hits) bits |= flag.hit;
   if (hits >= 2) bits |= flag.multi;
   if (interactions.size >= 2) bits |= flag.twice;

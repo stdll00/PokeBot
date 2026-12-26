@@ -1,0 +1,94 @@
+id,family,left,right,style,item,parent,peak,band,directions,both
+C001,gift,Oranguru,Armarouge,bulldoze,Choice Scarf,,0.241,familiar,10,5
+C002,gift,Oranguru,Ceruledge,bulldoze,Choice Scarf,,0.0352,below5,8,5
+C003,gift,Oranguru,Bellibolt,bulldoze,Choice Scarf,,0.172,familiar,10,5
+C004,gift,Oranguru,Archaludon,bulldoze,Choice Scarf,,0.1136,familiar,10,5
+C005,gift,Oranguru,Metagross,bulldoze,Choice Scarf,,0.0467,below5,10,5
+C006,gift,Oranguru,Magnezone,bulldoze,Choice Scarf,,0.0223,below5,10,5
+C007,gift,Oranguru,Klawf,bulldoze,Choice Scarf,,,sparse,0,0
+C008,gift,Oranguru,Armarouge,earthquake,Choice Scarf,,0.241,familiar,10,5
+C009,gift,Oranguru,Ceruledge,earthquake,Choice Scarf,,0.0352,below5,8,5
+C010,gift,Oranguru,Bellibolt,earthquake,Choice Scarf,,0.172,familiar,10,5
+C011,gift,Oranguru,Archaludon,earthquake,Choice Scarf,,0.1136,familiar,10,5
+C012,gift,Oranguru,Metagross,earthquake,Choice Scarf,,0.0467,below5,10,5
+C013,gift,Oranguru,Magnezone,earthquake,Choice Scarf,,0.0223,below5,10,5
+C014,gift,Oranguru,Klawf,earthquake,Choice Scarf,,,sparse,0,0
+C015,gift,Florges,Armarouge,petalblizzard,Choice Scarf,,0.3526,familiar,10,5
+C016,gift,Florges,Ceruledge,petalblizzard,Choice Scarf,,0.0617,familiar,10,5
+C017,gift,Florges,Kilowattrel,petalblizzard,Choice Scarf,,0.3865,familiar,9,5
+C018,gift,Florges,Archaludon,petalblizzard,Choice Scarf,,0.2159,familiar,10,5
+C019,gift,Florges,Mudsdale,petalblizzard,Choice Scarf,,0.0003,below5,2,5
+C020,gift,Florges,Klawf,petalblizzard,Choice Scarf,,0.0007,below5,2,0
+C021,gift,Florges,Annihilape,petalblizzard,Choice Scarf,,0.1149,familiar,8,5
+C022,gift,Oranguru,Armarouge,bulldoze,Life Orb,,0.241,familiar,10,5
+C023,gift,Oranguru,Ceruledge,bulldoze,Life Orb,,0.0352,below5,8,5
+C024,gift,Oranguru,Bellibolt,bulldoze,Life Orb,,0.172,familiar,10,5
+C025,gift,Oranguru,Archaludon,bulldoze,Life Orb,,0.1136,familiar,10,5
+C026,gift,Oranguru,Metagross,bulldoze,Life Orb,,0.0467,below5,10,5
+C027,gift,Oranguru,Magnezone,bulldoze,Life Orb,,0.0223,below5,10,5
+C028,gift,Oranguru,Klawf,bulldoze,Life Orb,,,sparse,0,0
+C029,gift,Oranguru,Armarouge,earthquake,Life Orb,,0.241,familiar,10,5
+C030,gift,Oranguru,Ceruledge,earthquake,Life Orb,,0.0352,below5,8,5
+C031,gift,Oranguru,Bellibolt,earthquake,Life Orb,,0.172,familiar,10,5
+C032,gift,Oranguru,Archaludon,earthquake,Life Orb,,0.1136,familiar,10,5
+C033,gift,Oranguru,Metagross,earthquake,Life Orb,,0.0467,below5,10,5
+C034,gift,Oranguru,Magnezone,earthquake,Life Orb,,0.0223,below5,10,5
+C035,gift,Oranguru,Klawf,earthquake,Life Orb,,,sparse,0,0
+C036,gift,Florges,Armarouge,petalblizzard,Life Orb,,0.3526,familiar,10,5
+C037,gift,Florges,Ceruledge,petalblizzard,Life Orb,,0.0617,familiar,10,5
+C038,gift,Florges,Kilowattrel,petalblizzard,Life Orb,,0.3865,familiar,9,5
+C039,gift,Florges,Archaludon,petalblizzard,Life Orb,,0.2159,familiar,10,5
+C040,gift,Florges,Mudsdale,petalblizzard,Life Orb,,0.0003,below5,2,5
+C041,gift,Florges,Klawf,petalblizzard,Life Orb,,0.0007,below5,2,0
+C042,gift,Florges,Annihilape,petalblizzard,Life Orb,,0.1149,familiar,8,5
+C043,costar,Ambipom,Armarouge,salac,,E001,0.0442,below5,9,5
+C044,costar,Floatzel,Dudunsparce,salac,,E032,,sparse,0,4
+C045,costar,Hawlucha,Armarouge,salac,,E055,0.294,familiar,10,5
+C046,costar,Jumpluff,Armarouge,salac,,E073,0.0126,below5,10,5
+C047,costar,Sneasel,Armarouge,salac,,E127,0.0085,below5,4,4
+C048,costar,Ambipom,Armarouge,beat-armor,,E172,0.0442,below5,9,5
+C049,costar,Weavile,Armarouge,beat-armor,,E244,0.0469,below5,10,5
+C050,costar,Tinkaton,Dudunsparce,swing,,E320,0.018,below5,8,5
+C051,costar,Gardevoir,Armarouge,sneak,,E341,0.0166,below5,10,5
+C052,costar,Misdreavus,Armarouge,sneak,,E353,0.0279,below5,6,4
+C053,costar,Flygon,Armarouge,ground-charge,,E688,0.0451,below5,6,5
+C054,costar,Masquerain,Palossand,jet-sand,,S175,0.0021,below5,4,5
+C055,costar,Cryogonal,Primeape,crit-rage,,S273,0.0168,below5,8,5
+C056,costar,Froslass,Primeape,crit-rage,,S279,0.1768,familiar,10,5
+C057,costar,Tsareena,Shiftry,wind-turbine,,S296,0.0047,below5,8,5
+C058,costar,Magmortar,Dachsbun,plume-bread,,S266,0.017,below5,8,5
+C059,costar,Bellossom,Mudsdale,seeds-stamina,,S260,,sparse,0,2
+C060,costar,Houndoom,Dudunsparce,beat-armor,,E200,,unlisted,0,5
+C061,costar,Brambleghast,Polteageist,beat-armor,,E185,,unlisted,0,5
+C062,last,Golem,Noivern,speed,,,0.0006,below5,4,4
+C063,last,Golem,Medicham,cover,,,0.0047,below5,2,4
+C064,last,Golem,Sableye,cover,,,0.0007,below5,1,4
+C065,last,Golem,Rabsca,revive,,,0.0109,below5,4,4
+C066,last,Golem-Alola,Noivern,speed,,,0.2139,familiar,10,5
+C067,last,Golem-Alola,Medicham,cover,,,0.0482,below5,10,5
+C068,last,Golem-Alola,Sableye,cover,,,0.1376,familiar,10,5
+C069,last,Golem-Alola,Rabsca,revive,,,0.7341,familiar,10,5
+C070,last,Shiftry,Noivern,speed,,,0.0112,below5,10,5
+C071,last,Shiftry,Medicham,cover,,,0.0018,below5,6,5
+C072,last,Shiftry,Sableye,cover,,,0.0152,below5,8,5
+C073,last,Shiftry,Rabsca,revive,,,0.0112,below5,6,5
+C074,last,Metagross,Noivern,speed,,,0.0388,below5,10,5
+C075,last,Metagross,Medicham,cover,,,0.0233,below5,6,5
+C076,last,Metagross,Sableye,cover,,,0.0562,familiar,10,5
+C077,last,Metagross,Rabsca,revive,,,0.2025,familiar,10,5
+C078,last,Drifblim,Noivern,speed,,,0.0267,below5,8,5
+C079,last,Drifblim,Medicham,cover,,,0.1237,familiar,7,5
+C080,last,Drifblim,Sableye,cover,,,0.032,below5,10,5
+C081,last,Drifblim,Rabsca,revive,,,0.0009,below5,4,5
+C082,last,Weezing-Galar,Noivern,speed,,,0.0516,familiar,10,5
+C083,last,Weezing-Galar,Medicham,cover,,,0.0687,familiar,10,5
+C084,last,Weezing-Galar,Sableye,cover,,,0.0247,below5,10,5
+C085,last,Weezing-Galar,Rabsca,revive,,,0.0807,familiar,9,5
+C086,last,Skuntank,Noivern,speed,,,0.0035,below5,3,2
+C087,last,Skuntank,Medicham,cover,,,,sparse,0,2
+C088,last,Skuntank,Sableye,cover,,,0.016,below5,2,2
+C089,last,Skuntank,Rabsca,revive,,,0.0002,below5,1,2
+C090,last,Garganacl,Noivern,speed,,,0.033,below5,10,5
+C091,last,Garganacl,Medicham,cover,,,0.0525,familiar,9,5
+C092,last,Garganacl,Sableye,cover,,,0.0139,below5,10,5
+C093,last,Garganacl,Rabsca,revive,,,0.0443,below5,10,5
