@@ -1,0 +1,3 @@
+id,selected,modes,pairs,reason
+X001,stack,plain|standard|direct|rear|stack|scrappy|noPoison|block|noEndure|hold|evade,stack/plain|stack/standard|stack/direct|stack/rear|stack/scrappy|stack/noPoison|stack/block|stack/noEndure|stack/hold|evade/stack,bulky
+X002,stack,plain|standard|direct|rear|stack|scrappy|noPoison|block|noEndure|hold|evade,stack/plain|stack/standard|stack/direct|stack/rear|stack/scrappy|stack/noPoison|stack/block|stack/noEndure|stack/hold|evade/stack,fast

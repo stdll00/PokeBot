@@ -41,8 +41,8 @@ function field(phase) {
   return selection.map(({id,a,b,c,d})=>({id,phase,...validate([a,b,c,d].map(name=>map.get(name)))}));
 }
 const phases=[['screen','S',32],['tune','T',48],['test','V',128]];
-function build(data,templates) {
-  const rng=random([1824,55,710,2811]),out=[],seen=new Set();
+function build(data,templates,config={}) {
+  const rng=random(config.seed||[1824,55,710,2811]),out=[],seen=new Set(config.exclude||[]);
   function choose(names,weight) {
     const weights=names.map(weight);
     let r=rng.unit()*weights.reduce((a,b)=>a+b,0);
@@ -58,7 +58,7 @@ function build(data,templates) {
   const support=new Set(['Indeedee-F','Sinistcha','Whimsicott','Maushold','Farigiraf','Grimmsnarl','Sableye','Vivillon']);
   const usage=n=>data[n].usage.weighted;
   const lead=n=>data[n].lead?.weighted||usage(n);
-  for(const [phase,prefix,size] of phases) for(let i=0;i<size;){
+  for(const [phase,prefix,size] of config.phases||phases) for(let i=0;i<size;){
     const team=[choose(names,lead)];
     while(team.length<4) {
       const valid=names.filter(n=>team.every(t=>base(t)!==base(n)&&item[t]!==item[n]&&!(mega(t)&&mega(n))&&
