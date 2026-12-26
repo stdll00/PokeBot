@@ -1,0 +1,105 @@
+# Species | Ability | attacks other than the specified trigger. Use Showdown IDs.
+# Gen 9 Regulation H. The source can still use a single-target trigger against foes.
+Abomasnow|Snow Warning|blizzard,energyball,earthpower
+Alomomola|Healer|scald,icebeam,icywind
+Ambipom|Technician|fakeout,tripleaxel,knockoff
+Amoonguss|Regenerator|sludgebomb,gigadrain,pollenpuff
+Annihilape|Defiant|ragefist,closecombat,drainpunch
+Appletun|Thick Fat|appleacid,dragonpulse,bodypress
+Arboliva|Seed Sower|earthpower,gigadrain,dazzlinggleam
+Armarouge|Flash Fire|heatwave,psychic,aurasphere
+Azumarill|Huge Power|playrough,liquidation,icespinner
+Barraskewda|Propeller Tail|closecombat,liquidation,psychicfangs
+Basculegion|Adaptability|lastrespects,wavecrash,crunch
+Basculegion-F|Adaptability|shadowball,muddywater,icebeam
+Basculin|Adaptability|wavecrash,headsmash,crunch
+Beartic|Slush Rush|closecombat,iciclecrash,rockslide
+Bellossom|Chlorophyll|gigadrain,moonblast,sludgebomb
+Blastoise|Torrent|waterspout,icebeam,muddywater
+Brambleghast|Wind Rider|poltergeist,shadowsneak,powerwhip
+Breloom|Poison Heal|machpunch,closecombat,seedbomb
+Bruxish|Dazzling|psychicfangs,wavecrash,icefang
+Cacturne|Water Absorb|darkpulse,energyball,focusblast
+Camerupt|Solid Rock|earthpower,eruption,heatwave
+Ceruledge|Flash Fire|bitterblade,shadowsneak,closecombat
+Chesnaught|Bulletproof|bodypress,drainpunch,seedbomb
+Cinccino|Skill Link|tailslap,rockblast,tripleaxel
+Clawitzer|Mega Launcher|waterpulse,aurasphere,darkpulse
+Coalossal|Flame Body|rockslide,flareblitz,bodypress
+Comfey|Triage|drainingkiss,gigadrain,dazzlinggleam
+Crawdaunt|Adaptability|crabhammer,knockoff,closecombat
+Cryogonal|Levitate|freezedry,icywind,flashcannon
+Dartrix|Long Reach|leafblade,dualwingbeat,shadowsneak
+Decidueye|Long Reach|spiritshackle,leafblade,lowkick
+Decidueye-Hisui|Scrappy|triplearrows,leafblade,bravebird
+Dipplin|Supersweet Syrup|pollenpuff,dragonpulse,energyball
+Dragonite|Inner Focus|extremespeed,stompingtantrum,icespinner
+Drifblim|Aftermath|acrobatics,shadowball,icywind
+Electrode|Soundproof|electroweb,thunderbolt,foulplay
+Electrode-Hisui|Soundproof|electroweb,thunderbolt,energyball
+Empoleon|Competitive|flashcannon,icebeam,hydropump
+Exeggutor|Chlorophyll|psychic,energyball,sludgebomb
+Exeggutor-Alola|Frisk|dracometeor,gigadrain,flamethrower
+Farigiraf|Armor Tail|hypervoice,psychic,dazzlinggleam
+Feraligatr|Sheer Force|icepunch,liquidation,crunch
+Flapple|Ripen|gravapple,suckerpunch,dragonrush
+Floatzel|Swift Swim|wavecrash,icespinner,crunch
+Florges|Flower Veil|moonblast,pollenpuff,dazzlinggleam
+Forretress|Sturdy|bodypress,icespinner,heavyslam
+Froslass|Cursed Body|shadowball,icebeam,icywind
+Garganacl|Clear Body|saltcure,bodypress,rockslide
+Glimmora|Toxic Debris|earthpower,sludgebomb,powergem
+Golduck|Cloud Nine|muddywater,icebeam,psychic
+Golem|Sturdy|rockslide,highhorsepower,doubleedge
+Golem-Alola|Sturdy|rockslide,highhorsepower,doubleedge
+Greedent|Cheek Pouch|bodyslam,highhorsepower,knockoff
+Heracross|Moxie|closecombat,rockblast,pinmissile
+Houndoom|Flash Fire|heatwave,darkpulse,sludgebomb
+Hydrapple|Supersweet Syrup|ficklebeam,earthpower,gigadrain
+Inteleon|Torrent|snipeshot,icywind,icebeam
+Jumpluff|Infiltrator|leafstorm,pollenpuff,energyball
+Leafeon|Chlorophyll|leafblade,knockoff,quickattack
+Lilligant|Chlorophyll|leafstorm,pollenpuff,gigadrain
+Lilligant-Hisui|Chlorophyll|closecombat,leafblade,tripleaxel
+Ludicolo|Swift Swim|icebeam,energyball,muddywater
+Lurantis|Contrary|superpower,leafstorm,leafblade
+Magmar|Flame Body|heatwave,psychic,scorchingsands
+Magmortar|Flame Body|heatwave,thunderbolt,scorchingsands
+Magnezone|Sturdy|flashcannon,thunderbolt,electroweb
+Masquerain|Intimidate|bugbuzz,icywind,airslash
+Maushold|Friend Guard|populationbomb,superfang,bite
+Meowscarada|Overgrow|flowertrick,knockoff,tripleaxel
+Metagross|Clear Body|ironhead,psychicfangs,stompingtantrum
+Minior|Shields Down|acrobatics,rockslide,ironhead
+Morpeko|Hunger Switch|aurawheel,psychicfangs,crunch
+Overqwil|Intimidate|liquidation,gunkshot,throatchop
+Palafin|Zero to Hero|jetpunch,wavecrash,closecombat
+Passimian|Defiant|knockoff,closecombat,rockslide
+Primarina|Liquid Voice|hypervoice,moonblast,icebeam
+Primeape|Defiant|ragefist,drainpunch,icepunch
+Quaquaval|Moxie|aquastep,closecombat,tripleaxel
+Qwilfish-Hisui|Intimidate|gunkshot,throatchop,crunch
+Rillaboom|Grassy Surge|grassyglide,woodhammer,highhorsepower
+Samurott-Hisui|Sharpness|ceaselessedge,sacredsword,aquacutter
+Sceptile|Overgrow|leafstorm,dragonpulse,focusblast
+Scovillain|Chlorophyll|flamethrower,energyball,overheat
+Scrafty|Intimidate|knockoff,closecombat,drainpunch
+Serperior|Contrary|leafstorm,dragonpulse,gigadrain
+Shiftry|Wind Rider|knockoff,leafblade,rockslide
+Skuntank|Aftermath|gunkshot,knockoff,suckerpunch
+Sneasel|Inner Focus|knockoff,iciclecrash,lowkick
+Sunflora|Chlorophyll|earthpower,dazzlinggleam,energyball
+Tauros-Paldea-Aqua|Intimidate|closecombat,wavecrash,zenheadbutt
+Toedscruel|Mycelium Might|earthpower,acidspray,energyball
+Torkoal|Drought|eruption,heatwave,earthpower
+Torterra|Shell Armor|headlongrush,rockblast,woodhammer
+Tsareena|Queenly Majesty|tripleaxel,powerwhip,highjumpkick
+Typhlosion|Flash Fire|eruption,heatwave,scorchingsands
+Typhlosion-Hisui|Blaze|eruption,heatwave,shadowball
+Venusaur|Chlorophyll|sludgebomb,earthpower,leafstorm
+Vileplume|Chlorophyll|gigadrain,sludgebomb,moonblast
+Weavile|Pressure|knockoff,tripleaxel,icespinner
+Weezing|Levitate|gunkshot,flamethrower,thief
+Weezing-Galar|Misty Surge|gunkshot,strangesteam,flamethrower
+Whimsicott|Prankster|moonblast,dazzlinggleam,energyball
+Wugtrio|Gooey|tripledive,suckerpunch,throatchop
