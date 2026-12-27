@@ -68,7 +68,14 @@ function collect(dir,kind,ids) {
     if(d.series!==series||d.n!==(historical?4:2)||d.boards.join()!==boards.join()||d.modes.join()!==p.modes.join()) {
       throw Error('Invalid comparison '+d.id);
     }
-    const all=d.modes.map(m=>({...row,...observed(d,m)}));
+    // The relay catalog uses "third" for a species. The event counter
+    // with that name records battles with a third successful Explosion.
+    const label={...row};
+    if(kind==='relay') {
+      label.thirdSpecies=label.third;
+      delete label.third;
+    }
+    const all=d.modes.map(m=>({...label,...observed(d,m)}));
     for (const r of all) {
       if (r.anger>r.crit || r.reviveBoom>r.double || r.third>r.reviveBoom ||
           r.redirected>r.support || r.copyKO>r.copyHit || r.winFinish>r.win || r.winAssisted>r.win ||
@@ -79,7 +86,7 @@ function collect(dir,kind,ids) {
     main.sort((a,b)=>b.win-a.win || b.romance-a.romance);
     best.push(main[0]);
     for(const pairSpec of comparisons[kind]) if(pairSpec.every(m=>d.modes.includes(m))) {
-      pairs.push({...row,...pair(d,pairSpec)});
+      pairs.push({...label,...pair(d,pairSpec)});
     }
   }
   best.sort((a,b)=>b.romance-a.romance || b.minPP-a.minPP);
