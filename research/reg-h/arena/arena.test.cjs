@@ -13,7 +13,7 @@ const battle=(t,teams)=>{
 };
 
 test('every preset is legal, with no shared reserve or double tera in the available orders',t=>{
-  assert.equal(roster.length,36);
+  assert.equal(roster.length,37);
   const validator=core.TeamValidator.get(game.formatid);
   for(const r of roster){
     assert.equal(validator.validateTeam(core.Teams.unpack(r.packed)),null,r.id);
@@ -56,7 +56,7 @@ test('manual Fling and Psychic tera trigger both items, then Costar copies the b
 });
 
 test('a turn-one pivot suggests Costar and resumes the pending attacks',t=>{
-  for(const id of ['K001','K013']){
+  for(const id of ['K001','K013','K001F']){
     const teams=[team(id),team('rain')],b=battle(t,teams);
     const before=JSON.stringify(b.toJSON());
     game.decide(b,1,teams,'expert');
@@ -65,7 +65,7 @@ test('a turn-one pivot suggests Costar and resumes the pending attacks',t=>{
     assert.match(game.order(plans[0]),/^move uturn -2, .* terastallize$/);
     game.resolve(b,plans);
     assert.equal(b.p1.requestState,'switch');
-    assert.equal(b.p1.active[1].boosts.spe,id==='K001'?1:2);
+    assert.equal(b.p1.active[1].boosts.spe,id==='K013'?2:1);
     const swap=game.decide(b,0,teams);
     assert.equal(game.order(swap),'switch 3, pass');
     game.resolve(b,[swap,null]);

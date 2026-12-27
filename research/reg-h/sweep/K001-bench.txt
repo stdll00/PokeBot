@@ -1,0 +1,45 @@
+Mandibuzz (F) @ Covert Cloak
+Ability: Overcoat
+Level: 50
+Tera Type: Dark
+EVs: 252 HP / 4 Def / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- U-turn
+- Foul Play
+- Air Slash
+- Snarl
+
+Dudunsparce (M) @ Weakness Policy
+Ability: Rattled
+Level: 50
+Tera Type: Psychic
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Stored Power
+- Hyper Voice
+- Earth Power
+- Flamethrower
+
+Flamigo (M) @ Focus Sash
+Ability: Costar
+Level: 50
+Tera Type: Flying
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Throat Chop
+- Feint
+
+Basculegion (M) @ Choice Scarf
+Ability: Adaptability
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- Last Respects
+- Wave Crash
+- Aqua Jet
+- Flip Turn

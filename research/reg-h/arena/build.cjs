@@ -21,6 +21,7 @@ const research={
   R001:['確定急所＋いかりのつぼ','味方にこおりのいぶき。オコリザルはみずテラスで受けて攻撃を最大に。'],
 };
 const pivots={
+  K001F:['とんぼがえり＋おはかまいり','ノココッチをエスパーテラス。味方へのとんぼがえりからタスキ持ちのカラミンゴへ。最後はスカーフのイダイトウ♂でおはかまいり。'],
   K001:['とんぼがえり＋びびり','ノココッチをエスパーテラス。バルジーナのとんぼがえりを味方に当て、カラミンゴを出す。'],
   K013:['とんぼがえり＋くだけるよろい','アブリボンのとんぼがえりをエスパーテラスしたグレンアルマへ。カラミンゴがコピーし、しろいハーブで防御を戻す。'],
 };
@@ -33,6 +34,9 @@ const titles={
   trap:'封印とトリックルーム',burn:'おにびと追い風',swift:'雨のイダイトウ',spread:'範囲攻撃',
 };
 const plans=teams();
+const {variant}=require('../sweep/pivot-bench.cjs');
+const {sets:lead,trigger,tera}=plans.get('K001');
+plans.set('K001F',{sets:variant({team:lead},'sashFish').team,trigger,tera});
 const roster=[];
 const names=new Map();
 function add(id,title,team,hint='',trigger='',tera=-1){

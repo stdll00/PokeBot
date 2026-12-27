@@ -274,6 +274,14 @@ const Roster = {
       "packed": "Gholdengo||LifeOrb|GoodasGold|MakeItRain,ShadowBall,Protect,NastyPlot|Modest|4,,,252,,252|N|,0,,,,||50|,,,,,Steel]Sylveon||PixiePlate|Pixilate|HyperVoice,QuickAttack,ShadowBall,Protect|Modest|252,,4,252,,|M|,0,,,,||50|,,,,,Fire]Garchomp||ClearAmulet|RoughSkin|Earthquake,StompingTantrum,DragonClaw,Protect|Jolly|4,252,,,,252|M|||50|,,,,,Ground]Dragonite||LoadedDice|Multiscale|ScaleShot,ExtremeSpeed,Haze,Protect|Adamant|4,252,,,,252|M|||50|,,,,,Steel"
     },
     {
+      "id": "K001F",
+      "title": "とんぼがえり＋おはかまいり",
+      "hint": "ノココッチをエスパーテラス。味方へのとんぼがえりからタスキ持ちのカラミンゴへ。最後はスカーフのイダイトウ♂でおはかまいり。",
+      "trigger": "uturn",
+      "tera": 1,
+      "packed": "Mandibuzz||CovertCloak|Overcoat|Uturn,FoulPlay,AirSlash,Snarl|Timid|252,,4,,,252|F|,0,,,,||50|,,,,,Dark]Dudunsparce||WeaknessPolicy|Rattled|StoredPower,HyperVoice,EarthPower,Flamethrower|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Psychic]Flamigo||FocusSash|Costar|CloseCombat,BraveBird,ThroatChop,Feint|Jolly|4,252,,,,252|M|||50|,,,,,Flying]Basculegion||ChoiceScarf|Adaptability|LastRespects,WaveCrash,AquaJet,FlipTurn|Adamant|4,252,,,,252|M|||50|,,,,,Ghost"
+    },
+    {
       "id": "K001",
       "title": "とんぼがえり＋びびり",
       "hint": "ノココッチをエスパーテラス。バルジーナのとんぼがえりを味方に当て、カラミンゴを出す。",

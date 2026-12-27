@@ -1,0 +1,9 @@
+id,selected,mode,ref,n,refWin,win,lift,liftPP,gain,loss,up,down,blocks,low,high
+K001,sashFish,pivot,plain,320,115,174,59,18.44,96,37,58,25,160,10.31,26.56
+K001,sashFish,pivot,standard,320,85,174,89,27.81,114,25,70,17,160,19.69,35.94
+K001,sashFish,pivot,original,320,120,174,54,16.88,73,19,49,14,160,10.31,23.75
+K001,sashFish,pivot,scrappy,320,131,174,43,13.44,57,14,41,11,160,7.5,19.06
+K013,sash,pivot,plain,320,98,159,61,19.06,100,39,60,22,160,11.25,26.25
+K013,sash,pivot,standard,320,136,159,23,7.19,83,60,54,44,160,-1.88,15.94
+K013,sash,pivot,original,320,151,159,8,2.5,24,16,17,14,160,-1.56,6.88
+K013,sash,pivot,scrappy,320,139,159,20,6.25,37,17,28,14,160,1.25,11.25
