@@ -5,6 +5,8 @@ const {Dex}=require('@pkmn/sim');
 const {list,entry:base}=require('./unlisted.cjs');
 const {experiment}=require('./trial.cjs');
 const {collect}=require('./confirm.cjs');
+const {read,csv}=require('./stats.cjs');
+const {explain}=require('./repeat.cjs');
 const {active,counter}=require('./counter.cjs');
 const {play}=require('./play.cjs');
 const {pilot}=require('./tune.cjs');
@@ -66,7 +68,14 @@ module.exports={design,plans,entry,decide,estimate};
 if(require.main===module){
   const [phase,root,file,shards,id,board,m,k]=process.argv.slice(2);
   const rows=plans();
-  if(phase==='report')collect(rows,root,file,design,entry);
+  if(phase==='report'){
+    collect(rows,root,file,design,entry);
+    const details=rows.flatMap(({id})=>{
+      const d=read(root+'/fresh',id);
+      return pairs.slice(0,3).flatMap(([m,ref])=>explain(d,'fresh',m,ref));
+    });
+    csv(details,file+'-events.csv');
+  }
   else if(phase==='check'){rows.forEach(entry);console.log(rows.length,'plans',modes.length,'arms each');}
   else experiment(phase,root+'/'+phase,file,shards,id,board,m,k,rows,entry,design);
 }
