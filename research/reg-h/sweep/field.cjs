@@ -13,9 +13,9 @@ const templates=new Map(fs.readFileSync(__dirname+'/field.txt','utf8').trim().sp
   }));
 // Distinct map of four species for every draw, even across stages.
 const stages=[['tune','202410',48],['check','202411',64],['final','202409',96],['final','202511',96]];
-function generate(dir) {
-  const used=new Set(), out=[];
-  const rng=new PRNG([41,309,1105,7007]);
+function generate(dir,schedule=stages,exclude=[],seed=[41,309,1105,7007]) {
+  const used=new Set(exclude.map(names=>[...names].sort().join('/'))), out=[];
+  const rng=new PRNG(seed);
   const choose=(names,weight)=>{
     const values=names.map(weight);
     let needle=rng.next()*values.reduce((a,b)=>a+b,0);
@@ -24,7 +24,7 @@ function generate(dir) {
   };
   const support=new Set(['Amoonguss','Indeedee-F','Whimsicott','Electabuzz','Sinistcha','Murkrow',
     'Grimmsnarl','Magmar','Gothitelle','Clefairy','Smeargle']);
-  for(const [phase,month,count] of stages) {
+  for(const [phase,month,count] of schedule) {
     const data=snapshot(dir,month);
     const pool=[...templates.keys()].filter(n=>data[n]?.usage.weighted>0);
     const usage=n=>data[n].usage.weighted;
@@ -44,7 +44,7 @@ function generate(dir) {
       const key=[...team].sort().join('/');
       if (used.has(key)) continue;
       used.add(key);
-      const id=phase[0].toUpperCase()+month.slice(-4)+'-'+String(++i).padStart(2,'0');
+      const id=(phase==='fresh'?'N':phase[0].toUpperCase())+month.slice(-4)+'-'+String(++i).padStart(2,'0');
       out.push({phase,id,month,a:team[0],b:team[1],c:team[2],d:team[3]});
     }
   }
@@ -86,13 +86,19 @@ function board({id,phase,month,a,b,c,d}) {
 }
 function field(phase) {
   const rows=phase==='hard' ? challenges.map(([id,a,b,c,d])=>({id,phase,a,b,c,d})) :
-    loadCSV(__dirname+'/field.csv').filter(r=>r.phase===phase);
+    loadCSV(__dirname+(phase==='fresh'?'/fresh.csv':'/field.csv')).filter(r=>r.phase===phase);
   if (!rows.length) throw Error('No such phase ' + phase);
   return rows.map(board);
 }
-module.exports={field,templates,generate,board};
+function fresh(dir){
+  const excluded=['tune','check','final','hard'].flatMap(k=>field(k).map(b=>b.team.map(p=>p.species)));
+  const out=generate(dir,[['fresh','202412',80],['fresh','202511',80]],excluded,[35,61,109,864]);
+  out.forEach(board);
+  return out;
+}
+module.exports={field,templates,generate,board,fresh};
 if (require.main===module) {
-  const out=generate(process.argv[2]);
+  const out=(process.argv[3]==='fresh'?fresh:generate)(process.argv[2]);
   out.map(board);
   field('hard');
   csv(out);
