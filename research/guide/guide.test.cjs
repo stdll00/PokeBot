@@ -30,6 +30,13 @@ test('Every view contains four complete sets and a matched result',()=>{
   assert.equal(keys.size,739);
 });
 
+test('The unlisted shortlist is limited to confirmed rows that beat both controls',()=>{
+  const confirmed=plans.filter(r=>r.check);
+  assert.equal(confirmed.length,64);
+  const shortlist=['sv','md'].flatMap(rule=>Array.from(pick({rule,band:'unlisted',sure:true,plus:true}),r=>r.id));
+  assert.deepEqual(shortlist.sort(),['U029','U030','U129','U186']);
+});
+
 test('An exploratory second hit never replaces the declared primary arm',()=>{
   const row=pick({query:'U135',sure:true})[0];
   assert.equal(row.mode,'select');
