@@ -2,3 +2,5 @@ id,left,right,selected,modes,pairs
 J001,Ceruledge,Drifblim,blast,plain|standard|hit|blast|delay|song|solo|noTrait|rainFirst|singFirst,blast/solo|blast/hit|delay/blast|song/blast|blast/noTrait|rainFirst/blast|singFirst/rainFirst
 J008,Froslass,Drifblim,psych,plain|standard|hit|psych|noTrait|noBerry|scrappy|cash,psych/hit|psych/noTrait|psych/noBerry|psych/scrappy|cash/hit
 J012,Infernape,Hawlucha,hit,plain|standard|hit|psych|noTrait|noBerry|scrappy|cash,psych/hit|hit/noTrait|hit/noBerry|hit/scrappy|cash/hit
+J040,Sneasel-Hisui,Espathra,hit,plain|standard|hit|noTrait|noBerry|scrappy|cash,hit/noTrait|hit/noBerry|hit/scrappy|cash/hit
+J022,Cryogonal,Sceptile,hit,plain|standard|hit|noTrait|scrappy|cash,hit/noTrait|hit/scrappy|cash/hit
