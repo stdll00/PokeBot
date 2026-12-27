@@ -18,7 +18,7 @@ function names(kind) {
 }
 const species=names('pokemon_species').byNumber,move=names('move').byNumber;
 const english=Object.assign({},...['item','ability','nature','type'].map(k=>names(k).byEnglish));
-const suffix={'Low-Key':'ロー',Eternal:'えいえんのはな',Bond:'きずなへんげ',Bloodmoon:'アカツキ',F:'♀',Alola:'アローラ',Hisui:'ヒスイ',Galar:'ガラル',Dusk:'たそがれ',
+const suffix={Sensu:'まいまい','Pom-Pom':'ぱちぱち',Mow:'カット',Frost:'フロスト','Low-Key':'ロー',Eternal:'えいえんのはな',Bond:'きずなへんげ',Bloodmoon:'アカツキ',F:'♀',Alola:'アローラ',Hisui:'ヒスイ',Galar:'ガラル',Dusk:'たそがれ',
   Heat:'ヒート',Wash:'ウォッシュ','Blue-Striped':'青','White-Striped':'白','Paldea-Aqua':'ウォーター','Paldea-Blaze':'ブレイズ'};
 const override={'Greninja-Bond':'ゲッコウガ',Basculegion:'イダイトウ（♂）',Indeedee:'イエッサン（♂）',Basculin:'バスラオ（赤）'};
 const ja={};

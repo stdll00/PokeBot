@@ -272,6 +272,22 @@ const Roster = {
       "trigger": "",
       "tera": -1,
       "packed": "Gholdengo||LifeOrb|GoodasGold|MakeItRain,ShadowBall,Protect,NastyPlot|Modest|4,,,252,,252|N|,0,,,,||50|,,,,,Steel]Sylveon||PixiePlate|Pixilate|HyperVoice,QuickAttack,ShadowBall,Protect|Modest|252,,4,252,,|M|,0,,,,||50|,,,,,Fire]Garchomp||ClearAmulet|RoughSkin|Earthquake,StompingTantrum,DragonClaw,Protect|Jolly|4,252,,,,252|M|||50|,,,,,Ground]Dragonite||LoadedDice|Multiscale|ScaleShot,ExtremeSpeed,Haze,Protect|Adamant|4,252,,,,252|M|||50|,,,,,Steel"
+    },
+    {
+      "id": "K001",
+      "title": "とんぼがえり＋びびり",
+      "hint": "ノココッチをエスパーテラス。バルジーナのとんぼがえりを味方に当て、カラミンゴを出す。",
+      "trigger": "uturn",
+      "tera": 1,
+      "packed": "Mandibuzz||CovertCloak|Overcoat|Uturn,FoulPlay,AirSlash,Snarl|Timid|252,,4,,,252|F|,0,,,,||50|,,,,,Dark]Dudunsparce||WeaknessPolicy|Rattled|StoredPower,HyperVoice,EarthPower,Flamethrower|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Psychic]Flamigo||WhiteHerb|Costar|CloseCombat,BraveBird,ThroatChop,Feint|Jolly|4,252,,,,252|M|||50|,,,,,Flying]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark"
+    },
+    {
+      "id": "K013",
+      "title": "とんぼがえり＋くだけるよろい",
+      "hint": "アブリボンのとんぼがえりをエスパーテラスしたグレンアルマへ。カラミンゴがコピーし、しろいハーブで防御を戻す。",
+      "trigger": "uturn",
+      "tera": 1,
+      "packed": "Ribombee||CovertCloak|ShieldDust|Uturn,Moonblast,BugBuzz,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Bug]Armarouge||WeaknessPolicy|WeakArmor|StoredPower,HeatWave,ArmorCannon,AuraSphere|Modest|4,,,252,,252|M|,0,,,,||50|,,,,,Psychic]Flamigo||WhiteHerb|Costar|CloseCombat,BraveBird,ThroatChop,Feint|Jolly|4,252,,,,252|M|||50|,,,,,Flying]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark"
     }
   ],
   "ja": {
@@ -286,6 +302,7 @@ const Roster = {
     "Aqua Jet": "アクアジェット",
     "Archaludon": "ブリジュラス",
     "Armarouge": "グレンアルマ",
+    "Armor Cannon": "アーマーキャノン",
     "Armor Tail": "テイルアーマー",
     "Assault Vest": "とつげきチョッキ",
     "Aura Sphere": "はどうだん",
@@ -433,6 +450,7 @@ const Roster = {
     "Lumina Crash": "ルミナコリジョン",
     "Magic Bounce": "マジックミラー",
     "Make It Rain": "ゴールドラッシュ",
+    "Mandibuzz": "バルジーナ",
     "Masquerain": "アメモース",
     "Matcha Gotcha": "シャカシャカほう",
     "Maushold": "イッカネズミ",
@@ -449,6 +467,7 @@ const Roster = {
     "Neutralizing Gas": "かがくへんかガス",
     "Ninetales-Alola": "キュウコン（アローラ）",
     "Order Up": "いっちょうあがり",
+    "Overcoat": "ぼうじん",
     "Overheat": "オーバーヒート",
     "Parting Shot": "すてゼリフ",
     "Pelipper": "ペリッパー",
@@ -483,6 +502,7 @@ const Roster = {
     "Regenerator": "さいせいりょく",
     "Relaxed": "のんき",
     "Revival Blessing": "さいきのいのり",
+    "Ribombee": "アブリボン",
     "Rillaboom": "ゴリランダー",
     "Rock Slide": "いわなだれ",
     "Rough Skin": "さめはだ",
@@ -498,6 +518,7 @@ const Roster = {
     "Shadow Sneak": "かげうち",
     "Shadow Tag": "かげふみ",
     "Sharpness": "きれあじ",
+    "Shield Dust": "りんぷん",
     "Shiftry": "ダーテング",
     "Sinistcha": "ヤバソチャ",
     "Sitrus Berry": "オボンのみ",

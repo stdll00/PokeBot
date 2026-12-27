@@ -13,7 +13,7 @@ const battle=(t,teams)=>{
 };
 
 test('every preset is legal, with no shared reserve or double tera in the available orders',t=>{
-  assert.equal(roster.length,34);
+  assert.equal(roster.length,36);
   const validator=core.TeamValidator.get(game.formatid);
   for(const r of roster){
     assert.equal(validator.validateTeam(core.Teams.unpack(r.packed)),null,r.id);
@@ -53,6 +53,26 @@ test('manual Fling and Psychic tera trigger both items, then Costar copies the b
   assert.equal(b.p1.active[0].species.id,'flamigo');
   assert.deepEqual(b.p1.active[0].boosts,ally.boosts);
   assert.equal(b.turn,2);
+});
+
+test('a turn-one pivot suggests Costar and resumes the pending attacks',t=>{
+  for(const id of ['K001','K013']){
+    const teams=[team(id),team('rain')],b=battle(t,teams);
+    const before=JSON.stringify(b.toJSON());
+    game.decide(b,1,teams,'expert');
+    assert.equal(JSON.stringify(b.toJSON()),before);
+    const plans=teams.map((_,i)=>game.decide(b,i,teams));
+    assert.match(game.order(plans[0]),/^move uturn -2, .* terastallize$/);
+    game.resolve(b,plans);
+    assert.equal(b.p1.requestState,'switch');
+    assert.equal(b.p1.active[1].boosts.spe,id==='K001'?1:2);
+    const swap=game.decide(b,0,teams);
+    assert.equal(game.order(swap),'switch 3, pass');
+    game.resolve(b,[swap,null]);
+    const copy=b.log.findIndex(l=>l.includes('|-copyboost|p1a: Flamigo|'));
+    assert.ok(copy>=0);
+    assert.ok(b.log.slice(copy+1).some(l=>l.startsWith('|move|p1b: ')));
+  }
 });
 
 test('a fainted lead can be revived and use Explosion twice',t=>{

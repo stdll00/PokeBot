@@ -23,6 +23,11 @@ function teams() {
       entries.set(row.id,{sets:ordered(p,team),trigger:p.trigger,tera:p.room?2:p.tera});
     }
   }
+  const pivot=require(sv+'pivot.cjs');
+  for(const row of pivot.list()){
+    const p=pivot.build(row);
+    entries.set(row.id,{sets:p.team,trigger:p.trigger,tera:p.tera,both:row.both});
+  }
   const handoff=require(sv+'handoff.cjs');
   for(const row of handoff.list()){
     const {p}=handoff.team(row);

@@ -20,6 +20,10 @@ const research={
   L102:['なみのり＋よびみず','なみのりに味方を巻き込み、シャリタツの特攻を上げて攻める。'],
   R001:['確定急所＋いかりのつぼ','味方にこおりのいぶき。オコリザルはみずテラスで受けて攻撃を最大に。'],
 };
+const pivots={
+  K001:['とんぼがえり＋びびり','ノココッチをエスパーテラス。バルジーナのとんぼがえりを味方に当て、カラミンゴを出す。'],
+  K013:['とんぼがえり＋くだけるよろい','アブリボンのとんぼがえりをエスパーテラスしたグレンアルマへ。カラミンゴがコピーし、しろいハーブで防御を戻す。'],
+};
 const titles={
   rain:'雨のブリジュラス',speed:'追い風とふんか',sun:'晴れの高速ふんか',room:'トリックルーム',
   fake:'ねこだましと先制技',command:'寿司コンビ',ghosts:'ゴースト攻勢',mice:'イッカコノヨ',
@@ -36,12 +40,14 @@ function add(id,title,team,hint='',trigger='',tera=-1){
   roster.push({id,title,hint,trigger,tera,packed});
   names.set(id,{sets:team});
 }
-for(const [id,[title,hint]] of Object.entries(research)){
+function addPlan(id,[title,hint]){
   const {sets,trigger,tera}=plans.get(id);
   add(id,title,sets,hint,trigger,tera);
 }
 const hard=field('hard');
+for(const [id,data] of Object.entries(research))addPlan(id,data);
 for(const [id,title] of Object.entries(titles))add(id,title,hard.find(t=>t.id===id).team);
+for(const [id,data] of Object.entries(pivots))addPlan(id,data);
 if(process.argv[2]){
   const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'arena-'));
   const src=path.join(temp,'teams.json');

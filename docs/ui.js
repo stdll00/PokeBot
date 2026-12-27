@@ -22,7 +22,8 @@ const modes=[['single','control','片側手動'],['both','users','両側手動']
 const fmtMove=m=>m.id==='recharge'?'反動で動けない':m.id==='struggle'?'わるあがき':jp(Dex.moves.get(m.id).name);
 const options=(obj,current)=>Object.entries(obj).map(([key,text])=>`<option value="${key}" ${key===current?'selected':''}>${esc(text)}</option>`).join('');
 const dialog=$('dialog');
-let teams=[roster[0],roster[10]],levels=['normal','expert'],mode='single',manual=0;
+const presetId=new URLSearchParams(location.search).get('team');
+let teams=[roster.find(t=>t.id===presetId)||roster[0],roster.find(t=>t.id==='rain')],levels=['normal','expert'],mode='single',manual=0;
 let b,playing=false,delay=1650,timer,pending,cur,choices,slot,selection,view,terastallize,committed,handoff;
 let draft,tab,logIndex=0,lastSide=0,logRows=[],flash,record=[];
 let busy=false,ticket=0;

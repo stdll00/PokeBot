@@ -103,6 +103,7 @@ function createArena(core) {
     return best+q.hp/q.maxhp-danger(q,foes)*.55+(q.hasAbility('costar')?1:0);
   }
   const bestBy=(list,score)=>list.map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1])[0][0];
+  const pivotMoves=['uturn','flipturn','voltswitch'];
   function plan(s,team,level){
     const b=s.battle;
     const bot={p2:s,turn:b.turn,field:b.field};
@@ -125,6 +126,10 @@ function createArena(core) {
           forecast.boosts.spa+=2;
         }
         if(r.hasAbility('angerpoint'))forecast.boosts.atk=6;
+        if(pivotMoves.includes(team.trigger)){
+          if(r.hasAbility('rattled')&&team.trigger==='uturn')forecast.boosts.spe++;
+          if(r.hasAbility('weakarmor')&&team.trigger!=='voltswitch')forecast.boosts.spe+=2;
+        }
         const tera=!!s.activeRequest.active[1].canTerastallize;
         const boom=team.id==='J001'&&!s.foe.active.filter(active).some(t=>
           t.hasType(['Ghost','Rock','Steel'])||['Ghost','Rock','Steel'].includes(t.teraType)||
@@ -139,6 +144,12 @@ function createArena(core) {
   }
   function baseline(s,team,level,options){
     if(s.requestState==='switch'){
+      // Bring in Costar before the next move resolves, even when the other
+      // reserve would have a better matchup without the copied stages.
+      if(pivotMoves.includes(team.trigger)&&s.battle.turn===1&&s.active[1]?.boosts.atk>0){
+        const copy=options.find(([a])=>a.swap&&!a.revival&&s.pokemon[a.swap-1].ability==='costar');
+        if(copy)return copy;
+      }
       return bestBy(options,p=>p.reduce((sum,x)=>sum+switchScore(s,x),0));
     }
     const cmds=plan(s,team,level);
@@ -209,7 +220,7 @@ function createArena(core) {
     for(const {p} of sorted.slice(0,6))add(p);
     return [...out.values()].slice(0,11);
   }
-  function search(s,base,options,opponent){
+  function search(s,base,options,team,opponent){
     const b=s.battle;
     const pool=candidates(s,base,options);
     const foe=s.foe,other=choices(foe);
@@ -226,6 +237,15 @@ function createArena(core) {
         const sim=Battle.fromJSON({...state,prng:seed,prngSeed:seed,log:[],inputLog:[]});
         try{
           resolve(sim,s.n===0?[p,q]:[q,p]);
+          // U-turn and similar moves pause Showdown for a replacement.
+          // Evaluate the remaining attacks too, with no input from the user.
+          while(!sim.ended&&sim.requestState==='switch'&&sim.queue.list.some(a=>a.choice==='move')){
+            const replacements=sim.sides.map((side,i)=>{
+              if(!side.requestState)return null;
+              return baseline(side,i===s.n?team:opponent,'normal',choices(side));
+            });
+            resolve(sim,replacements);
+          }
           const us=sim.sides[s.n];
           const score=sim.ended?(sim.winner===us.name?15:sim.winner?-15:0):utility(us)-utility(us.foe);
           sum+=score;
@@ -245,7 +265,7 @@ function createArena(core) {
     if(options.length===1)return options[0];
     const base=baseline(s,teams[i],level,options);
     if(level!=='expert'||s.requestState!=='move')return base;
-    return search(s,base,options,teams[1-i]);
+    return search(s,base,options,teams[i],teams[1-i]);
   }
   return {start,custom,choices,decide,resolve,order,formatid};
 }
