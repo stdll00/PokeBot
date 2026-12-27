@@ -45,6 +45,8 @@ node arena/bench.cjs 120 expert
 
 **[ペリッパー＋イダイトウ♂、控えブリジュラス＋ガオガエンでトリックルームに挑戦](https://stdll00.github.io/PokeBot/?team=swift&opponent=room)**。標準AI同士の24構築総当たりで130勝54敗。使用統計から組んだ別の200組には[イエッサン♀＋グレンアルマ](https://stdll00.github.io/PokeBot/?team=psychic&opponent=swift)が326勝74敗で首位だった。[全24構築の成績・初手の候補・上級AI同士の相性](research/reg-h/arena/LEAGUE.md)
 
+[対人戦とどこまで似ているか](research/reg-h/arena/PVP.md)　Showdownの公開ログ13,504戦と比較。使用率上位10種中9種が合成200組でも上位に入った。初手の交代は公開ログ16.2%、標準AI 0%、上級AI 18.2%。先発ペア、技構成、テラスの使い方も確認できる。
+
 ## まず試す4匹
 
 **[バルジーナ＋ノココッチ、タスキのカラミンゴとスカーフのイダイトウ♂で挑戦する](https://stdll00.github.io/PokeBot/?team=K001F)**
