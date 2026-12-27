@@ -83,9 +83,9 @@ function entry(row) {
   }
   return {p:source.p,modes,simulate};
 }
-function collect(rows,root,file) {
+function collect(rows,root,file,design=settings) {
   const best=[],modes=[],pairs=[],sub=[];
-  for(const [phase,{n,series}] of Object.entries(settings)) {
+  for(const [phase,{n,series}] of Object.entries(design)) {
     const boards=field(phase);
     let battles=0,other=0;
     for(const row of rows) {
@@ -107,12 +107,16 @@ function collect(rows,root,file) {
 }
 module.exports={list,entry,settings,collect,takeSecond};
 if(require.main===module) {
-  const [src,phase,dir,shard,shards,ids,board,m,rep]=process.argv.slice(2);
+  const args=process.argv.slice(2);
+  const reduced=args[0]==='--short';
+  if(reduced)args.shift();
+  const design=reduced?{final:{n:4,series:15},hard:{n:8,series:16}}:settings;
+  const [src,phase,dir,shard,shards,ids,board,m,rep]=args;
   const rows=list(src);
   if(phase==='check'){
     for(const row of rows)entry(row);
     console.log(rows.length,'plans',rows.reduce((s,r)=>s+r.modes.length,0),'arms');
-  }else if(phase==='report')collect(rows,dir,shard);
+  }else if(phase==='report')collect(rows,dir,shard,design);
   else if(phase==='paste')console.log(paste(entry(rows.find(r=>r.id===dir)).p.team));
-  else experiment(phase,path.join(dir,phase),shard,shards,ids,board,m,rep,rows,entry,settings);
+  else experiment(phase,path.join(dir,phase),shard,shards,ids,board,m,rep,rows,entry,design);
 }

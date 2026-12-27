@@ -1,0 +1,12 @@
+id,left,right,selected,modes,pairs
+U059,Gardevoir,Dudunsparce,repeat,plain|standard|open|select|repeat|scrappy,repeat/open|repeat/select|repeat/scrappy
+U060,Gardevoir,Dudunsparce,select,plain|standard|open|select|repeat,repeat/open|select/open
+U135,Mismagius,Dudunsparce,select,plain|standard|open|select|repeat|scrappy,select/open|repeat/open|select/scrappy
+U130,Masquerain,Polteageist,repeat,plain|standard|open|select|repeat,repeat/open|repeat/select
+U129,Masquerain,Polteageist,select,plain|standard|open|select|repeat,select/open|repeat/open
+U055,Emboar,Bellibolt,repeat,plain|standard|open|select|repeat|scrappy,repeat/open|repeat/scrappy
+U186,Spiritomb,Dudunsparce,open,plain|standard|open|select|repeat,select/open|repeat/open
+R041,Glalie,Krookodile,aid,plain|standard|hit|early|aid|noAid|natural,aid/hit|aid/noAid|early/hit|hit/natural
+R003,Cryogonal,Primeape,guard,plain|standard|hit|early|aid|noAid|guard,guard/hit|early/hit|aid/hit|aid/noAid
+B006,Shiftry,Rabsca,loopSong,plain|standard|once|twice|sitrus|loop|song|loopSong,twice/once|sitrus/twice|loop/twice|loopSong/loop|loopSong/song
+B037,Drifblim,Rabsca,loopSong,plain|standard|once|twice|sitrus|loop|song|loopSong,twice/once|sitrus/twice|loop/twice|loopSong/loop|loopSong/song
