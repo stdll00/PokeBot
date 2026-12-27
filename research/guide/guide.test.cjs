@@ -27,7 +27,7 @@ test('Every view contains four complete sets and a matched result',()=>{
     assert.equal(r.arms.find(([m])=>m===r.mode)[1],r.win);
     assert.equal(!!r.tests.length,r.check);
   }
-  assert.equal(keys.size,724);
+  assert.equal(keys.size,728);
 });
 test('Kana search covers the reserves and does not mistake missing months for rarity',()=>{
   assert.equal(pick({query:'るちゃぶる カラミンゴ なげつける'}).at(0).id,'L023');

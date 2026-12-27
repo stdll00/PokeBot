@@ -1,0 +1,121 @@
+id,phase,mode,ref,group,n,win,refWin,gain,loss,delta,friendlyKO,gainExample,lossExample
+U029,final,repeat,open,all,1536,710,720,113,123,-10,102,F2409-04 4,F2409-03 4
+U029,final,repeat,open,boostTwice,624,312,315,77,80,-3,0,F2409-04 4,F2409-03 4
+U029,final,repeat,open,touchTwice,102,29,43,4,18,-14,102,F2409-49 5,F2409-10 2
+U029,final,repeat,open,newActivation,107,42,38,29,25,4,0,F2409-59 1,F2409-69 1
+U029,final,repeat,open,other,703,327,324,3,0,3,0,F2511-25 1,
+U029,final,careful,open,all,1536,725,720,97,92,5,0,F2409-04 4,F2409-04 2
+U029,final,careful,open,boostTwice,531,268,272,68,72,-4,0,F2409-04 4,F2409-04 2
+U029,final,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U029,final,careful,open,newActivation,99,41,32,29,20,9,0,F2409-59 1,F2511-19 1
+U029,final,careful,open,other,906,416,416,0,0,0,0,,
+U029,final,speed,open,all,1536,744,720,59,35,24,0,F2409-46 8,F2409-09 6
+U029,final,speed,open,boostTwice,210,125,110,30,15,15,0,F2409-46 8,F2409-09 6
+U029,final,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U029,final,speed,open,newActivation,99,41,32,29,20,9,0,F2409-59 1,F2511-19 1
+U029,final,speed,open,other,1227,578,578,0,0,0,0,,
+U003,final,repeat,open,all,1536,661,674,97,110,-13,97,F2409-04 1,F2409-03 7
+U003,final,repeat,open,boostTwice,479,229,246,45,62,-17,0,F2409-04 1,F2409-03 7
+U003,final,repeat,open,touchTwice,97,13,45,5,37,-32,97,F2511-03 3,F2409-18 5
+U003,final,repeat,open,newActivation,142,53,17,47,11,36,0,F2409-59 1,F2409-44 3
+U003,final,repeat,open,other,818,366,366,0,0,0,0,,
+U003,final,careful,open,all,1536,687,674,73,60,13,0,F2409-20 3,F2409-11 2
+U003,final,careful,open,boostTwice,376,167,190,26,49,-23,0,F2409-20 3,F2409-11 2
+U003,final,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U003,final,careful,open,newActivation,142,53,17,47,11,36,0,F2409-59 1,F2409-44 3
+U003,final,careful,open,other,1018,467,467,0,0,0,0,,
+U003,final,speed,open,all,1536,702,674,57,29,28,0,F2409-20 3,F2409-11 2
+U003,final,speed,open,boostTwice,121,63,71,10,18,-8,0,F2409-20 3,F2409-11 2
+U003,final,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U003,final,speed,open,newActivation,142,53,17,47,11,36,0,F2409-59 1,F2409-44 3
+U003,final,speed,open,other,1273,586,586,0,0,0,0,,
+U030,final,repeat,open,all,1536,594,645,100,151,-51,108,F2409-04 4,F2409-03 1
+U030,final,repeat,open,boostTwice,622,292,314,68,90,-22,0,F2409-04 4,F2409-03 1
+U030,final,repeat,open,touchTwice,108,21,47,11,37,-26,108,F2409-51 4,F2409-10 5
+U030,final,repeat,open,newActivation,107,28,31,19,22,-3,0,F2511-19 1,F2409-44 1
+U030,final,repeat,open,other,699,253,253,2,2,0,0,F2511-25 5,F2511-25 2
+U030,final,careful,open,all,1536,633,645,75,87,-12,0,F2409-04 4,F2409-04 2
+U030,final,careful,open,boostTwice,531,253,263,55,65,-10,0,F2409-04 4,F2409-04 2
+U030,final,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U030,final,careful,open,newActivation,99,28,31,19,22,-3,0,F2511-19 1,F2409-44 1
+U030,final,careful,open,other,906,352,351,1,0,1,0,F2511-40 7,
+U030,final,speed,open,all,1536,625,645,38,58,-20,0,F2409-09 6,F2409-09 3
+U030,final,speed,open,boostTwice,211,105,123,18,36,-18,0,F2409-09 6,F2409-09 3
+U030,final,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U030,final,speed,open,newActivation,99,28,31,19,22,-3,0,F2511-19 1,F2409-44 1
+U030,final,speed,open,other,1226,492,491,1,0,1,0,F2511-40 7,
+U004,final,repeat,open,all,1536,626,640,91,105,-14,99,F2409-04 1,F2409-03 1
+U004,final,repeat,open,boostTwice,473,202,215,53,66,-13,0,F2409-04 1,F2409-03 1
+U004,final,repeat,open,touchTwice,99,28,46,7,25,-18,99,F2409-51 2,F2409-14 3
+U004,final,repeat,open,newActivation,142,58,40,31,13,18,0,F2409-44 7,F2409-44 1
+U004,final,repeat,open,other,822,338,339,0,1,-1,0,,F2511-25 6
+U004,final,careful,open,all,1536,642,640,62,60,2,0,F2409-10 4,F2409-10 2
+U004,final,careful,open,boostTwice,371,147,163,31,47,-16,0,F2409-10 4,F2409-10 2
+U004,final,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U004,final,careful,open,newActivation,142,58,40,31,13,18,0,F2409-44 7,F2409-44 1
+U004,final,careful,open,other,1023,437,437,0,0,0,0,,
+U004,final,speed,open,all,1536,654,640,42,28,14,0,F2409-44 7,F2409-11 2
+U004,final,speed,open,boostTwice,121,52,56,11,15,-4,0,F2409-53 2,F2409-11 2
+U004,final,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U004,final,speed,open,newActivation,142,58,40,31,13,18,0,F2409-44 7,F2409-44 1
+U004,final,speed,open,other,1273,544,544,0,0,0,0,,
+U029,hard,repeat,open,all,384,111,97,32,18,14,31,haze 6,haze 9
+U029,hard,repeat,open,boostTwice,87,38,35,19,16,3,0,haze 6,haze 9
+U029,hard,repeat,open,touchTwice,31,0,2,0,2,-2,31,,double 7
+U029,hard,repeat,open,newActivation,32,29,16,13,0,13,0,guard 1,
+U029,hard,repeat,open,other,234,44,44,0,0,0,0,,
+U029,hard,careful,open,all,384,100,97,18,15,3,0,haze 6,haze 9
+U029,hard,careful,open,boostTwice,49,22,32,5,15,-10,0,haze 6,haze 9
+U029,hard,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U029,hard,careful,open,newActivation,32,29,16,13,0,13,0,guard 1,
+U029,hard,careful,open,other,303,49,49,0,0,0,0,,
+U029,hard,speed,open,all,384,110,97,16,3,13,0,haze 6,haze 9
+U029,hard,speed,open,boostTwice,17,3,3,3,3,0,0,haze 6,haze 9
+U029,hard,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U029,hard,speed,open,newActivation,32,29,16,13,0,13,0,guard 1,
+U029,hard,speed,open,other,335,78,78,0,0,0,0,,
+U003,hard,repeat,open,all,384,118,112,17,11,6,49,mice 1,tag 5
+U003,hard,repeat,open,boostTwice,49,5,7,1,3,-2,0,tag 2,tag 5
+U003,hard,repeat,open,touchTwice,47,0,8,0,8,-8,47,,double 2
+U003,hard,repeat,open,newActivation,30,16,4,12,0,12,0,mice 1,
+U003,hard,repeat,open,other,258,97,93,4,0,4,2,guard 1,
+U003,hard,careful,open,all,384,126,112,16,2,14,0,mice 1,tag 5
+U003,hard,careful,open,boostTwice,46,5,6,1,2,-1,0,tag 2,tag 5
+U003,hard,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U003,hard,careful,open,newActivation,18,15,4,11,0,11,0,mice 1,
+U003,hard,careful,open,other,320,106,102,4,0,4,0,guard 1,
+U003,hard,speed,open,all,384,127,112,15,0,15,0,mice 1,
+U003,hard,speed,open,boostTwice,23,1,1,0,0,0,0,,
+U003,hard,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U003,hard,speed,open,newActivation,18,15,4,11,0,11,0,mice 1,
+U003,hard,speed,open,other,343,111,107,4,0,4,0,guard 1,
+U030,hard,repeat,open,all,384,84,91,5,12,-7,31,haze 7,haze 9
+U030,hard,repeat,open,boostTwice,87,23,30,5,12,-7,0,haze 7,haze 9
+U030,hard,repeat,open,touchTwice,31,0,0,0,0,0,31,,
+U030,hard,repeat,open,newActivation,32,16,16,0,0,0,0,,
+U030,hard,repeat,open,other,234,45,45,0,0,0,0,,
+U030,hard,careful,open,all,384,85,91,3,9,-6,0,haze 7,haze 9
+U030,hard,careful,open,boostTwice,49,21,27,3,9,-6,0,haze 7,haze 9
+U030,hard,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U030,hard,careful,open,newActivation,32,16,16,0,0,0,0,,
+U030,hard,careful,open,other,303,48,48,0,0,0,0,,
+U030,hard,speed,open,all,384,92,91,2,1,1,0,haze 7,haze 9
+U030,hard,speed,open,boostTwice,17,3,2,2,1,1,0,haze 7,haze 9
+U030,hard,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U030,hard,speed,open,newActivation,32,16,16,0,0,0,0,,
+U030,hard,speed,open,other,335,73,73,0,0,0,0,,
+U004,hard,repeat,open,all,384,59,78,4,23,-19,49,powder 7,mice 2
+U004,hard,repeat,open,boostTwice,49,16,15,2,1,1,0,thorn 13,thorn 8
+U004,hard,repeat,open,touchTwice,47,0,6,0,6,-6,47,,double 2
+U004,hard,repeat,open,newActivation,30,2,3,2,3,-1,0,powder 7,mice 2
+U004,hard,repeat,open,other,258,41,54,0,13,-13,2,,guard 1
+U004,hard,careful,open,all,384,63,78,2,17,-15,0,thorn 13,mice 2
+U004,hard,careful,open,boostTwice,46,16,15,2,1,1,0,thorn 13,thorn 8
+U004,hard,careful,open,touchTwice,0,0,0,0,0,0,0,,
+U004,hard,careful,open,newActivation,18,0,3,0,3,-3,0,,mice 2
+U004,hard,careful,open,other,320,47,60,0,13,-13,0,,guard 1
+U004,hard,speed,open,all,384,62,78,0,16,-16,0,,mice 2
+U004,hard,speed,open,boostTwice,23,0,0,0,0,0,0,,
+U004,hard,speed,open,touchTwice,0,0,0,0,0,0,0,,
+U004,hard,speed,open,newActivation,18,0,3,0,3,-3,0,,mice 2
+U004,hard,speed,open,other,343,62,75,0,13,-13,0,,guard 1

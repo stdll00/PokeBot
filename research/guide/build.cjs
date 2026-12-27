@@ -10,6 +10,7 @@ const ja=require('./ja.json');
 const sources=[
   // Results in the same pool must stay separate from the exploratory rows.
   [sv,'trial-results',30],
+  [sv,'sneak-results',4],
   [md,'results',9], [md,'sushi-fresh',2,'sushi-counter'],
   [md,'transfer',8,'transfer-stress'],
   [sv,'unlisted-results',211], [sv,'relay-results',93], [sv,'blast-results',61],
@@ -40,7 +41,7 @@ function records(entries=teams(),files=sources) {
   for(const [dir,stem,count,hard] of files) {
     const all=csv(dir,stem);
     const main=all.filter(r=>r.phase!=='hard');
-    const check=['trial-results','results','sushi-fresh','transfer'].includes(stem);
+    const check=['trial-results','results','sushi-fresh','transfer','sneak-results'].includes(stem);
     const other=byId(hard?csv(dir,hard):all.filter(r=>r.phase==='hard'));
     const pairs=check?csv(dir,stem+'-pairs').filter(r=>r.phase!=='hard'):[];
     const modes=csv(dir,stem+'-modes').filter(r=>r.phase!=='hard');
