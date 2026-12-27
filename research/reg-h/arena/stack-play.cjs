@@ -51,18 +51,22 @@ function sample(dir){
   }
   fs.writeFileSync(path.join(dir,'stack-field.json'),JSON.stringify(out));
 }
-function observe(b,side,ace){
+function observe(b,side,ace,onCopy){
   const stats=['atk','def','spa','spd','spe'];
   const score=p=>stats.reduce((n,k)=>n+Math.max(0,p.boosts[k]),0);
   const result={beam:0,commander:0,copy:0,spread:'-',copyTurn:0,boostedCopy:0};
   const add=b.add;
   // Snapshot the ranks exactly at Costar activation, before any reply or KO.
   Object.defineProperty(b,'add',{value:function(event,p,from,detail){
-    if(p?.side===side&&event==='-copyboost'&&from===ace&&detail==='[from] ability: Costar'&&score(p)>result.copy){
-      result.copy=score(p);
-      result.copyTurn=b.turn;
-      result.spread=stats.map(k=>p.boosts[k]).join('/');
-      result.boostedCopy=Number(ace.ability==='simple');
+    if(p?.side===side&&event==='-copyboost'&&from===ace){
+      const ranks=score(p);
+      onCopy?.(detail,ranks);
+      if(detail==='[from] ability: Costar'&&ranks>result.copy){
+        result.copy=ranks;
+        result.copyTurn=b.turn;
+        result.spread=stats.map(k=>p.boosts[k]).join('/');
+        result.boostedCopy=Number(ace.ability==='simple');
+      }
     }
     return add.apply(this,arguments);
   }});
@@ -75,15 +79,15 @@ function observe(b,side,ace){
     return result;
   };
 }
-function match(plan,opp,index,phase,trace=false){
+function match(plan,opp,index,phase,trace=false,observer=observe){
   const side=index%2,level=phase==='expert'?'expert':'normal';
-  const seed=seeds({screen:70,check:71,expert:72,fresh:73}[phase],index,1)[0];
+  const seed=seeds({screen:70,check:71,expert:72,fresh:73,holdout:74}[phase],index,1)[0];
   const teams=side?[opp,plan]:[plan,opp];
   const b=game.start(teams,seed);
   try{
     const us=b.sides[side],ace=us.pokemon.find(p=>p.species.name===plan.ace);
     if(!ace)throw Error('Missing booster '+plan.id);
-    const collect=observe(b,us,ace);
+    const collect=observer(b,us,ace);
     for(let n=0;!b.ended;n++){
       // Smeargle vs a Ghost can go to Struggle after exhausting status moves.
       if(n>600||b.turn>300)throw Error('Turn cap '+plan.id+' '+opp.id);
@@ -95,25 +99,26 @@ function match(plan,opp,index,phase,trace=false){
     return {win:+(b.winner===us.name),draw:+!b.winner,...collect()};
   }finally{b.destroy();}
 }
-function run(phase,dir,ids,shard,shards){
+function run(phase,dir,ids,shard,shards,study={build,modesFor,observe,prefix:'stack'}){
   if(!Number.isInteger(shard)||!Number.isInteger(shards)||shard<0||shard>=shards)throw Error('Invalid worker index');
-  const field=phase==='expert'?roster.filter(t=>!t.trigger):
-    JSON.parse(fs.readFileSync(path.join(dir,'stack-field.json'))).filter(r=>r.phase===phase);
+  const pool=study.pool||phase;
+  const field=pool==='expert'?roster.filter(t=>!t.trigger):
+    JSON.parse(fs.readFileSync(path.join(dir,study.fieldFile||'stack-field.json'))).filter(r=>r.phase===pool);
   const rows=[];
   for(const id of ids){
-    const modes=modesFor(id,phase);
-    const plans=modes.map(m=>build(id,m));
+    const modes=study.modesFor(id,phase);
+    const plans=modes.map(m=>study.build(id,m));
     for(const [i,opp] of field.entries()){
       if(i%shards!==shard)continue;
       for(const [k,mode] of modes.entries()){
-        rows.push({id,mode,opp:opp.id,index:i,...match(plans[k],opp,i,phase)});
+        rows.push({id,mode,opp:opp.id,index:i,...match(plans[k],opp,i,pool,false,study.observe)});
       }
     }
     console.log(phase,shard,id,rows.length);
   }
-  csv(rows,path.join(dir,'stack-'+phase+'-'+shard+'.csv'));
+  csv(rows,path.join(dir,study.prefix+'-'+phase+'-'+shard+'.csv'));
 }
-module.exports={sample,match,run};
+module.exports={sample,match,run,observe};
 if(require.main===module){
   const [phase,dir,ids,shard='0',shards='1']=process.argv.slice(2);
   if(phase==='sample')sample(dir);

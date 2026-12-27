@@ -1,0 +1,7 @@
+phase,name,ref,gain,loss,pp,blocks,low,high
+fresh,RL02,SB02,73,36,12.33,300,5.67,19
+fresh,RL02,SB06,57,46,3.67,300,-3,10.67
+holdout,RL02,plain,116,62,10.8,500,5.6,16.2
+fresh,RL11,SB02,87,33,18,300,11,24.67
+fresh,RL11,SB06,64,36,9.33,300,3,16
+holdout,RL11,plain,121,54,13.4,500,8.2,18.6

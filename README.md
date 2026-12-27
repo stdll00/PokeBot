@@ -43,9 +43,11 @@ node arena/bench.cjs 120 expert
 
 ## からをやぶるを隣で生かす
 
-**[ヤレユータンでじこあんじ](https://stdll00.github.io/PokeBot/?team=RL02&opponent=double)**。カメックスがしろいハーブを消費すると、きょうせいでオボンのみを渡せる。ヤレユータンは上昇を写してアシストパワー。標準AI相手の300戦で207勝、じこあんじの指示を外すと198勝。
+**[ヤレユータンでじこあんじ](https://stdll00.github.io/PokeBot/?team=RL02&opponent=double)**。カメックスがしろいハーブを消費すると、きょうせいでオボンのみを渡せる。ヤレユータンは上昇を写してアシストパワー。追加の500組に323勝。じこあんじの指示を外すと304勝で、差は+3.8ポイント（95%区間 +0.6〜+7.0）。
 
-**[ランクルスで初手から攻撃](https://stdll00.github.io/PokeBot/?team=RL11&opponent=double)**。同じ300組に224勝。こちらは[じこあんじを使う型](https://stdll00.github.io/PokeBot/?team=RL09&opponent=double)が210勝だった。
+**[ランクルスで初手から攻撃](https://stdll00.github.io/PokeBot/?team=RL11&opponent=double)**。同じ500組に349勝。こちらは[じこあんじを使う型](https://stdll00.github.io/PokeBot/?team=RL09&opponent=double)が330勝だった。いずれも標準AI相手。上級AIの24構築にはヤレユータンのコピー型が7勝、ランクルスの初手攻撃型が6勝。
+
+**[さいはいで2回積んでカラミンゴへ](https://stdll00.github.io/PokeBot/?team=RL03&opponent=double)**。500戦で308勝。きょうえんをきもったまに替えると273勝。[74案の探索結果・4匹の型・前回との比較](research/reg-h/arena/RELAY.md)
 
 ## 味方を攻撃せずに能力をコピーする
 
