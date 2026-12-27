@@ -27,7 +27,20 @@ test('Every view contains four complete sets and a matched result',()=>{
     assert.equal(r.arms.find(([m])=>m===r.mode)[1],r.win);
     assert.equal(!!r.tests.length,r.check);
   }
-  assert.equal(keys.size,728);
+  assert.equal(keys.size,739);
+});
+
+test('An exploratory second hit never replaces the declared primary arm',()=>{
+  const row=pick({query:'U135',sure:true})[0];
+  assert.equal(row.mode,'select');
+  assert.equal(row.win,372);
+  assert.equal(row.points,19.06);
+  const repeat=row.arms.find(([mode])=>mode==='repeat');
+  assert.equal(repeat[1],374);
+  assert.equal(repeat[2],23.54);
+  assert.equal(repeat[3],174);
+  assert(detail(row).includes('23.54'));
+  assert.equal(pick({query:'U129',band:'unlisted',sure:true})[0].win,379);
 });
 test('Kana search covers the reserves and does not mistake missing months for rarity',()=>{
   assert.equal(pick({query:'るちゃぶる カラミンゴ なげつける'}).at(0).id,'L023');

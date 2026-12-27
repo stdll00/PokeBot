@@ -90,7 +90,7 @@ function collect(rows,root,file,design=settings) {
     let battles=0,other=0;
     for(const row of rows) {
       const {id,left,right,selected,band,peak}=row;
-      const tag={id,phase,left,right,band,peak,bench:row.bench||row.style,trigger:row.trigger||''};
+      const tag={id,phase,left,right,band,peak,bench:row.bench||row.style,trigger:row.trigger||entry(row).p.trigger};
       const d=checked(path.join(root,phase),id,boards.map(b=>b.id),row.modes,n,series);
       const all=d.modes.map(m=>({...tag,...observed(d,m)}));
       const primary=all.find(a=>a.mode===selected);
