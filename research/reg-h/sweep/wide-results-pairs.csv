@@ -1,0 +1,12 @@
+id,phase,left,right,band,peak,bench,trigger,mode,ref,n,refWin,win,lift,liftPP,gain,loss,up,down,blocks,low,high
+J001,wide,Ceruledge,Drifblim,below5,0.0075,rain,vacuumwave,pick,plain,800,232,403,171,21.38,244,73,171,50,400,16.75,25.88
+J001,wide,Ceruledge,Drifblim,below5,0.0075,rain,vacuumwave,pick,standard,800,205,403,198,24.75,259,61,188,45,400,20.38,29.5
+J001,wide,Ceruledge,Drifblim,below5,0.0075,rain,vacuumwave,pick,blast,800,357,403,46,5.75,141,95,98,65,400,2,9.63
+J001,wide,Ceruledge,Drifblim,below5,0.0075,rain,vacuumwave,pick,hit,800,395,403,8,1,29,21,16,12,400,-0.63,2.75
+J001,wide,Ceruledge,Drifblim,below5,0.0075,rain,vacuumwave,blast,hit,800,395,357,-38,-4.75,124,162,81,110,400,-9,-0.5
+J012,wide,Infernape,Hawlucha,unlisted,,copy,fling,hit,plain,800,216,358,142,17.75,245,103,157,59,400,12.75,22.75
+J012,wide,Infernape,Hawlucha,unlisted,,copy,fling,hit,standard,800,261,358,97,12.13,222,125,153,83,400,7.13,17.5
+J040,wide,Sneasel-Hisui,Espathra,unlisted,,copy,fling,hit,plain,800,336,409,73,9.13,178,105,122,80,400,4.38,13.88
+J040,wide,Sneasel-Hisui,Espathra,unlisted,,copy,fling,hit,standard,800,319,409,90,11.25,216,126,147,89,400,6,16.38
+J022,wide,Cryogonal,Sceptile,unlisted,,copy,iceshard,hit,plain,800,207,278,71,8.88,157,86,104,56,400,4.75,12.88
+J022,wide,Cryogonal,Sceptile,unlisted,,copy,iceshard,hit,standard,800,197,278,81,10.13,169,88,117,65,400,5.75,14.5

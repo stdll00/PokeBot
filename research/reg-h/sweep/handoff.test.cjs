@@ -71,3 +71,37 @@ test('Wins shared with the control are not counted as gains after a double copy'
   assert.equal(both.lossExample,'board 2');
   assert.equal(stats.find(r=>r.event==='all').gain,1);
 });
+
+test('The second confirmation pool has 400 unseen quartets from five months',()=>{
+  const {field}=require('./field.cjs');
+  const key=b=>b.team.map(s=>s.species).sort().join('/');
+  const earlier=new Set(['tune','check','hard','final','fresh'].flatMap(k=>field(k).map(key)));
+  const rows=field('wide');
+  assert.equal(rows.length,400);
+  const monthly=Object.groupBy(rows,r=>r.month);
+  assert.deepEqual(Object.values(monthly).map(v=>v.length),[80,80,80,80,80]);
+  for(const b of rows){
+    assert(!earlier.has(key(b)),b.id);
+    earlier.add(key(b));
+  }
+});
+test('Conditional Explosion checks present typing, possible tera and Wide Guard',()=>{
+  const {opening}=require('./wide.cjs');
+  const foe={types:['Fire'],teraType:'Grass',hasAbility:()=>false,moveSlots:[]};
+  assert.equal(opening([foe,foe]),'blast');
+  for(const flag of [{types:['Rock']},{teraType:'Steel'},{types:['Ghost']},{teraType:'Ghost'},
+    {hasAbility:a=>a==='damp'},{moveSlots:[{id:'wideguard'}]}]){
+    assert.equal(opening([foe,{...foe,...flag}]),'hit');
+  }
+});
+
+test('The W2409-12 Speed Boost relay gains a win against both controls',()=>{
+  const wide=require('./wide.cjs');
+  const {n,series}=wide.design.wide;
+  const {opponent,seed}=scenarios('wide',n,series).find(s=>s.board.id==='W2409-12').sample[1];
+  const {simulate}=wide.entry(wide.plans().find(r=>r.id==='J040'));
+  const x=simulate(opponent,'hit',seed);
+  assert(x&flag.win);
+  assert(marked(x,'berryBoost')&&seen(x,'costar')&&seen(x,'copyKO'));
+  for(const m of ['plain','standard'])assert(!(simulate(opponent,m,seed)&flag.win));
+});

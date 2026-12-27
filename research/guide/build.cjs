@@ -33,6 +33,19 @@ function records(entries=teams(),files=sources) {
   const sets=[],index=new Map(),rows=[];
   // The repeat study has its own opponents and never replaces the primary result.
   const repeats=csv(sv,'retry-results-modes'),contrasts=csv(sv,'retry-results-pairs');
+  const wide=byId(csv(sv,'wide-results')),widePairs=csv(sv,'wide-results-pairs');
+  function followup(id){
+    const r=wide.get(id);
+    if(!r)return;
+    const tests=widePairs.filter(t=>t.id===id&&t.mode===r.mode).map(t=>{
+      assert.equal(+t.win,+r.win);
+      assert.equal(+t.n,+r.n);
+      assert.equal(+t.gain-t.loss,+t.win-t.refWin);
+      return [t.ref,+t.refWin,+t.liftPP,+t.low,+t.high];
+    });
+    assert.deepEqual(tests.slice(0,2).map(t=>t[0]),['plain','standard']);
+    return {tests,n:+r.n,win:+r.win,mode:r.mode,points:+r.romance};
+  }
   function repeatStudy(id){
     const group=repeats.filter(t=>t.id===id);
     if(!group.length)return;
@@ -99,6 +112,7 @@ function records(entries=teams(),files=sources) {
         sets:p.sets.map(s=>setId(s,p.md)),tera:p.tera,band:p.band||band,peak:max===''?null:Number((100*max).toFixed(4)),
         months:p.both??both,tests,extra,other:h?[+h.win,+h.n,+h.minPP]:undefined,
         retry:check&&id[0]==='U'?repeatStudy(id):undefined,
+        wide:check&&id[0]==='J'?followup(id):undefined,
         arms:group.map(a=>[a.mode,+a.win,a.romance!==undefined?+a.romance:a.mode===mode?points:null,+a.winTwice]),
         source:(dir===md?'champions/':'reg-h/sweep/')+stem+'.csv'});
     }

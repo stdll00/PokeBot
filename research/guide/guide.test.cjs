@@ -82,6 +82,11 @@ test('Retries use their own comparison pool and berry chains have verified event
   assert.equal(pick({query:'J008',sure:true})[0].extra.dual,27);
   assert.equal(pick({query:'J012'})[0].mode,'hit');
   assert.equal(j.mode,'psych');
+  assert.equal(plans.filter(r=>r.wide).length,4);
+  assert.equal(blast.wide.mode,'pick');
+  assert(!j.wide);
+  assert(detail(pick({query:'J040'})[0]).includes('409 / 800勝'));
+  assert.equal(pick({query:'J040'})[0].win,272);
 });
 test('Separate fields, paired controls and selection order',()=>{
   const x=pick({rule:'md',query:'X002',plus:true,sure:true})[0];
