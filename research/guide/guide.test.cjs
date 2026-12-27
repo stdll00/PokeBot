@@ -27,14 +27,14 @@ test('Every view contains four complete sets and a matched result',()=>{
     assert.equal(r.arms.find(([m])=>m===r.mode)[1],r.win);
     assert.equal(!!r.tests.length,r.check);
   }
-  assert.equal(keys.size,803);
+  assert.equal(keys.size,874);
 });
 
 test('The unlisted shortlist is limited to confirmed rows that beat both controls',()=>{
   const confirmed=plans.filter(r=>r.check);
-  assert.equal(confirmed.length,69);
+  assert.equal(confirmed.length,73);
   const shortlist=['sv','md'].flatMap(rule=>Array.from(pick({rule,band:'unlisted',sure:true,plus:true}),r=>r.id));
-  assert.deepEqual(shortlist.sort(),['U029','U030','U129','U186']);
+  assert.deepEqual(shortlist.sort(),['K001','U029','U030','U129','U186']);
 });
 
 test('An exploratory second hit never replaces the declared primary arm',()=>{
@@ -97,4 +97,14 @@ test('Separate fields, paired controls and selection order',()=>{
   assert.equal(pick({rule:'md',query:'V005',plus:true}).length,0);
   assert.equal(pick({query:'B012',phase:'screen'})[0].team[0].name,'イエッサン（♀）');
   assert.equal(pick({rule:'md',phase:'screen',query:'C026',band:'unlisted'})[0].team[1].name,'ポットデス');
+});
+
+test('an allied switch separates attacking a foe from copying the boosts',()=>{
+  const row=pick({query:'バルジーナ とんぼがえり',band:'unlisted',sure:true})[0];
+  assert.equal(row.id,'K001');
+  assert.equal(row.win,300);
+  assert.equal(row.extra.transfer,284);
+  assert(detail(row).includes('味方に当てて交代 − 相手に当てて交代'));
+  assert.equal(pick({query:'K013'})[0].win,386);
+  assert.equal(pick({query:'K062',plus:true}).length,0);
 });
