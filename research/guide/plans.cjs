@@ -23,6 +23,11 @@ function teams() {
       entries.set(row.id,{sets:ordered(p,team),trigger:p.trigger,tera:p.room?2:p.tera});
     }
   }
+  const handoff=require(sv+'handoff.cjs');
+  for(const row of handoff.list()){
+    const {p}=handoff.team(row);
+    entries.set(row.id,{sets:ordered(p,p.team),trigger:p.trigger,tera:p.tera,both:row.both,burst:p.burst});
+  }
   for(const [family,file] of Object.entries(mdLib)){
     const lib=require(md+file+'.cjs');
     const modes=byId(csv(md,family==='V'?'results':file+'-results'));

@@ -15,6 +15,7 @@ const sources=[
   [md,'results',9], [md,'sushi-fresh',2,'sushi-counter'],
   [md,'transfer',8,'transfer-stress'],
   [sv,'unlisted-results',211], [sv,'relay-results',93], [sv,'blast-results',61],
+  [sv,'handoff-results',59],
   [md,'tea-results',53], [md,'inherit-results',138], [md,'encore-results',53], [md,'sushi-results',66],
 ];
 const video={V001:'シンプルビームと毒寿司',V002:'なみのりできずなへんげ',V003:'いかりのつぼを複製',
@@ -25,10 +26,28 @@ function title(id,p) {
   if(id.startsWith('Y'))return 'だいばくはつ・ほろびのうた';
   const move=ja[dex.moves.get(p.trigger).name];
   assert(move,'Missing move '+p.trigger);
+  if(id[0]==='J')return move+(p.burst?'でだいばくはつを強化':'とじゃくてんほけん');
   return move+({R:'といかりのつぼ',B:'と蘇生',H:'ときょうせい',D:'ときょうせい',X:'と毒寿司'}[id[0]]||'');
 }
 function records(entries=teams(),files=sources) {
   const sets=[],index=new Map(),rows=[];
+  // The repeat study has its own opponents and never replaces the primary result.
+  const repeats=csv(sv,'retry-results-modes'),contrasts=csv(sv,'retry-results-pairs');
+  function repeatStudy(id){
+    const group=repeats.filter(t=>t.id===id);
+    if(!group.length)return;
+    const wins=new Map(group.map(t=>[t.mode,+t.win]));
+    const n=+group[0].n;
+    assert.equal(wins.size,7);
+    assert(group.every(t=>+t.n===n));
+    const tests=[['retry','open'],['tempo','retry'],['careful','retry'],['repeat','open']].map(([m,ref])=>{
+      const row=contrasts.find(t=>t.id===id&&t.mode===m&&t.ref===ref);
+      assert.equal(+row.win,wins.get(m));
+      assert.equal(+row.refWin,wins.get(ref));
+      return [m,ref,+row.liftPP,+row.low,+row.high];
+    });
+    return {n,wins:Object.fromEntries(wins),tests};
+  }
   function setId(s,md) {
     const paste=(md?mdPaste:svPaste)([s]);
     if(!index.has(paste)) {
@@ -74,10 +93,12 @@ function records(entries=teams(),files=sources) {
       const max=p.peak??peak;
       const transfer=e.winPositiveCopy??e.winCostar??e.winCopy;
       const extra={gift:+e.winGift,policy:+e.winPolicy,transfer:+transfer,revive:+e.winRevive};
+      if(id[0]==='J')Object.assign(extra,{berry:+e.winBerryBoost,boom:+e.winPolicyBoom,dual:+e.winDualCopy});
       assert(Object.values(extra).every(k=>Number.isInteger(k)&&k<=win),id);
       rows.push({id,md:!!p.md,check,mode,title:title(id,p),n,win,plain,standard,diff,points,events,
         sets:p.sets.map(s=>setId(s,p.md)),tera:p.tera,band:p.band||band,peak:max===''?null:Number((100*max).toFixed(4)),
         months:p.both??both,tests,extra,other:h?[+h.win,+h.n,+h.minPP]:undefined,
+        retry:check&&id[0]==='U'?repeatStudy(id):undefined,
         arms:group.map(a=>[a.mode,+a.win,a.romance!==undefined?+a.romance:a.mode===mode?points:null,+a.winTwice]),
         source:(dir===md?'champions/':'reg-h/sweep/')+stem+'.csv'});
     }

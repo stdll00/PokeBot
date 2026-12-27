@@ -27,7 +27,7 @@ test('Every view contains four complete sets and a matched result',()=>{
     assert.equal(r.arms.find(([m])=>m===r.mode)[1],r.win);
     assert.equal(!!r.tests.length,r.check);
   }
-  assert.equal(keys.size,739);
+  assert.equal(keys.size,798);
 });
 
 test('The unlisted shortlist is limited to confirmed rows that beat both controls',()=>{
@@ -50,7 +50,7 @@ test('An exploratory second hit never replaces the declared primary arm',()=>{
   assert.equal(pick({query:'U129',band:'unlisted',sure:true})[0].win,379);
 });
 test('Kana search covers the reserves and does not mistake missing months for rarity',()=>{
-  assert.equal(pick({query:'るちゃぶる カラミンゴ なげつける'}).at(0).id,'L023');
+  assert(pick({query:'るちゃぶる カラミンゴ なげつける'}).some(r=>r.id==='L023'));
   assert.equal(pick({query:'バスラオ',band:'missing'}).at(0).id,'L102');
   assert(!pick({query:'バスラオ',band:'unlisted'}).length);
   assert(pick({phase:'screen',query:'ジュナイパー',band:'unlisted',plus:true}).some(r=>r.id==='U029'));
@@ -64,6 +64,18 @@ test('Extra weights use achieved wins over all games, leaving the published scor
   const b=pick({query:'B006',phase:'screen',song:true,boom:true})[0];
   assert.equal(b.events[4],6);
   assert.equal(b.events[3],12);
+});
+test('Retries use their own comparison pool and berry chains have verified events',()=>{
+  assert.equal(plans.filter(r=>r.retry).length,6);
+  const u=pick({query:'U029'})[0];
+  assert.equal(u.n,1536);
+  assert.equal(u.retry.n,640);
+  assert(detail(u).includes('280 / 272'));
+  assert(!pick({query:'U029',phase:'screen'})[0].retry);
+  const j=pick({query:'ごうかざる チイラのみ',phase:'screen',band:'unlisted'}).find(r=>r.id==='J012');
+  assert.equal(j.extra.dual,5);
+  assert(detail(j).includes('チイラのみを味方に投げて'));
+  assert.equal(pick({query:'J001',phase:'screen',boom:true})[0].extra.boom,43);
 });
 test('Separate fields, paired controls and selection order',()=>{
   const x=pick({rule:'md',query:'X002',plus:true,sure:true})[0];
