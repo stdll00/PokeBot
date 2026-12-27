@@ -366,32 +366,16 @@ function help(){
     <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。AI提案は標準AIの手で、変更できます。</p>
     <h3>今回の編成</h3>${teams.map((t,i)=>`<p>${tag(i)} ${esc(t.title)}　${esc(t.hint||'技や持ち物は対戦チームの名前から確認できます。')}</p>`).join('')}
     <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。リロードで対戦はリセットされます。</p>
-    ${location.protocol==='file:'?'':`<button class="outline" data-do="offline">${icon('download')}オフライン版を保存</button>`}`);
+    ${location.protocol==='file:'||typeof offlineHTML==='undefined'?'':`<button class="outline" data-do="offline">${icon('download')}オフライン版を保存</button>`}`);
 }
 // Produce a single local HTML file from the same static assets served by Pages.
 async function offline(){
-  const files=['index.html','style.css','arena.svg','sim.js','roster.js','game.js','icons.js','ui.js','licenses.txt'];
-  const [html,css,art,...js]=await Promise.all(files.map(async file=>{
+  const parts=await Promise.all(offlineHTML.files.map(async file=>{
     const res=await fetch(file);if(!res.ok)throw Error(file);return res.text();
   }));
-  const license=js.pop();
-  const style=css.replace('url(arena.svg)','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
-  // Inline after the body so scripts can bind to the existing controls.
-  const doc=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>')
-    .replace(/<script defer src="[^"]+"><\/script>/g,'')
-    .replace('href="licenses.txt"','href="data:text/plain;charset=utf-8,'+encodeURIComponent(license)+'"')
-    .replace('</body>',()=>js.map(src=>'<script>'+src.replace(/<\/script/ig,'<\\/script')+'</script>').join('\n')+'</body>');
-  download('PokeBot.html',doc,'text/html');
+  download('PokeBot.html',offlineHTML(parts),'text/html');
 }
 function apply(){
-  for(const t of draft.teams){
-    if(t.order)t.order=t.order.slice(0,4);
-    if(Teams.unpack(t.packed).length>4){
-      const sets=Teams.unpack(t.packed);
-      t.packed=Teams.pack([...(t.order||'1234')].map(n=>sets[+n-1]));
-      delete t.order;
-    }
-  }
   teams=draft.teams;manual=draft.manual;mode=draft.mode;levels=draft.levels;
   dialog.close();restart();
 }

@@ -8,6 +8,7 @@
     "esbuild": "0.25.12"
   },
   "scripts": {
-    "arena": "node arena/build.cjs"
+    "arena": "node arena/build.cjs",
+    "offline": "node arena/pack.cjs"
   }
 }

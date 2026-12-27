@@ -27,7 +27,7 @@ function createArena(core) {
     const b=new Battle({formatid,seed});
     plans.forEach((team,i)=>b.setPlayer('p'+(i+1),{name:'P'+(i+1),team:team.packed}));
     for(const [i,team] of plans.entries()){
-      if(!b.choose('p'+(i+1),'team '+(team.order||'1234')))throw Error(b.sides[i].choice.error);
+      if(!b.choose('p'+(i+1),'team '+(team.order||'1234').slice(0,4)))throw Error(b.sides[i].choice.error);
     }
     return b;
   }
