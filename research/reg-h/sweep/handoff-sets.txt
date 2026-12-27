@@ -1,0 +1,40 @@
+# species|ability|profile|three remaining moves|ordinary move in slot 1
+Mienshao|Inner Focus|jolly|closecombat,knockoff,psychup|poisonjab
+Infernape|Blaze|fast|heatwave,aurasphere,psychup|grassknot
+Sneasel-Hisui|Inner Focus|jolly|closecombat,gunkshot,fakeout|throatchop
+Sandslash-Alola|Slush Rush|offense|iciclecrash,ironhead,knockoff|rockslide
+Spiritomb|Infiltrator|modest|darkpulse,shadowball,icywind|snarl
+Dewgong|Thick Fat|modest|icebeam,hydropump,icywind|drillrun
+Illumise|Prankster|fast|bugbuzz,dazzlinggleam,psychup|shadowball
+Golduck|Cloud Nine|fast|hydropump,icebeam,psychup|psychic
+Dusknoir|Frisk|jolly|poltergeist,icepunch,psychup|thunderpunch
+Reuniclus|Magic Guard|modest|storedpower,shadowball,psychup|psychic
+Pikachu|Lightning Rod|fast|thunderbolt,grassknot,drainingkiss|disarmingvoice
+Gothorita|Shadow Tag|fast|storedpower,darkpulse,psychup|psychic
+Gengar|Cursed Body|fast|shadowball,sludgebomb,psychup|dazzlinggleam
+Froslass|Cursed Body|fast|shadowball,icebeam,psychup|icywind
+Ceruledge|Flash Fire|offense|bitterblade,poltergeist,psychup|closecombat
+Noivern|Telepathy|fast|hurricane,dracometeor,heatwave|airslash
+Decidueye|Long Reach|fast|leafstorm,shadowball,hurricane|energyball
+Crawdaunt|Adaptability|adamant|crabhammer,knockoff,rockslide|liquidation
+Cryogonal|Levitate|fast|freezedry,icywind,flashcannon|icebeam
+Mismagius|Levitate|fast|shadowball,dazzlinggleam,psychup|thunderbolt
+Masquerain|Intimidate|fast|bugbuzz,hurricane,psychup|icywind
+Gardevoir|Telepathy|fast|moonblast,storedpower,psychup|psychic
+Misdreavus|Levitate|fast|shadowball,storedpower,psychup|dazzlinggleam
+Inteleon|Torrent|fast|snipeshot,icebeam,psychup|darkpulse
+Mimikyu|Disguise|jolly|playrough,shadowclaw,psychup|woodhammer
+Sableye|Prankster|offense|knockoff,foulplay,psychup|icepunch
+Haunter|Levitate|fast|shadowball,sludgebomb,psychup|dazzlinggleam
+Medicham|Telepathy|jolly|closecombat,zenheadbutt,psychup|icepunch
+Pachirisu|Volt Absorb|fast|superfang,thunderbolt,nuzzle|grassknot
+Gothitelle|Shadow Tag|fast|storedpower,darkpulse,psychup|psychic
+Meowscarada|Overgrow|jolly|flowertrick,knockoff,psychup|playrough
+Weavile|Pressure|jolly|iciclecrash,knockoff,icespinner|lowkick
+Grafaiai|Prankster|jolly|gunkshot,knockoff,psychup|acrobatics
+Hawlucha|Unburden|jolly|closecombat,acrobatics,rockslide|bravebird
+Sceptile|Unburden|fast|leafstorm,dragonpulse,focusblast|energyball
+Oranguru|Telepathy|fast|psychic,hypervoice,psychup|shadowball
+Blissey|Natural Cure|modest|hypervoice,icebeam,psychup|flamethrower
+Raichu-Alola|Surge Surfer|fast|psychic,thunderbolt,grassknot|voltswitch
+Golurk|Iron Fist|offense|highhorsepower,poltergeist,psychup|icepunch
