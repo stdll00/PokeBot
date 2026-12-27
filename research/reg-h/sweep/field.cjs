@@ -86,7 +86,7 @@ function board({id,phase,month,a,b,c,d}) {
 }
 function field(phase) {
   const rows=phase==='hard' ? challenges.map(([id,a,b,c,d])=>({id,phase,a,b,c,d})) :
-    loadCSV(__dirname+(phase==='fresh'?'/fresh.csv':'/field.csv')).filter(r=>r.phase===phase);
+    loadCSV(__dirname+'/'+(['fresh','wide'].includes(phase)?phase:'field')+'.csv').filter(r=>r.phase===phase);
   if (!rows.length) throw Error('No such phase ' + phase);
   return rows.map(board);
 }
@@ -96,9 +96,14 @@ function fresh(dir){
   out.forEach(board);
   return out;
 }
-module.exports={field,templates,generate,board,fresh};
+function wide(dir){
+  const excluded=['tune','check','final','hard','fresh'].flatMap(k=>field(k).map(b=>b.team.map(p=>p.species)));
+  const months=['202409','202410','202411','202412','202511'];
+  return generate(dir,months.map(month=>['wide',month,80]),excluded,[771,223,7,604]);
+}
+module.exports={field,templates,generate,board,fresh,wide};
 if (require.main===module) {
-  const out=(process.argv[3]==='fresh'?fresh:generate)(process.argv[2]);
+  const out=({fresh,wide}[process.argv[3]]||generate)(process.argv[2]);
   out.map(board);
   field('hard');
   csv(out);
