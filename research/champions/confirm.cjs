@@ -35,6 +35,9 @@ function variant(p,m) {
   }
   if(!lib.list().find(v=>v.id===p.id).modes.includes(label)&&
       !['C','H'].includes(p.id[0]))throw Error('Unimplemented mode '+p.id+' '+m);
+  if(p.id[0]==='H'&&m==='cashScrappy'){
+    return {...lib.configure(p,'scrappy'),mode:'cash',label:m};
+  }
   return {...lib.configure(p,label),label:m};
 }
 function entry(p){return {variants:new Map(p.modes.map(m=>[m,variant(p,m)]))};}
@@ -63,13 +66,20 @@ function action(b,p) {
 }
 function simulate(p,opp,seed,opt={}){return play(p,opp,seed,{...opt,blue:action,red:defendHard});}
 const score=(g,p)=>libs[p.id[0]].score(g,p);
+function setup(phase) {
+  if(phase==='replicate')return {pool:'fresh',config:{series:22,n:4}};
+  if(phase==='stress')return {pool:'counter',config:{series:23,n:4}};
+  return {pool:phase,config:configs[phase]};
+}
 function explore(rows,phase,dir,file) {
   const opts={comparisons:p=>p.pairs,tag:p=>({phase,reason:p.reason})};
-  const data=report(dir,rows,boards(phase).map(p=>p.id),configs[phase],opts);
+  const {pool,config}=setup(phase);
+  const data=report(dir,rows,boards(pool).map(p=>p.id),config,opts);
   save(data,file);
 }
 function run(rows,phase,dir,shard=0,shards=1,ids='all') {
-  batch(rows,phase,dir,shard,shards,ids,{config:configs[phase],fixtures:schedule(phase),entry,play:simulate,score});
+  const {pool,config}=setup(phase);
+  batch(rows,phase,dir,shard,shards,ids,{config,fixtures:schedule(pool,config),entry,play:simulate,score});
 }
 function main(args) {
   const [file,cmd,...rest]=args;
@@ -83,9 +93,9 @@ function main(args) {
     if(!v)throw Error('Check mode and plan');
     if(cmd==='paste')console.log(show(v));
     else {
-      const pool=name.startsWith('K')?'counter':'fresh';
-      const sample=schedule(pool).find(row=>row.id===name)?.samples[k-1];
-      if(!sample)throw Error('Use a listed board such as K018 and a trial from 1 to '+configs[pool].n);
+      const {pool,config}=setup(rest[4]||(name.startsWith('K')?'counter':'fresh'));
+      const sample=schedule(pool,config).find(row=>row.id===name)?.samples[k-1];
+      if(!sample)throw Error('Use a listed board such as K018 and a trial from 1 to '+config.n);
       const {opponent,seed}=sample;
       console.log(score(simulate(v,opponent,seed,{trace:true}),v));
     }

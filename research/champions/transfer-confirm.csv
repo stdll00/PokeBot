@@ -1,0 +1,9 @@
+id,selected,modes,pairs,reason
+H041,cash,plain|standard|hit|cash|cashScrappy|noGift|unlocked,cash/plain|cash/standard|cash/hit|cash/cashScrappy|hit/noGift|hit/unlocked,copySand
+H136,cash,plain|standard|hit|cash|cashScrappy|noGift|unlocked|blast,cash/plain|cash/standard|cash/hit|cash/cashScrappy|hit/noGift|hit/unlocked|blast/hit,copyArmor
+H122,hit,plain|standard|hit|cash|instruct|noGift|unlocked,hit/plain|hit/standard|cash/hit|instruct/hit|hit/noGift|hit/unlocked,missingSpecies
+H104,hit,plain|standard|hit|cash|instruct|noGift|unlocked,hit/plain|hit/standard|cash/hit|instruct/hit|hit/noGift|hit/unlocked,speed
+H082,hit,plain|standard|hit|cash|noGift|unlocked,hit/plain|hit/standard|cash/hit|hit/noGift|hit/unlocked,unlisted
+H019,cover,plain|standard|hit|bond|guard|cover|psych|torrent,cover/plain|cover/standard|cover/hit|cover/guard|bond/torrent|psych/guard,water
+C026,smart,plain|standard|smash|hit|stack|smart,smart/plain|smart/standard|smart/smash|smart/hit|stack/hit,unlisted
+X025,stack,plain|standard|rear|stack|scrappy|block|noPoison,stack/plain|stack/standard|stack/rear|stack/scrappy|stack/block|stack/noPoison,sturdy
