@@ -104,6 +104,31 @@ function createArena(core) {
   }
   const bestBy=(list,score)=>list.map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1])[0][0];
   const pivotMoves=['uturn','flipturn','voltswitch'];
+  // For these teams Simple Beam goes on the booster, before its setup.
+  // The Endure variant starts with Tatsugiri and switches in the target.
+  function stackPlan(s,stack,cmds,can){
+    const [left,right]=s.active;
+    const {helper,ace,delayed,setup,beam}=stack;
+    if(!active(left)||!active(right)||left.species.id!==helper)return;
+    const turn=s.battle.turn;
+    const swap=id=>s.pokemon.findIndex((p,i)=>i>=2&&occupied(p)&&p.species.id===id)+1;
+    if(delayed&&turn===1&&right.species.id==='tatsugiri'){
+      if(can(0,'protect'))cmds[0]='move protect';
+      if(can(1,'endure'))cmds[1]='move endure';
+      return;
+    }
+    const entering=delayed&&turn===2&&right.species.id==='tatsugiri'&&swap(ace);
+    if(entering)cmds[1]='switch '+entering;
+    else if(right.species.id!==ace)return;
+    if(turn===(delayed?2:1)){
+      if(beam&&can(0,'simplebeam'))cmds[0]='move simplebeam -2';
+      if(!entering&&setup&&can(1,setup))cmds[1]='move '+setup;
+    }else if(turn===(delayed?3:2)){
+      if(delayed&&setup&&can(1,setup))cmds[1]='move '+setup;
+      const next=ace==='dondozo'?swap('tatsugiri'):Object.values(right.boosts).some(x=>x>0)&&swap('flamigo');
+      if(next)cmds[0]='switch '+next;
+    }
+  }
   function plan(s,team,level){
     const b=s.battle;
     const bot={p2:s,turn:b.turn,field:b.field};
@@ -113,7 +138,9 @@ function createArena(core) {
     const together=active(l)&&active(r);
     // Only use a scripted opening if the two original leads are still in place.
     if(team.trigger&&(!team.order||team.order.startsWith('12'))&&together){
-      if(team.id==='B006'&&l.species.id==='shiftry'&&r.species.id==='rabsca'&&can(0,'explosion')){
+      if(team.stack){
+        stackPlan(s,team.stack,cmds,can);
+      }else if(team.id==='B006'&&l.species.id==='shiftry'&&r.species.id==='rabsca'&&can(0,'explosion')){
         cmds[0]='move explosion'+(s.activeRequest.active[0].canTerastallize?' terastallize':'');
         cmds[1]=can(1,'revivalblessing')?'move revivalblessing':'move protect';
       }else if(can(0,team.trigger)&&(b.turn===1||b.turn===2&&team.id==='L102')&&team.id!=='B006'){
@@ -144,6 +171,19 @@ function createArena(core) {
   }
   function baseline(s,team,level,options){
     if(s.requestState==='switch'){
+      if(team.stack&&(!team.order||team.order.startsWith('12'))){
+        const partner=s.active.find(active);
+        const id=partner?.species.id;
+        let next='';
+        if(id==='tatsugiri')next='dondozo';
+        if(id===team.stack.ace){
+          const fish=id==='dondozo'&&s.pokemon.slice(2).some(q=>occupied(q)&&q.species.id==='tatsugiri');
+          if(fish)next='tatsugiri';
+          else if(Object.values(partner.boosts).some(x=>x>0))next='flamigo';
+        }
+        const entry=next&&options.find(p=>p.some(a=>a.swap&&s.pokemon[a.swap-1].species.id===next));
+        if(entry)return entry;
+      }
       // Bring in Costar before the next move resolves, even when the other
       // reserve would have a better matchup without the copied stages.
       if(pivotMoves.includes(team.trigger)&&s.battle.turn===1&&s.active[1]?.boosts.atk>0){

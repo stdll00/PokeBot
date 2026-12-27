@@ -6,6 +6,7 @@ const esbuild=require('esbuild');
 const {field}=require('../sweep/field.cjs');
 const {pack}=require('../sweep/catalog.cjs');
 const {teams}=require('../../guide/plans.cjs');
+const {build:stackTeam}=require('./stack.cjs');
 const out=path.resolve(__dirname,'../../../docs');
 const write=(name,text)=>fs.writeFileSync(path.join(out,name),text);
 const research={
@@ -39,9 +40,9 @@ const {sets:lead,trigger,tera}=plans.get('K001');
 plans.set('K001F',{sets:variant({team:lead},'sashFish').team,trigger,tera});
 const roster=[];
 const names=new Map();
-function add(id,title,team,hint='',trigger='',tera=-1){
+function add(id,title,team,hint='',trigger='',tera=-1,stack){
   const packed=pack(structuredClone(team));
-  roster.push({id,title,hint,trigger,tera,packed});
+  roster.push({id,title,hint,trigger,tera,packed,stack});
   names.set(id,{sets:team});
 }
 function addPlan(id,[title,hint]){
@@ -52,6 +53,18 @@ const hard=field('hard');
 for(const [id,data] of Object.entries(research))addPlan(id,data);
 for(const [id,title] of Object.entries(titles))add(id,title,hard.find(t=>t.id===id).team);
 for(const [id,data] of Object.entries(pivots))addPlan(id,data);
+const stacks={
+  SB01:['turtle','からをやぶる＋きょうえん','ゴルダックは味方へシンプルビーム、カメックスはからをやぶる。次にゴルダックをカラミンゴへ交代。'],
+  SB02:['sushi-endure','たんじゅん毒寿司＋きょうえん','初手はまもる＋こらえる。次はシャリタツをヘイラッシャに交代し、その枠へシンプルビーム。ゴルダックをシャリタツに交代し、毒で倒れたらカラミンゴ。'],
+  SB03:['curse','たんじゅん寿司＋のろい','ゴルダックは味方へシンプルビーム、ヘイラッシャはのろい。次にゴルダックをシャリタツへ交代して合体。'],
+  SB04:['curse-endure','のろい毒寿司＋きょうえん','初手はまもる＋こらえる。次はヘイラッシャへの交代先にシンプルビーム。シャリタツを戻すターンにのろい。毒退場後にカラミンゴ。'],
+  SB05:['soul','ソウルビート＋のどスプレー','ゴルダックは味方へシンプルビーム、ジャラランガはソウルビート。のどスプレー発動後にゴルダックをカラミンゴへ交代。'],
+  SB06:['turtle','おんみつマント＋耐久カメックス','マントでゴルダックのひるみを防ぎ、味方にシンプルビーム。HP重視のカメックスがからをやぶり、次にゴルダックをカラミンゴへ交代。','cloak'],
+};
+for(const [id,[key,title,hint,mode]] of Object.entries(stacks)){
+  const p=stackTeam('S-duck-'+key,mode);
+  add(id,title,p.team,hint,p.trigger,-1,p.stack);
+}
 if(process.argv[2]){
   const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'arena-'));
   const src=path.join(temp,'teams.json');
@@ -59,7 +72,8 @@ if(process.argv[2]){
   const data=execFileSync(process.execPath,[path.resolve(__dirname,'../../guide/names.cjs'),process.argv[2],src]);
   fs.writeFileSync(path.join(__dirname,'ja.json'),data);
 }
-const ja=require('./ja.json');
+// Simple is acquired in battle and never appears on the starting sheets.
+const ja={...require('./ja.json'),Simple:'たんじゅん'};
 for(const {sets} of names.values())for(const t of sets){
   for(const key of [t.species,t.ability,t.item,...t.moves]){
     if(!ja[key])throw Error('Missing translation '+key);

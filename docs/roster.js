@@ -296,6 +296,96 @@ const Roster = {
       "trigger": "uturn",
       "tera": 1,
       "packed": "Ribombee||CovertCloak|ShieldDust|Uturn,Moonblast,BugBuzz,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Bug]Armarouge||WeaknessPolicy|WeakArmor|StoredPower,HeatWave,ArmorCannon,AuraSphere|Modest|4,,,252,,252|M|,0,,,,||50|,,,,,Psychic]Flamigo||WhiteHerb|Costar|CloseCombat,BraveBird,ThroatChop,Feint|Jolly|4,252,,,,252|M|||50|,,,,,Flying]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark"
+    },
+    {
+      "id": "SB01",
+      "title": "からをやぶる＋きょうえん",
+      "hint": "ゴルダックは味方へシンプルビーム、カメックスはからをやぶる。次にゴルダックをカラミンゴへ交代。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||ChoiceScarf|CloudNine|SimpleBeam,HydroPump,IceBeam,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Blastoise||WhiteHerb|Torrent|ShellSmash,WaterSpout,IceBeam,AuraSphere|Modest|4,,,252,,252|M|,0,,,,||50|,,,,,Water]Flamigo||FocusSash|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark",
+      "stack": {
+        "helper": "golduck",
+        "ace": "blastoise",
+        "setup": "shellsmash",
+        "delayed": false,
+        "beam": true
+      }
+    },
+    {
+      "id": "SB02",
+      "title": "たんじゅん毒寿司＋きょうえん",
+      "hint": "初手はまもる＋こらえる。次はシャリタツをヘイラッシャに交代し、その枠へシンプルビーム。ゴルダックをシャリタツに交代し、毒で倒れたらカラミンゴ。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||FocusSash|CloudNine|SimpleBeam,HydroPump,IceBeam,Protect|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Tatsugiri||ToxicOrb|Commander|Endure,MuddyWater,DracoMeteor,IcyWind|Timid|4,,,252,,252|M|0,0,0,,0,||50|,,,,,Steel]Dondozo||ClearAmulet|Unaware|Liquidation,OrderUp,BodyPress,RockSlide|Adamant|4,252,,,,252|M|||50|,,,,,Grass]Flamigo||LifeOrb|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting",
+      "stack": {
+        "helper": "golduck",
+        "ace": "dondozo",
+        "setup": "",
+        "delayed": true,
+        "beam": true
+      }
+    },
+    {
+      "id": "SB03",
+      "title": "たんじゅん寿司＋のろい",
+      "hint": "ゴルダックは味方へシンプルビーム、ヘイラッシャはのろい。次にゴルダックをシャリタツへ交代して合体。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||ChoiceScarf|CloudNine|SimpleBeam,HydroPump,IceBeam,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Dondozo||Leftovers|Unaware|Curse,Liquidation,OrderUp,BodyPress|Adamant|4,252,,,,252|M|||50|,,,,,Grass]Tatsugiri||ToxicOrb|Commander|Endure,MuddyWater,DracoMeteor,IcyWind|Timid|4,,,252,,252|M|0,0,0,,0,||50|,,,,,Steel]Flamigo||FocusSash|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting",
+      "stack": {
+        "helper": "golduck",
+        "ace": "dondozo",
+        "setup": "curse",
+        "delayed": false,
+        "beam": true
+      }
+    },
+    {
+      "id": "SB04",
+      "title": "のろい毒寿司＋きょうえん",
+      "hint": "初手はまもる＋こらえる。次はヘイラッシャへの交代先にシンプルビーム。シャリタツを戻すターンにのろい。毒退場後にカラミンゴ。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||FocusSash|CloudNine|SimpleBeam,HydroPump,IceBeam,Protect|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Tatsugiri||ToxicOrb|Commander|Endure,MuddyWater,DracoMeteor,IcyWind|Timid|4,,,252,,252|M|0,0,0,,0,||50|,,,,,Steel]Dondozo||Leftovers|Unaware|Curse,Liquidation,OrderUp,BodyPress|Adamant|4,252,,,,252|M|||50|,,,,,Grass]Flamigo||LifeOrb|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting",
+      "stack": {
+        "helper": "golduck",
+        "ace": "dondozo",
+        "setup": "curse",
+        "delayed": true,
+        "beam": true
+      }
+    },
+    {
+      "id": "SB05",
+      "title": "ソウルビート＋のどスプレー",
+      "hint": "ゴルダックは味方へシンプルビーム、ジャラランガはソウルビート。のどスプレー発動後にゴルダックをカラミンゴへ交代。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||ChoiceScarf|CloudNine|SimpleBeam,HydroPump,IceBeam,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Kommo-o||ThroatSpray|Soundproof|ClangorousSoul,ClangingScales,AuraSphere,FlashCannon|Modest|252,,4,252,,|M|,0,,,,||50|,,,,,Steel]Flamigo||FocusSash|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark",
+      "stack": {
+        "helper": "golduck",
+        "ace": "kommoo",
+        "setup": "clangoroussoul",
+        "delayed": false,
+        "beam": true
+      }
+    },
+    {
+      "id": "SB06",
+      "title": "おんみつマント＋耐久カメックス",
+      "hint": "マントでゴルダックのひるみを防ぎ、味方にシンプルビーム。HP重視のカメックスがからをやぶり、次にゴルダックをカラミンゴへ交代。",
+      "trigger": "simplebeam",
+      "tera": -1,
+      "packed": "Golduck||CovertCloak|CloudNine|SimpleBeam,HydroPump,IceBeam,Psychic|Timid|4,,,252,,252|M|,0,,,,||50|,,,,,Ghost]Blastoise||WhiteHerb|Torrent|ShellSmash,WaterSpout,IceBeam,AuraSphere|Modest|252,,4,252,,|M|,0,,,,||50|,,,,,Water]Flamigo||FocusSash|Costar|CloseCombat,BraveBird,Liquidation,WideGuard|Adamant|4,252,,,,252|M|||50|,,,,,Fighting]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|252,252,,,4,|M|||50|,,,,,Dark",
+      "stack": {
+        "helper": "golduck",
+        "ace": "blastoise",
+        "setup": "shellsmash",
+        "delayed": false,
+        "beam": true
+      }
     }
   ],
   "ja": {
@@ -320,6 +410,7 @@ const Roster = {
     "Baxcalibur": "セグレイブ",
     "Bitter Blade": "むねんのつるぎ",
     "Black Glasses": "くろいメガネ",
+    "Blastoise": "カメックス",
     "Blaze": "もうか",
     "Blizzard": "ふぶき",
     "Blood Moon": "ブラッドムーン",
@@ -335,13 +426,17 @@ const Roster = {
     "Choice Band": "こだわりハチマキ",
     "Choice Scarf": "こだわりスカーフ",
     "Choice Specs": "こだわりメガネ",
+    "Clanging Scales": "スケイルノイズ",
+    "Clangorous Soul": "ソウルビート",
     "Clear Amulet": "クリアチャーム",
     "Close Combat": "インファイト",
+    "Cloud Nine": "ノーてんき",
     "Commander": "しれいとう",
     "Costar": "きょうえん",
     "Covert Cloak": "おんみつマント",
     "Crunch": "かみくだく",
     "Cryogonal": "フリージオ",
+    "Curse": "のろい",
     "Cursed Body": "のろわれボディ",
     "Damp Rock": "しめったいわ",
     "Dark Pulse": "あくのはどう",
@@ -367,6 +462,7 @@ const Roster = {
     "Electro Shot": "エレクトロビーム",
     "Electroweb": "エレキネット",
     "Encore": "アンコール",
+    "Endure": "こらえる",
     "Energy Ball": "エナジーボール",
     "Eruption": "ふんか",
     "Espathra": "クエスパトラ",
@@ -404,6 +500,7 @@ const Roster = {
     "Gholdengo": "サーフゴー",
     "Giga Drain": "ギガドレイン",
     "Glimmora": "キラフロル",
+    "Golduck": "ゴルダック",
     "Good as Gold": "おうごんのからだ",
     "Gothitelle": "ゴチルゼル",
     "Grassy Glide": "グラススライダー",
@@ -421,6 +518,7 @@ const Roster = {
     "Hospitality": "おもてなし",
     "Hurricane": "ぼうふう",
     "Hydreigon": "サザンドラ",
+    "Hydro Pump": "ハイドロポンプ",
     "Hyper Voice": "ハイパーボイス",
     "Ice Beam": "れいとうビーム",
     "Ice Punch": "れいとうパンチ",
@@ -438,6 +536,7 @@ const Roster = {
     "Jolly": "ようき",
     "Kingambit": "ドドゲザン",
     "Knock Off": "はたきおとす",
+    "Kommo-o": "ジャラランガ",
     "Kowtow Cleave": "ドゲザン",
     "Last Respects": "おはかまいり",
     "Leaf Blade": "リーフブレード",
@@ -526,8 +625,10 @@ const Roster = {
     "Shadow Sneak": "かげうち",
     "Shadow Tag": "かげふみ",
     "Sharpness": "きれあじ",
+    "Shell Smash": "からをやぶる",
     "Shield Dust": "りんぷん",
     "Shiftry": "ダーテング",
+    "Simple Beam": "シンプルビーム",
     "Sinistcha": "ヤバソチャ",
     "Sitrus Berry": "オボンのみ",
     "Slaking": "ケッキング",
@@ -538,6 +639,7 @@ const Roster = {
     "Sneasel-Hisui": "ニューラ（ヒスイ）",
     "Sneasler": "オオニューラ",
     "Snow Warning": "ゆきふらし",
+    "Soundproof": "ぼうおん",
     "Speed Boost": "かそく",
     "Spiky Shield": "ニードルガード",
     "Spore": "キノコのほうし",
@@ -563,7 +665,9 @@ const Roster = {
     "Thunderbolt": "１０まんボルト",
     "Timid": "おくびょう",
     "Torkoal": "コータス",
+    "Torrent": "げきりゅう",
     "Toxic Debris": "どくげしょう",
+    "Toxic Orb": "どくどくだま",
     "Trick Room": "トリックルーム",
     "Triple Axel": "トリプルアクセル",
     "Truant": "なまけ",
@@ -577,6 +681,7 @@ const Roster = {
     "Vacuum Wave": "しんくうは",
     "Vital Spirit": "やるき",
     "Volcarona": "ウルガモス",
+    "Water Spout": "しおふき",
     "Wave Crash": "ウェーブタックル",
     "Weak Armor": "くだけるよろい",
     "Weakness Policy": "じゃくてんほけん",
@@ -604,6 +709,7 @@ const Roster = {
     "type:Poison": "どく",
     "type:Psychic": "エスパー",
     "type:Steel": "はがね",
-    "type:Water": "みず"
+    "type:Water": "みず",
+    "Simple": "たんじゅん"
   }
 };

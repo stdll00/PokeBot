@@ -87,6 +87,9 @@ function readLog(){
       case '-copyboost':text=`${who()} が ${subject(v)} の能力変化をコピー！`;break;
       case '-enditem':text=who()+` が ${jp(v)} を消費した。`;break;
       case '-ability':text=who()+` の ${jp(v)}！`;break;
+      case '-activate':
+        if(v==='ability: Commander')text=who()+' のしれいとう！ ヘイラッシャと合体！';
+        break;
       case '-status':text=who()+` は ${statuses[v]||esc(v)} になった。`;break;
       case '-curestatus':text=who()+` の ${statuses[v]||esc(v)} が治った。`;break;
       case '-fieldstart':case '-fieldend':text=weather(w.replace('move: ',''))+(event==='-fieldstart'?' が始まった。':' が終わった。');break;
@@ -148,11 +151,12 @@ function available(){
   const valid=choices.filter(pair=>!other||pair[1-slot].cmd===other.cmd);
   return [...new Map(valid.map(pair=>[pair[slot].cmd,pair[slot]])).values()];
 }
-function detailOrder(s,x){
+function detailOrder(s,x,pair){
   if(!x)return '未選択';
   if(x.pass)return '待機';
   if(x.swap)return (x.revival?'蘇生 ':'交代 ')+name(s.pokemon[x.swap-1]);
-  const target=x.target&&(x.target>0?s.foe:s).active[Math.abs(x.target)-1];
+  const swap=x.target<0&&pair[-x.target-1]?.swap;
+  const target=swap?s.pokemon[swap-1]:x.target&&(x.target>0?s.foe:s).active[Math.abs(x.target)-1];
   return (x.tera?'◆ ':'')+fmtMove(x)+(target?' → '+name(target):'');
 }
 function moveCard(m,list,p){
@@ -162,6 +166,7 @@ function moveCard(m,list,p){
   const cls=selection[slot]?.id===m.id?'picked':'';
   const can=list.some(a=>a.id===m.id&&!!a.tera===terastallize);
   const bp=m.id==='storedpower'?20*(1+Object.values(p.boosts).reduce((n,x)=>n+Math.max(0,x),0)):
+    ['waterspout','eruption'].includes(m.id)?Math.max(1,Math.floor(150*p.hp/p.maxhp)):
     m.id==='fling'?Dex.items.get(p.item).fling?.basePower:m.id==='acrobatics'&&!p.item?110:d.basePower;
   const sub=d.category==='Status'?'変化':(d.category==='Physical'?'物理':'特殊')+'　威力 '+(bp||'—');
   return `<button class="${cls}" ${enabled(can)} data-do="move" data-id="${m.id}" title="${fmtMove(m)} ${typeName(type)} ${sub} 命中 ${d.accuracy===true?'必中':d.accuracy||'—'}">
@@ -194,7 +199,7 @@ function renderOrders(){
   let actions='',note='';
   const tabs=s.active.map((q,k)=>`<button data-do="slot" data-k="${k}" aria-pressed="${slot===k}" ${enabled(choices.some(c=>!c[k].pass))}>
     <span class="number">${selection[k]?icon('check',15):k+1}</span>
-    <span><strong>${name(q)}</strong>${selection[k]?`<small>${detailOrder(s,selection[k])}</small>`:''}</span></button>`).join('');
+    <span><strong>${name(q)}</strong>${selection[k]?`<small>${detailOrder(s,selection[k],selection)}</small>`:''}</span></button>`).join('');
   let buttons=`<button data-do="tera" class="tera" aria-pressed="${terastallize}" ${enabled(canTera)}>${icon('gem',17)}テラスタル${canTera?'・'+typeName(p.teraType):''}</button>
     <button data-do="switch" ${enabled(swaps.length)}>${icon('swap',17)}交代</button>`;
   if(view==='target'){
@@ -275,7 +280,7 @@ function playStep(){
     if(ticket!==id)return;
     try{
       const inputs=b.sides.map((s,i)=>committed[i]||engine.decide(b,i,teams,levels[i]));
-      const orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x)]):[]);
+      const orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x,pair)]):[]);
       const turn=b.turn;
       engine.resolve(b,inputs);
       record.push({turn,orders});

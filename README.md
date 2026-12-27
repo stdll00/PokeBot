@@ -6,7 +6,7 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 
 ## ダブルバトルを遊ぶ
 
-**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用13チームと対戦相手24チームを用意した。
+**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用19チームと対戦相手24チームを用意した。
 
 | モード | 操作 |
 | --- | --- |
