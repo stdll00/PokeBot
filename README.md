@@ -6,7 +6,7 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 
 ## ダブルバトルを遊ぶ
 
-**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用10チームと対戦相手24チームを用意した。
+**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用10チームと対戦相手24チームを用意した。
 
 | モード | 操作 |
 | --- | --- |
@@ -23,7 +23,7 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 <details>
 <summary>GitHub Pages での公開と再ビルド</summary>
 
-リポジトリの Settings → Pages で「Deploy from a branch」、`master`、`/docs` を選んで Save。公開ファイルは [docs](docs) にある。ローカルでサイトを確認する場合はリポジトリ直下で `python -m http.server 8000 --bind 127.0.0.1 --directory docs` を起動し、`http://127.0.0.1:8000/` を開く。
+[GitHub Actions](https://github.com/stdll00/PokeBot/actions/workflows/pages.yml) が `master` の [docs](docs) または公開ワークフローに変更が入ると配信する。手動で再公開する場合も同じワークフローで `master` を選ぶ。ローカルでサイトを確認する場合はリポジトリ直下で `python -m http.server 8000 --bind 127.0.0.1 --directory docs` を起動し、`http://127.0.0.1:8000/` を開く。
 
 開発用には Node.js と ZIP 作成用の `zip` コマンドを用意する。UIやチームを変更したらオフライン版も更新する。
 
