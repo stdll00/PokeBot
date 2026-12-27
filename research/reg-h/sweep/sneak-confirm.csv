@@ -1,0 +1,5 @@
+id,left,right,selected,modes,pairs
+U029,Decidueye,Dudunsparce,select,plain|standard|open|select|repeat|careful|speed|scrappy|quiet|bare,select/open|repeat/open|careful/repeat|speed/open|speed/repeat|select/scrappy|select/quiet|select/bare
+U003,Banette,Dudunsparce,repeat,plain|standard|open|repeat|careful|speed|scrappy|quiet|bare,repeat/open|careful/repeat|speed/open|speed/repeat|repeat/scrappy|repeat/quiet|repeat/bare
+U030,Decidueye,Dudunsparce,open,plain|standard|open|select|repeat|careful|speed,select/open|repeat/open|careful/repeat|speed/open|speed/repeat
+U004,Banette,Dudunsparce,open,plain|standard|open|select|repeat|careful|speed,select/open|repeat/open|careful/repeat|speed/open|speed/repeat
