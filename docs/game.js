@@ -129,6 +129,36 @@ function createArena(core) {
       if(next)cmds[0]='switch '+next;
     }
   }
+  function relayPlan(s,team,cmds,can){
+    const {helper,ace,support,move,ally,setup,ghost,copy}=team.relay;
+    const [l,r]=s.active;
+    if(l.species.id!==helper)return;
+    if(r.species.id!==ace){
+      if(can(0,'decorate')&&cmds[0].startsWith('move decorate'))cmds[0]='move decorate -2';
+      return;
+    }
+    const turn=s.battle.turn;
+    const tera=i=>s.activeRequest.active[i].canTerastallize?' terastallize':'';
+    if(turn===1){
+      const foes=s.foe.active.filter(active);
+      const m=Dex.moves.get(move);
+      const target=foes.slice().sort((a,b)=>rank(r,b,m,false,r.teraType)-rank(r,a,m,false,r.teraType))[0].position+1;
+      if(support&&can(0,team.trigger)){
+        cmds[0]='move '+team.trigger+' '+(ally?-2:target);
+      }
+      cmds[0]=cmds[0].replace(' terastallize','')+(ghost?tera(0):'');
+      if(can(1,move)){
+        cmds[1]='move '+move+(s.battle.actions.targetTypeChoices(m.target)?' '+target:'')+
+          (setup||ghost?'':tera(1));
+      }
+    }else if(copy&&turn===2&&Object.values(r.boosts).some(x=>x>0)){
+      const next=s.pokemon.findIndex((p,i)=>i>=2&&occupied(p)&&p.species.id==='flamigo');
+      if(next>=2&&!l.trapped)cmds[0]='switch '+(next+1);
+    }else if(support&&can(0,team.trigger)&&!setup&&team.trigger!=='partingshot'){
+      // Choice-locked Decorate must never accidentally strengthen a foe.
+      cmds[0]='move '+team.trigger+' -2';
+    }
+  }
   function plan(s,team,level){
     const b=s.battle;
     const bot={p2:s,turn:b.turn,field:b.field};
@@ -138,7 +168,9 @@ function createArena(core) {
     const together=active(l)&&active(r);
     // Only use a scripted opening if the two original leads are still in place.
     if(team.trigger&&(!team.order||team.order.startsWith('12'))&&together){
-      if(team.stack){
+      if(team.relay){
+        relayPlan(s,team,cmds,can);
+      }else if(team.stack){
         stackPlan(s,team.stack,cmds,can);
       }else if(team.id==='B006'&&l.species.id==='shiftry'&&r.species.id==='rabsca'&&can(0,'explosion')){
         cmds[0]='move explosion'+(s.activeRequest.active[0].canTerastallize?' terastallize':'');
@@ -171,6 +203,11 @@ function createArena(core) {
   }
   function baseline(s,team,level,options){
     if(s.requestState==='switch'){
+      if(team.relay?.copy&&(!team.order||team.order.startsWith('12'))&&active(s.active[1])&&
+        s.active[1].species.id===team.relay.ace&&Object.values(s.active[1].boosts).some(x=>x>0)){
+        const entry=options.find(([a])=>a.swap&&s.pokemon[a.swap-1].species.id==='flamigo');
+        if(entry)return entry;
+      }
       if(team.stack&&(!team.order||team.order.startsWith('12'))){
         const partner=s.active.find(active);
         const id=partner?.species.id;

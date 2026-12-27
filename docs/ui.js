@@ -88,6 +88,7 @@ function readLog(){
       case '-enditem':text=who()+` が ${jp(v)} を消費した。`;break;
       case '-ability':text=who()+` の ${jp(v)}！`;break;
       case '-activate':
+        if(v==='ability: Symbiosis')text=who()+' のきょうせい！ '+subject(info.replace('[of] ',''))+' に '+jp(n)+' を渡した。';
         if(v==='ability: Commander')text=who()+' のしれいとう！ ヘイラッシャと合体！';
         break;
       case '-status':text=who()+` は ${statuses[v]||esc(v)} になった。`;break;

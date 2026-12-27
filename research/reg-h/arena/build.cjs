@@ -7,6 +7,7 @@ const {field}=require('../sweep/field.cjs');
 const {pack}=require('../sweep/catalog.cjs');
 const {teams}=require('../../guide/plans.cjs');
 const {build:stackTeam}=require('./stack.cjs');
+const {build:relayTeam,presets}=require('./relay.cjs');
 const out=path.resolve(__dirname,'../../../docs');
 const write=(name,text)=>fs.writeFileSync(path.join(out,name),text);
 const research={
@@ -40,9 +41,9 @@ const {sets:lead,trigger,tera}=plans.get('K001');
 plans.set('K001F',{sets:variant({team:lead},'sashFish').team,trigger,tera});
 const roster=[];
 const names=new Map();
-function add(id,title,team,hint='',trigger='',tera=-1,stack){
+function add(id,title,team,hint='',trigger='',tera=-1,stack,relay){
   const packed=pack(structuredClone(team));
-  roster.push({id,title,hint,trigger,tera,packed,stack});
+  roster.push({id,title,hint,trigger,tera,packed,stack,relay});
   names.set(id,{sets:team});
 }
 function addPlan(id,[title,hint]){
@@ -64,6 +65,10 @@ const stacks={
 for(const [id,[key,title,hint,mode]] of Object.entries(stacks)){
   const p=stackTeam('S-duck-'+key,mode);
   add(id,title,p.team,hint,p.trigger,-1,p.stack);
+}
+for(const [id,[key,title,hint,mode]] of Object.entries(presets)){
+  const p=relayTeam(key,mode);
+  add(id,title,p.team,hint,p.trigger,-1,undefined,p.relay);
 }
 if(process.argv[2]){
   const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'arena-'));

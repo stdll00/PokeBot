@@ -6,7 +6,7 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 
 ## ダブルバトルを遊ぶ
 
-**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用19チームと対戦相手24チームを用意した。
+**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用30チームと対戦相手24チームを用意した。
 
 | モード | 操作 |
 | --- | --- |
@@ -40,6 +40,12 @@ node arena/bench.cjs 120 expert
 ```
 
 </details>
+
+## からをやぶるを隣で生かす
+
+**[ヤレユータンでじこあんじ](https://stdll00.github.io/PokeBot/?team=RL02&opponent=double)**。カメックスがしろいハーブを消費すると、きょうせいでオボンのみを渡せる。ヤレユータンは上昇を写してアシストパワー。標準AI相手の300戦で207勝、じこあんじの指示を外すと198勝。
+
+**[ランクルスで初手から攻撃](https://stdll00.github.io/PokeBot/?team=RL11&opponent=double)**。同じ300組に224勝。こちらは[じこあんじを使う型](https://stdll00.github.io/PokeBot/?team=RL09&opponent=double)が210勝だった。
 
 ## 味方を攻撃せずに能力をコピーする
 
