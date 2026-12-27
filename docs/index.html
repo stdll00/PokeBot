@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f5fa">
+<title>PokeBot | ダブルバトル</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="sim.js"></script>
+<script defer src="roster.js"></script>
+<script defer src="game.js"></script>
+<script defer src="icons.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="head wrap">
+  <h1><svg aria-hidden="true" viewBox="0 0 42 36" width="42" height="36"><path fill="#3157f3" d="M0 26 12 3h12L12 26zM13 34 29 3h12L25 34z"/><path fill="#13c5b3" d="M26 34l9-17 6 11-3 6z"/></svg>PokeBot</h1>
+  <nav id="modes" aria-label="操作モード"></nav>
+  <div class="tools">
+    <button data-do="help" title="使い方" aria-label="使い方" data-icon="help"></button>
+    <button data-do="restart" title="同じチームで再戦" data-icon="restart">再戦</button>
+    <button data-do="setup" class="dark" data-icon="settings">対戦設定</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="fieldcol">
+    <section id="field" aria-label="バトルフィールド">
+      <div id="arena"><p class="loading">対戦エンジンを準備中…</p></div>
+      <div id="veil" hidden></div>
+    </section>
+    <section class="panel" id="orders" aria-label="行動選択"></section>
+  </div>
+  <aside>
+    <section class="panel" id="teams" aria-label="チーム"></section>
+    <section class="panel history">
+      <div class="panelhead"><h2><span data-icon="log"></span>バトルログ</h2>
+        <button data-do="download" title="ログを保存" aria-label="ログを保存" data-icon="download"></button>
+      </div>
+      <div id="log" role="log" aria-live="polite" tabindex="0"></div>
+    </section>
+  </aside>
+</main>
+<footer class="wrap"><span>SV レギュレーションH　/　ダブル 4匹選出　/　Lv.50</span>
+  <a href="https://github.com/stdll00/PokeBot" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <a href="licenses.txt" target="_blank">ライセンス</a>
+</footer>
+<dialog id="dialog"></dialog>
+<div id="toast" hidden role="status"></div>
+<noscript>ブラウザの JavaScript を有効にしてください。</noscript>
+</body>
+</html>

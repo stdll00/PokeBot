@@ -1,0 +1,473 @@
+'use strict';
+const engine=createArena(PokeCore);
+const {Teams,Dex,toID}=PokeCore;
+const {roster,ja}=Roster;
+const $=id=>document.getElementById(id);
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const namesByID=new Map(Object.entries(ja).map(([key,v])=>[toID(key),v]));
+const jp=str=>esc(namesByID.get(toID(str))||str||'');
+const color=i=>i===0?'blue':'red';
+const hp=p=>Math.ceil(100*p.hp/p.maxhp);
+const tag=i=>`<span class="badge ${color(i)}">P${i+1}</span>`;
+const typeName=t=>types[t]?.[1]||t;
+const name=p=>jp(p.species.name).replace(/^(.+)（(ヒスイ|アローラ|ガラル)）$/,'$2$1');
+const enabled=v=>v?'':'disabled';
+const stat={atk:'攻撃',def:'防御',spa:'特攻',spd:'特防',spe:'素早さ',accuracy:'命中',evasion:'回避'};
+const short={atk:'攻',def:'防',spa:'特攻',spd:'特防',spe:'速',accuracy:'命',evasion:'避'};
+const statuses={brn:'やけど',frz:'こおり',par:'まひ',psn:'どく',slp:'ねむり',tox:'もうどく',fnt:'ひんし'};
+const conditions={raindance:'雨',sunnyday:'晴れ',snow:'雪',sandstorm:'砂嵐',trickroom:'トリックルーム',tailwind:'おいかぜ',electricterrain:'エレキフィールド',psychicterrain:'サイコフィールド',grassyterrain:'グラスフィールド',mistyterrain:'ミストフィールド'};
+const weather=w=>conditions[toID(w)]||jp(w);
+const difficulty={easy:'初級',normal:'標準',expert:'上級'};
+const modes=[['single','control','片側手動'],['both','users','両側手動'],['auto','cpu','全自動']];
+const fmtMove=m=>m.id==='recharge'?'反動で動けない':m.id==='struggle'?'わるあがき':jp(Dex.moves.get(m.id).name);
+const options=(obj,current)=>Object.entries(obj).map(([key,text])=>`<option value="${key}" ${key===current?'selected':''}>${esc(text)}</option>`).join('');
+const dialog=$('dialog');
+let teams=[roster[0],roster[10]],levels=['normal','expert'],mode='single',manual=0;
+let b,playing=false,delay=1650,timer,pending,cur,choices,slot,selection,view,terastallize,committed,handoff;
+let draft,tab,logIndex=0,lastSide=0,logRows=[],flash,record=[];
+let busy=false,ticket=0;
+const human=i=>mode==='both'||(mode==='single'&&manual===i);
+const identity=i=>human(i)?'プレイヤー '+(i+1):'CPU';
+function message(text){
+  $('toast').textContent=text;$('toast').hidden=false;
+  clearTimeout(flash);flash=setTimeout(()=>$('toast').hidden=true,3800);
+}
+function download(file,content,type='text/plain'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=file;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function mount(title,body){
+  clearTimeout(timer);
+  dialog.innerHTML=`<div class="panelhead"><h2>${title}</h2><button data-do="close" aria-label="閉じる">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;
+  if(!dialog.open)dialog.showModal();
+}
+function sideOf(id){return id?.startsWith('p2')?1:0;}
+function subject(id){
+  if(!id)return '';
+  const raw=id.split(': ')[1]||'';
+  const team=Teams.unpack(teams[sideOf(id)].packed);
+  const set=team.find(p=>p.name===raw||Dex.species.get(p.species).baseSpecies===raw);
+  return jp(set?.species||raw);
+}
+function appendLog(html,classname){
+  const el=document.createElement('div');
+  el.className=classname;el.innerHTML=html;
+  $('log').append(el);logRows.push(el.textContent);
+}
+function readLog(){
+  const labels={'-crit':'急所に当たった！','-supereffective':'効果は抜群！','-resisted':'効果はいまひとつ…','-immune':'効果がない！','-miss':'攻撃が外れた','-fail':'技が失敗した','-clearallboost':'能力変化が元に戻った'};
+  const log=$('log');
+  for(;logIndex<b.log.length;logIndex++){
+    let line=b.log[logIndex];
+    // Split requests contain exact HP and the public percentage twice.
+    if(line.startsWith('|split|')){line=b.log[logIndex+1];logIndex+=2;}
+    const [,event,w='',v='',n='',info='']=line.split('|');
+    if(event==='turn'){appendLog('TURN '+String(w).padStart(2,'0'),'turnline');continue;}
+    const i=/^p[12]/.test(w)?sideOf(w):lastSide;
+    const who=()=>`<strong>${subject(w)}</strong>`;
+    let text='',minor=false;
+    switch(event){
+      case 'switch':case 'drag':text=`P${i+1} は ${who()} を繰り出した！`;break;
+      case 'move':
+        lastSide=i;
+        text=`${who()} の <b>${jp(v)}</b>！`;
+        if(/^p[12]/.test(n)&&n!==w&&!info.includes('spread'))text+=` → ${sideOf(n)===i?'味方の':''}${subject(n)}`;
+        break;
+      case '-damage':case '-heal':text=subject(w)+(event==='-heal'?' が回復':' にダメージ')+'　HP '+esc(v.split(' ')[0]);minor=true;break;
+      case 'faint':text=who()+' は倒れた。';break;
+      case '-terastallize':text=who()+` が ${typeName(v)}テラスタル！`;break;
+      case '-boost':case '-unboost':case '-setboost':
+        text=`${subject(w)} の ${stat[v]||esc(v)} ${event==='-unboost'?'−':event==='-boost'?'＋':'→ '}${esc(n)}`;minor=true;break;
+      case '-weather':if(!v)text=w==='none'?'天候が元に戻った':`天候が ${weather(w)} になった。`;break;
+      case '-copyboost':text=`${who()} が ${subject(v)} の能力変化をコピー！`;break;
+      case '-enditem':text=who()+` が ${jp(v)} を消費した。`;break;
+      case '-ability':text=who()+` の ${jp(v)}！`;break;
+      case '-status':text=who()+` は ${statuses[v]||esc(v)} になった。`;break;
+      case '-curestatus':text=who()+` の ${statuses[v]||esc(v)} が治った。`;break;
+      case '-fieldstart':case '-fieldend':text=weather(w.replace('move: ',''))+(event==='-fieldstart'?' が始まった。':' が終わった。');break;
+      case '-sidestart':case '-sideend':text=`P${i+1} の `+weather(v.replace('move: ',''))+(event==='-sidestart'?' が始まった。':' が終わった。');break;
+      case '-start':
+        if(v.startsWith('perish'))text=who()+' のほろびのカウント '+esc(v.at(-1));
+        else if(v==='confusion')text=who()+' は混乱した。';
+        else if(v==='Substitute')text=who()+' はみがわりを出した。';
+        else if(v.startsWith('ability: '))text=who()+' の '+jp(v.slice(9))+'！';
+        break;
+      case '-singleturn':text=who()+' の '+jp(v.replace('move: ',''))+'！';minor=true;break;
+      case 'cant':text=who()+' は'+(v==='flinch'?'ひるんだ！':'動けない！');break;
+      case 'win':text=esc(w)+' の勝利！';break;
+      case 'tie':text='引き分け';break;
+      default:if(labels[event]){text=labels[event];minor=true;}
+    }
+    if(text)appendLog(text,'event '+color(i)+(minor?' muted':''));
+  }
+  log.scrollTop=log.scrollHeight;
+}
+function renderTeams(){
+  $('teams').innerHTML=`<div class="panelhead"><h2>${icon('users')} 対戦チーム</h2><button data-do="setup" title="編成を変更" aria-label="編成を変更">${icon('edit',17)}</button></div>`+
+    b.sides.map((s,i)=>`<section class="side ${color(i)}">
+    <div class="vsline"><strong>${tag(i)} ${identity(i)}</strong>
+    ${human(i)?`<span class="remain">残り ${s.pokemonLeft} 匹</span>`:`<select aria-label="P${i+1} のAI強度" data-level="${i}">${options(difficulty,levels[i])}</select>`}</div>
+    <button class="team-title" data-do="setup" data-i="${i}">${esc(teams[i].title)}${icon('chevron',15)}</button>
+    <div class="members">${s.pokemon.map((p,k)=>`<button class="${k>=2?'benched ':''}${p.hp?'':'out'}" data-do="info" data-i="${i}" data-k="${k}">${chip(p.getTypes()[0])}${name(p)}</button>`).join('')}</div>
+    </section>`).join('');
+}
+function fieldUnit(p,i,k){
+  const loc=(cur===i?-1:1)*(k+1);
+  const valid=!handoff&&view==='target'&&pending.some(x=>x.target===loc);
+  const focus=cur===i&&slot===k&&!handoff&&view==='move';
+  const type=p.getTypes()[0],percent=hp(p);
+  const mods=Object.entries(p.boosts).filter(([,v])=>v).map(([key,v])=>`<span class="${v<0?'bad':''}">${short[key]}${v>0?'+':''}${v}</span>`);
+  if(p.status)mods.unshift(`<span class="bad">${statuses[p.status]||''}</span>`);
+  if(p.volatiles.perishsong)mods.unshift(`<span class="bad">滅 ${p.volatiles.perishsong.duration}</span>`);
+  return `<button class="unit ${color(i)} ${k?'b':''} ${!p.hp||p.volatiles.commanding?'faint':''} ${valid?'valid':''} ${focus?'sel':''}" data-do="${valid?'target':'info'}" data-loc="${loc}" data-i="${i}" data-k="${k}" aria-label="P${i+1} ${name(p)} HP ${p.hp}/${p.maxhp}">
+    <div class="token ${p.terastallized?'tera':''}" style="--type:${types[type]?.[0]||'#588bb9'}"><div class="core"><div>${emblem(type)}</div></div></div>
+    <div class="plate"><div class="row"><em>P${i+1}</em><span class="name">${name(p)}</span>${p.terastallized?icon('gem',14):''}<small>Lv.50</small></div>
+    <span class="bar"><i style="width:${percent}%;${percent<=20?'background:#ea524a':percent<=50?'background:#f6ad31':''}"></i></span>
+    <div class="hp"><b>HP</b><span>${p.volatiles.commanding?'合体中':p.hp+' / '+p.maxhp}</span></div>
+    ${p.hp?`<div class="mods">${mods.join('')}</div>`:''}</div></button>`;
+}
+function renderField(){
+  const f=b.field;
+  const env=[f.weather,f.terrain,f.getPseudoWeather('trickroom')?'trickroom':''].filter(Boolean).map(t=>`<span class="env">${t==='raindance'?icon('rain',16):''}${weather(t)}</span>`);
+  for(const s of b.sides)if(s.sideConditions.tailwind)env.push(`<span class="env">P${s.n+1} 追い風</span>`);
+  $('arena').innerHTML=`<div class="fieldtags"><span>TURN <strong>${String(b.turn).padStart(2,'0')}</strong></span>${env.join('')}</div>
+  <div class="pad red"></div><div class="pad"></div>`+b.sides.map((s,i)=>s.active.map((p,k)=>fieldUnit(p,i,k)).join('')).join('');
+  let content='';
+  if(b.ended)content=`<h2>${b.winner?esc(b.winner)+' の勝利！':'引き分け'}</h2><p>${b.turn} ターンで決着</p><button data-do="restart" class="primary">${icon('restart')}もう一度対戦</button>`;
+  else if(handoff)content=`<h2>P${cur+1} の入力です</h2><p>画面を交代してください</p><button data-do="ready">入力を始める ${icon('arrow')}</button>`;
+  $('veil').hidden=!content;
+  $('veil').innerHTML=content;
+}
+function available(){
+  const other=selection[1-slot];
+  const valid=choices.filter(pair=>!other||pair[1-slot].cmd===other.cmd);
+  return [...new Map(valid.map(pair=>[pair[slot].cmd,pair[slot]])).values()];
+}
+function detailOrder(s,x){
+  if(!x)return '未選択';
+  if(x.pass)return '待機';
+  if(x.swap)return (x.revival?'蘇生 ':'交代 ')+name(s.pokemon[x.swap-1]);
+  const target=x.target&&(x.target>0?s.foe:s).active[Math.abs(x.target)-1];
+  return (x.tera?'◆ ':'')+fmtMove(x)+(target?' → '+name(target):'');
+}
+function moveCard(m,list,p){
+  const d=Dex.moves.get(m.id);
+  const type=m.id==='terablast'&&(terastallize||p.terastallized)?p.teraType:d.type;
+  const pp=m.pp!=null?m.pp+'/'+m.maxpp:'';
+  const cls=selection[slot]?.id===m.id?'picked':'';
+  const can=list.some(a=>a.id===m.id&&!!a.tera===terastallize);
+  const bp=m.id==='storedpower'?20*(1+Object.values(p.boosts).reduce((n,x)=>n+Math.max(0,x),0)):
+    m.id==='fling'?Dex.items.get(p.item).fling?.basePower:m.id==='acrobatics'&&!p.item?110:d.basePower;
+  const sub=d.category==='Status'?'変化':(d.category==='Physical'?'物理':'特殊')+'　威力 '+(bp||'—');
+  return `<button class="${cls}" ${enabled(can)} data-do="move" data-id="${m.id}" title="${fmtMove(m)} ${typeName(type)} ${sub} 命中 ${d.accuracy===true?'必中':d.accuracy||'—'}">
+    ${chip(type)}<span><b>${fmtMove(m)}</b><small>${sub}${pp?`<span class="mobile-pp">　PP ${m.pp}</span>`:''}</small></span>
+    <span class="pp">${pp?'PP '+pp:''}</span></button>`;
+}
+function autoBox(){
+  const latest=record.at(-1);
+  return `<div class="auto-panel"><h2>${icon('cpu')} ${b.ended?'対戦終了':playing?'自動対戦中':'一時停止中'}</h2>
+    <p class="caption">${latest?`直前の行動　·　ターン ${latest.turn}`:'両チームの行動をAIが決めます。操作モードは対戦中でも変更できます。'}</p>
+    <div class="moves">${(latest?.orders||b.sides.map(s=>s.active.map(p=>[name(p),'待機中']))).map((pair,i)=>pair.map(([n,action])=>`<button disabled class="${color(i)}">${tag(i)}<b>${n}</b><small>${action}</small></button>`).join('')).join('')}</div></div>
+    <div class="actions">${b.ended?`<button class="outline" data-do="download">${icon('download')}ログを保存</button><button class="primary" data-do="setup">チームを変更</button>`:
+    `<select id="delay" aria-label="再生速度">${options({350:'高速',1650:'標準速度',3200:'低速'},String(delay))}</select>
+    <button data-do="step" class="outline" ${enabled(!busy)}>${icon('step')}1手進める</button>
+    <button class="primary" data-do="play">${icon(playing?'pause':'play')}${playing?'一時停止':'再開'}</button>`}</div>`;
+}
+function renderOrders(){
+  const panel=$('orders');
+  if(b.ended||mode==='auto'){panel.innerHTML=autoBox();return;}
+  if(handoff||cur==null){
+    panel.innerHTML=`<div class="center">${icon('control',28)}${handoff?'前のプレイヤーの行動は非表示です。':'CPU が交代を選んでいます…'}</div>`;return;
+  }
+  const s=b.sides[cur],p=s.active[slot],list=available();
+  const forced=s.requestState==='switch';
+  const current=s.activeRequest.active?.[slot];
+  const canTera=list.some(x=>x.tera);
+  const swaps=list.filter(x=>x.swap);
+  const isSwitch=view==='switch';
+  const complete=selection.every(Boolean);
+  let actions='',note='';
+  const tabs=s.active.map((q,k)=>`<button data-do="slot" data-k="${k}" aria-pressed="${slot===k}" ${enabled(choices.some(c=>!c[k].pass))}>
+    <span class="number">${selection[k]?icon('check',15):k+1}</span>
+    <span><strong>${name(q)}</strong>${selection[k]?`<small>${detailOrder(s,selection[k])}</small>`:''}</span></button>`).join('');
+  let buttons=`<button data-do="tera" class="tera" aria-pressed="${terastallize}" ${enabled(canTera)}>${icon('gem',17)}テラスタル${canTera?'・'+typeName(p.teraType):''}</button>
+    <button data-do="switch" ${enabled(swaps.length)}>${icon('swap',17)}交代</button>`;
+  if(view==='target'){
+    buttons=`<button data-do="cancel">${icon('back')} 技に戻る</button>`;
+    note=`${fmtMove(pending[0])} の対象を選択`;
+    actions=pending.map(a=>{
+      const q=(a.target>0?s.foe:s).active[Math.abs(a.target)-1];
+      const side=a.target>0?'相手':q===p?'自分':'味方';
+      return `<button data-do="target" class="${a.target<0?'ally':''}" data-loc="${a.target}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${side}　HP ${q.hp}/${q.maxhp}</small></span></button>`;
+    }).join('');
+  }else if(isSwitch){
+    buttons=forced?`<b>${swaps[0]?.revival?'蘇生するポケモン':'次に出すポケモン'}</b>`:`<button data-do="cancel">${icon('back')} 技に戻る</button>`;
+    note=swaps[0]?.revival?'ひんしの味方を選択':'控えを選択';
+    actions=swaps.map(a=>{
+      const q=s.pokemon[a.swap-1];
+      return `<button data-do="swap" data-k="${a.swap}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${a.revival?'蘇生':'HP '+q.hp+'/'+q.maxhp}　${jp(Dex.abilities.get(q.ability).name)}</small></span></button>`;
+    }).join('');
+    if(list.some(a=>a.pass))actions+=`<button data-do="pass">こちらの枠を空ける</button>`;
+  }else{
+    actions=current.moves.map(m=>moveCard(m,list,p)).join('');
+    note='行動を選んでください';
+  }
+  if(complete&&view!=='target')note='両方の行動を確認してください';
+  const ready=complete&&view!=='target';
+  panel.innerHTML=`<div class="command-head ${color(cur)}"><div class="tabs">${tabs}</div><div class="buttons">${buttons}</div></div>
+    <div class="moves">${actions}</div>
+    <div class="actions"><span class="note">${tag(cur)}${note}</span>
+    ${selection.some(x=>x&&!x.pass)?'<button class="outline" data-do="clear" aria-label="選び直す" title="選び直す">'+icon('back',16)+'</button>':''}
+    <button class="outline" data-do="suggest">${icon('sparkle',17)}AI提案</button>
+    <button class="primary" data-do="commit" ${enabled(ready&&!busy)}>${mode==='both'&&!committed[1]&&cur===0&&b.p2.requestState?'P1 を確定':'行動を確定'}${icon('arrow',17)}</button></div>`;
+}
+function render(){
+  $('modes').innerHTML=modes.map(([id,sym,text])=>`<button data-do="mode" data-mode="${id}" aria-pressed="${id===mode}">${icon(sym,17)}${text}</button>`).join('');
+  renderField();renderOrders();renderTeams();
+}
+function pickSlot(k){
+  slot=k;pending=[];
+  terastallize=!!selection[k]?.tera;
+  view=b.sides[cur].requestState==='switch'||selection[k]?.swap?'switch':'move';
+}
+function setChoice(x){
+  if(!x)return;
+  selection[slot]=x;
+  const filtered=choices.filter(c=>c[slot].cmd===x.cmd);
+  const other=1-slot;
+  if(filtered.every(c=>c[other].pass))selection[other]=filtered[0][other];
+  if(!selection[other])pickSlot(other);
+  else pickSlot(slot);
+  renderField();renderOrders();
+}
+function nextPlayer(){
+  cur=b.ended?null:[0,1].find(i=>human(i)&&b.sides[i].requestState&&!committed[i]);
+  view='move';pending=[];slot=null;selection=[null,null];
+  handoff=mode==='both'&&cur!=null&&cur!==lastPlayer;
+  if(cur!=null){
+    choices=engine.choices(b.sides[cur]);
+    for(const k of [0,1])if(choices.every(pair=>pair[k].pass))selection[k]=choices[0][k];
+    pickSlot(selection[0]?1:0);
+    lastPlayer=cur;
+  }
+  render();
+  if(!b.ended&&cur==null)schedule();
+}
+let lastPlayer=0;
+function schedule(){
+  clearTimeout(timer);
+  if(b.ended||dialog.open||busy||cur!=null)return;
+  if(mode==='auto'&&!playing)return;
+  timer=setTimeout(playStep,mode==='auto'?delay:240);
+}
+function playStep(){
+  if(b.ended||busy||dialog.open)return;
+  const id=++ticket;
+  busy=true;clearTimeout(timer);
+  $('orders').inert=true;
+  $('orders').classList.add('busy');
+  setTimeout(()=>{
+    if(ticket!==id)return;
+    try{
+      const inputs=b.sides.map((s,i)=>committed[i]||engine.decide(b,i,teams,levels[i]));
+      const orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x)]):[]);
+      const turn=b.turn;
+      engine.resolve(b,inputs);
+      record.push({turn,orders});
+      readLog();
+      committed=[null,null];
+      if(b.ended)playing=false;
+    }catch(err){
+      console.error(err);
+      playing=false;
+      message('行動を確定できませんでした。'+err.message);
+      mode='both';
+      committed=[null,null];
+      for(const s of b.sides)s.clearChoice();
+    }finally{
+      busy=false;
+      $('orders').inert=false;
+      $('orders').classList.remove('busy');
+    }
+    nextPlayer();
+  },32);
+}
+function stop(){
+  ++ticket;busy=false;clearTimeout(timer);playing=false;
+  $('orders').inert=false;$('orders').classList.remove('busy');
+}
+function changeMode(newMode){
+  if(mode===newMode)return;
+  stop();mode=newMode;committed=[null,null];lastPlayer=0;
+  playing=mode==='auto'&&!b.ended;
+  nextPlayer();
+}
+function restart(){
+  stop();
+  b?.destroy();
+  const seed=Array.from(crypto.getRandomValues(new Uint16Array(4)));
+  b=engine.start(teams,seed);
+  logIndex=0;logRows=[];record=[];lastPlayer=0;committed=[null,null];
+  $('log').replaceChildren();
+  appendLog('バトル開始','turnline');
+  playing=mode==='auto';
+  nextPlayer();readLog();
+}
+function showInfo(i,k){
+  const p=b.sides[i].pokemon[k];
+  const item=Dex.items.get(p.item).name;
+  const lines={
+    HP:`${p.hp} / ${p.maxhp}　${statuses[p.status]||''}`,
+    タイプ:p.getTypes().map(typeName).join(' / '),
+    テラスタイプ:typeName(p.teraType)+(p.terastallized?'（使用中）':''),
+    特性:jp(Dex.abilities.get(p.ability).name),
+    持ち物:item?jp(item):'なし',
+    実数値:Object.entries(p.storedStats).map(([key,n])=>short[key]+' '+n).join('　'),
+  };
+  mount(tag(i)+' '+name(p),Object.entries(lines).map(([label,v])=>`<div class="detail-line"><span>${label}</span><b>${v}</b></div>`).join('')+
+    `<div class="moves">${p.moveSlots.map(m=>`<button disabled>${chip(Dex.moves.get(m.id).type)}<span>${fmtMove(m)}<small>PP ${m.pp} / ${m.maxpp}</small></span></button>`).join('')}</div>`);
+}
+function setup(i=0){
+  draft={teams:structuredClone(teams),manual,levels:[...levels],mode};
+  tab=i;drawSetup();
+}
+function drawSetup(){
+  const t=draft.teams[tab],sets=Teams.unpack(t.packed);
+  const list=t.order||sets.map((_,k)=>k+1).join('');
+  const markup=group=>group.map(q=>`<option value="${q.id}" ${q.id===t.id?'selected':''}>${esc(q.title)}${q.trigger?'　'+q.id:''}</option>`).join('');
+  const members=[...list].map((key,i)=>{
+    const p=sets[Number(key)-1];
+    return `<div class="roster-member">${chip(Dex.species.get(p.species).types[0])}<div class="flex">
+      <b>${i<2?'先発':i<4?'控え':'選出外'}　${jp(p.species)}</b><small>${jp(p.ability)} ／ ${jp(p.item)||'なし'} ／ ${typeName(p.teraType)}テラス</small>
+      <small>${p.moves.map(jp).join('・')}</small></div>
+      <button data-do="up" data-k="${i}" ${enabled(i>0)} aria-label="${jp(p.species)}を前へ">↑</button>
+      <button data-do="down" data-k="${i}" ${enabled(i<sets.length-1)} aria-label="${jp(p.species)}を後ろへ">↓</button></div>`;
+  }).join('');
+  mount('対戦設定',`<div class="row"><label>操作モード<select id="setmode">${options(Object.fromEntries(modes.map(([k,,label])=>[k,label])),draft.mode)}</select></label>
+    ${draft.mode==='single'?`<label>操作する側<select id="manual">${options({0:'P1（手前）',1:'P2（奥）'},String(draft.manual))}</select></label>`:''}</div>
+    <div class="row">${[0,1].map(i=>`<button class="${i===tab?'primary':'outline'}" data-do="tab" data-i="${i}">P${i+1} の編成</button>`).join('')}<button class="outline" data-do="random">${icon('swap',15)}ランダム</button></div>
+    <div class="row"><label>チーム<select id="preset"><optgroup label="研究チーム">${markup(roster.filter(q=>q.trigger))}</optgroup><optgroup label="対戦相手">${markup(roster.filter(q=>!q.trigger))}</optgroup>${t.id==='custom'?markup([t]):''}</select></label>
+    ${draft.mode==='auto'||draft.mode==='single'&&draft.manual!==tab?`<label>AIの強さ<select id="setlevel">${options(difficulty,draft.levels[tab])}</select></label>`:''}</div>
+    <p>${esc(t.hint||'矢印で先発と控えを入れ替えられます。')}${t.trigger&&!list.startsWith('12')?' 先発変更時はAIの定型連携が外れます。':''}</p>
+    ${members}
+    <details><summary>Showdown 形式で編集・読み込み</summary>
+      <p>英語のテキストで4〜6匹。レベル50で検証し、上から4匹を選出します。未収録の名前は英語で表示されます。</p>
+      <textarea id="paste" aria-label="Showdown テキスト" spellcheck="false">${esc(Teams.export([...list].map(n=>sets[+n-1])))}</textarea>
+      <div id="import-error" role="alert"></div>
+      <button class="outline" data-do="import">この編成を読み込む</button>
+    </details>
+    <div class="actions"><button data-do="close">キャンセル</button><button class="primary" data-do="apply">新しい対戦を開始 ${icon('arrow')}</button></div>`);
+}
+function help(){
+  mount('遊び方',`<h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。場の駒やチームの名前から個体情報を確認できます。</p>
+    <h3>操作モード</h3><p>片側手動は「対戦設定」で P1 と P2 を選択できます。両側手動は同じ端末で交互に入力します。全自動では一時停止・1手送りができます。途中でモードを切り替えると未解決の指示はリセットされます。</p>
+    <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。AI提案は標準AIの手で、変更できます。</p>
+    <h3>今回の編成</h3>${teams.map((t,i)=>`<p>${tag(i)} ${esc(t.title)}　${esc(t.hint||'技や持ち物は対戦チームの名前から確認できます。')}</p>`).join('')}
+    <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。リロードで対戦はリセットされます。</p>
+    ${location.protocol==='file:'?'':`<button class="outline" data-do="offline">${icon('download')}オフライン版を保存</button>`}`);
+}
+// Produce a single local HTML file from the same static assets served by Pages.
+async function offline(){
+  const files=['index.html','style.css','arena.svg','sim.js','roster.js','game.js','icons.js','ui.js','licenses.txt'];
+  const [html,css,art,...js]=await Promise.all(files.map(async file=>{
+    const res=await fetch(file);if(!res.ok)throw Error(file);return res.text();
+  }));
+  const license=js.pop();
+  const style=css.replace('url(arena.svg)','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
+  // Inline after the body so scripts can bind to the existing controls.
+  const doc=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>')
+    .replace(/<script defer src="[^"]+"><\/script>/g,'')
+    .replace('href="licenses.txt"','href="data:text/plain;charset=utf-8,'+encodeURIComponent(license)+'"')
+    .replace('</body>',()=>js.map(src=>'<script>'+src.replace(/<\/script/ig,'<\\/script')+'</script>').join('\n')+'</body>');
+  download('PokeBot.html',doc,'text/html');
+}
+function apply(){
+  for(const t of draft.teams){
+    if(t.order)t.order=t.order.slice(0,4);
+    if(Teams.unpack(t.packed).length>4){
+      const sets=Teams.unpack(t.packed);
+      t.packed=Teams.pack([...(t.order||'1234')].map(n=>sets[+n-1]));
+      delete t.order;
+    }
+  }
+  teams=draft.teams;manual=draft.manual;mode=draft.mode;levels=draft.levels;
+  dialog.close();restart();
+}
+function handle(key,d){
+  const i=Number(d.i),k=Number(d.k);
+  if(busy&&key!=='restart')return;
+  switch(key){
+    case 'mode':changeMode(d.mode);return;
+    case 'restart':
+      if(record.length&&!b.ended)mount('対戦をやり直す',`<p>現在の対戦を終了し、同じ編成で最初から対戦します。</p><div class="actions"><button data-do="close">続ける</button><button class="primary" data-do="again">再戦する</button></div>`);
+      else restart();
+      return;
+    case 'again':dialog.close();restart();return;
+    case 'help':help();return;
+    case 'close':dialog.close();return;
+    case 'offline':offline().catch(()=>message('保存できませんでした。通信環境を確認してください。'));return;
+    case 'download':download('PokeBot-log.txt',[...teams.map((t,i)=>'P'+(i+1)+' '+t.title),...logRows].join('\n'));return;
+    case 'setup':setup(i||0);return;
+    case 'tab':tab=i;drawSetup();return;
+    case 'up':case 'down':{
+      const t=draft.teams[tab],a=[...(t.order||Teams.unpack(t.packed).map((_,n)=>n+1).join(''))],j=k+(key==='up'?-1:1);
+      [a[k],a[j]]=[a[j],a[k]];t.order=a.join('');drawSetup();return;
+    }
+    case 'random':{
+      const list=roster.filter(t=>t.id!==draft.teams[tab].id&&!t.trigger);
+      draft.teams[tab]=structuredClone(list[Math.floor(Math.random()*list.length)]);drawSetup();return;
+    }
+    case 'import':
+      try{draft.teams[tab]=engine.custom($('paste').value);drawSetup();}
+      catch(e){$('import-error').textContent=e.message;}
+      return;
+    case 'apply':apply();return;
+    case 'info':showInfo(i,k);return;
+    case 'ready':handoff=false;break;
+    case 'play':playing=!playing;schedule();break;
+    case 'step':playing=false;playStep();break;
+    case 'clear':nextPlayer();return;
+    case 'slot':pickSlot(k);break;
+    case 'tera':terastallize=!terastallize;selection[slot]=null;break;
+    case 'switch':view='switch';break;
+    case 'cancel':view='move';pending=[];break;
+    case 'move':{
+      pending=available().filter(x=>x.id===d.id&&!!x.tera===terastallize);
+      if(pending.length===1){setChoice(pending[0]);return;}
+      view='target';break;
+    }
+    case 'pass':setChoice(available().find(x=>x.pass));return;
+    case 'swap':setChoice(available().find(x=>x.swap===k));return;
+    case 'target':setChoice(pending.find(x=>x.target===Number(d.loc)));return;
+    case 'suggest':
+      selection=[...engine.decide(b,cur,teams,'normal')];
+      pickSlot(selection[0].pass?1:0);break;
+    case 'commit':
+      if(!selection.every(Boolean))return;
+      committed[cur]=[...selection];
+      if(b.sides.every((s,n)=>!s.requestState||!human(n)||committed[n]))playStep();
+      else nextPlayer();
+      return;
+    default:return;
+  }
+  renderField();renderOrders();
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-do]');
+  if(button&&!button.disabled)handle(button.dataset.do,button.dataset);
+});
+document.addEventListener('change',({target:t})=>{
+  if(t.dataset.level!=null){levels[+t.dataset.level]=t.value;return;}
+  if(t.id==='delay'){delay=Number(t.value);schedule();return;}
+  if(t.id==='manual')draft.manual=+t.value;
+  else if(t.id==='setmode')draft.mode=t.value;
+  else if(t.id==='setlevel')draft.levels[tab]=t.value;
+  else if(t.id==='preset')draft.teams[tab]=structuredClone(roster.find(p=>p.id===t.value));
+  else return;
+  drawSetup();
+});
+dialog.addEventListener('close',schedule);
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+restart();
