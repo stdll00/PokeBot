@@ -1,0 +1,16 @@
+phase,a,b,games
+elite,swift,room,BBBBBBBB
+elite,swift,sun,BBBBBBBB
+elite,swift,psychic,ABBAAAAB
+elite,swift,guard,AAAAAAAA
+elite,swift,sand,AAAAABAA
+elite,room,sun,BBBBBBBB
+elite,room,psychic,AAAAAAAA
+elite,room,guard,AAAAABAA
+elite,room,sand,BBBBABBB
+elite,sun,psychic,BBBBBBBB
+elite,sun,guard,BAABBBBB
+elite,sun,sand,AABAABBB
+elite,psychic,guard,AAABBABA
+elite,psychic,sand,BBABBBAB
+elite,guard,sand,BBBBBBBB
