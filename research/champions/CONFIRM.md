@@ -53,3 +53,32 @@ done
 # 取得済みの統計から相手の表を再生成
 node challenge.cjs /tmp/champ-stats /tmp/fresh.csv
 ```
+
+## C・H・X の8案を再試行する
+
+[固定した主方針・比較](transfer-confirm.csv) ｜ [予備戦](SEARCH.md) ｜ [妨害36組の主結果](transfer-stress.csv) ｜ [全方針](transfer-stress-modes.csv) ｜ [手順別](transfer-stress-pairs.csv)
+
+- replicate は fresh と同じ160組で系列22、stress は counter と同じ36組で系列23。いずれも各4戦（通常2・警戒2）。前の X001・X002 の比較と同じ相手を使うので、シリーズ間での独立した追試とは扱わない。8案56方針で35,840戦と8,064戦。8案を選んだ予備戦とは相手を分けた。
+- cash は味方の保険を起動し、2ターン目に受け手が場に残って攻撃と特攻の段階の合計が正ならカラミンゴに交代を試みる。hit は交代を急がない。cashScrappy は cash と同じ交代で、特性をきもったまにする。これで交代した場合のきょうえんの有無と、交代を急ぐ価値を別に測れる。
+- noGift は味方の攻撃は残してきょうせいを外し、unlocked ではさらに起動役の道具をたべのこしに替える。スカーフによる技固定と素早さも変わる。blast はダストダスの初手にだいばくはつ、instruct はヤレユータンで次ターンにさいはいを狙う。H019 の cover は、相手にワイドガードや水無効の特性があるとき初手なみのりを控える。
+
+### 妨害を多くした場合
+
+144戦ずつ、未決着0。H104 ヤレユータン＋グレンアルマのじならしは49勝で両対照の高い方に +9.03ポイント。X025 フォレトスの毒寿司は66勝で +4.86、きょうえんをきもったまに替えた同じ動きに対して +14.58（95%区間 +5.56〜+24.31）。相手の対応が警戒の72戦に限ると、両対照の高い方に −1.39 だった。
+
+H041 フラエッテ＋バンギラスはスカーフを渡す hit が unlocked に +10.42。交代を急ぐ cash が hit に −5.56、cashScrappy に対しては差がなかった。H136 ヤレユータン＋ダストダスは cash が hit に −2.78、blast が hit に −21.53。スカーフを渡すところまでで相手を倒せる場合、他の手を試す価値は小さくなりうる。
+
+```bash
+cd research/champions
+node confirm.cjs transfer-confirm.csv check
+node confirm.cjs transfer-confirm.csv paste H136 cash
+node confirm.cjs transfer-confirm.csv play H136 cash O026 2 replicate
+node confirm.cjs transfer-confirm.csv play H136 cashScrappy O026 2 replicate
+for phase in replicate stress
+do
+  RESUME=1 node confirm.cjs transfer-confirm.csv "$phase" "/tmp/transfer-$phase"
+  node confirm.cjs transfer-confirm.csv report "$phase" "/tmp/transfer-$phase" "/tmp/result-$phase"
+done
+```
+
+実例は O026 の2戦目。相手のジャラランガとニョロトノが両方まもる。じしんでダストダスのくだけるよろいと弱点保険を起動し、きょうせいでスカーフを渡す。2ターン目にカラミンゴが攻撃・特攻・素早さ各＋2、防御−1をコピーし、しろいハーブで防御を戻す。ダストダスが倒れた後にカラミンゴがインファイトでキラフロルとニョロトノを倒して勝利。同じ相手・シードでカラミンゴをきもったまにした場合は敗戦。
