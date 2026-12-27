@@ -15,7 +15,7 @@ const sources=[
   [md,'results',9], [md,'sushi-fresh',2,'sushi-counter'],
   [md,'transfer',8,'transfer-stress'],
   [sv,'unlisted-results',211], [sv,'relay-results',93], [sv,'blast-results',61],
-  [sv,'handoff-results',59],
+  [sv,'handoff-results',59], [sv,'handoff-check',5],
   [md,'tea-results',53], [md,'inherit-results',138], [md,'encore-results',53], [md,'sushi-results',66],
 ];
 const video={V001:'シンプルビームと毒寿司',V002:'なみのりできずなへんげ',V003:'いかりのつぼを複製',
@@ -61,7 +61,7 @@ function records(entries=teams(),files=sources) {
   for(const [dir,stem,count,hard] of files) {
     const all=csv(dir,stem);
     const main=all.filter(r=>r.phase!=='hard');
-    const check=['trial-results','results','sushi-fresh','transfer','sneak-results','extra-results'].includes(stem);
+    const check=['trial-results','results','sushi-fresh','transfer','sneak-results','extra-results','handoff-check'].includes(stem);
     const other=byId(hard?csv(dir,hard):all.filter(r=>r.phase==='hard'));
     const pairs=check?csv(dir,stem+'-pairs').filter(r=>r.phase!=='hard'):[];
     const modes=csv(dir,stem+'-modes').filter(r=>r.phase!=='hard');

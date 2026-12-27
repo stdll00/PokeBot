@@ -27,12 +27,12 @@ test('Every view contains four complete sets and a matched result',()=>{
     assert.equal(r.arms.find(([m])=>m===r.mode)[1],r.win);
     assert.equal(!!r.tests.length,r.check);
   }
-  assert.equal(keys.size,798);
+  assert.equal(keys.size,803);
 });
 
 test('The unlisted shortlist is limited to confirmed rows that beat both controls',()=>{
   const confirmed=plans.filter(r=>r.check);
-  assert.equal(confirmed.length,64);
+  assert.equal(confirmed.length,69);
   const shortlist=['sv','md'].flatMap(rule=>Array.from(pick({rule,band:'unlisted',sure:true,plus:true}),r=>r.id));
   assert.deepEqual(shortlist.sort(),['U029','U030','U129','U186']);
 });
@@ -76,6 +76,12 @@ test('Retries use their own comparison pool and berry chains have verified event
   assert.equal(j.extra.dual,5);
   assert(detail(j).includes('チイラのみを味方に投げて'));
   assert.equal(pick({query:'J001',phase:'screen',boom:true})[0].extra.boom,43);
+  const blast=pick({query:'J001',boom:true,sure:true})[0];
+  assert.equal(blast.extra.boom,297);
+  assert(detail(blast).includes('強化し即爆発 − 強化なし即爆発'));
+  assert.equal(pick({query:'J008',sure:true})[0].extra.dual,27);
+  assert.equal(pick({query:'J012'})[0].mode,'hit');
+  assert.equal(j.mode,'psych');
 });
 test('Separate fields, paired controls and selection order',()=>{
   const x=pick({rule:'md',query:'X002',plus:true,sure:true})[0];
