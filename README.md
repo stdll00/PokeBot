@@ -41,6 +41,12 @@ node arena/bench.cjs 120 expert
 
 </details>
 
+## 味方を攻撃せずに能力をコピーする
+
+**[ゴルダック＋シャリタツで雨に挑む](https://stdll00.github.io/PokeBot/?team=SB02&opponent=swift)**。初手は「まもる」＋「こらえる」。次にシャリタツをヘイラッシャに交代し、その枠へシンプルビーム。シャリタツを戻して合体し、もうどくで退場したらカラミンゴが5能力各＋4をコピーする。再検証では300戦170勝。ビームを省くと141勝、きょうえんをきもったまに替えると155勝だった。
+
+**[ゴルダック＋カメックスで試す](https://stdll00.github.io/PokeBot/?team=SB06&opponent=swift)**。シンプルビームとからをやぶるで攻撃・特攻・素早さ各＋4を狙う。[6構築の手順と対戦結果](research/reg-h/arena/STACK.md)
+
 ## 勝率で選ぶ4匹
 
 **[ペリッパー＋イダイトウ♂、控えブリジュラス＋ガオガエンでトリックルームに挑戦](https://stdll00.github.io/PokeBot/?team=swift&opponent=room)**。標準AI同士の24構築総当たりで130勝54敗。使用統計から組んだ別の200組には[イエッサン♀＋グレンアルマ](https://stdll00.github.io/PokeBot/?team=psychic&opponent=swift)が326勝74敗で首位だった。[全24構築の成績・初手の候補・上級AI同士の相性](research/reg-h/arena/LEAGUE.md)

@@ -1,0 +1,45 @@
+Golduck (M) @ Focus Sash
+Ability: Cloud Nine
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Simple Beam
+- Hydro Pump
+- Ice Beam
+- Protect
+
+Tatsugiri (M) @ Toxic Orb
+Ability: Commander
+Level: 50
+Tera Type: Steel
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpD
+- Endure
+- Muddy Water
+- Draco Meteor
+- Icy Wind
+
+Dondozo (M) @ Clear Amulet
+Ability: Unaware
+Level: 50
+Tera Type: Grass
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- Liquidation
+- Order Up
+- Body Press
+- Rock Slide
+
+Flamigo (M) @ Life Orb
+Ability: Costar
+Level: 50
+Tera Type: Fighting
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- Close Combat
+- Brave Bird
+- Liquidation
+- Wide Guard

@@ -1,0 +1,45 @@
+Golduck (M) @ Covert Cloak
+Ability: Cloud Nine
+Level: 50
+Tera Type: Ghost
+EVs: 4 HP / 252 SpA / 252 Spe
+Timid Nature
+IVs: 0 Atk
+- Simple Beam
+- Hydro Pump
+- Ice Beam
+- Psychic
+
+Blastoise (M) @ White Herb
+Ability: Torrent
+Level: 50
+Tera Type: Water
+EVs: 252 HP / 4 Def / 252 SpA
+Modest Nature
+IVs: 0 Atk
+- Shell Smash
+- Water Spout
+- Ice Beam
+- Aura Sphere
+
+Flamigo (M) @ Focus Sash
+Ability: Costar
+Level: 50
+Tera Type: Fighting
+EVs: 4 HP / 252 Atk / 252 Spe
+Adamant Nature
+- Close Combat
+- Brave Bird
+- Liquidation
+- Wide Guard
+
+Kingambit (M) @ Black Glasses
+Ability: Defiant
+Level: 50
+Tera Type: Dark
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+- Protect
