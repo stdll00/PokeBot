@@ -124,7 +124,8 @@ function guide(b,p,m,leads){
     const q=Object.create(r);
     q.item='';
     q.boosts={...r.boosts,atk:r.boosts.atk+2,spa:r.boosts.spa+2};
-    if(p.trigger==='fling')q.boosts[({liechiberry:'atk',petayaberry:'spa',salacberry:'spe'})[l.item]]++;
+    const stat=({liechiberry:'atk',petayaberry:'spa',salacberry:'spe'})[l.item];
+    if(p.trigger==='fling'&&stat)q.boosts[stat]++;
     if(r.hasAbility('weakarmor'))q.boosts.spe+=2;
     a[1]=attack(s,1,noSpread,true,q)+' terastallize';
   }

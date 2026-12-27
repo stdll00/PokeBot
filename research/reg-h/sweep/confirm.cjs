@@ -83,7 +83,7 @@ function entry(row) {
   }
   return {p:source.p,modes,simulate};
 }
-function collect(rows,root,file,design=settings,prepare=entry) {
+function collect(rows,root,file,design=settings,prepare=entry,metrics=observed) {
   const best=[],modes=[],pairs=[],sub=[];
   for(const [phase,{n,series}] of Object.entries(design)) {
     const boards=field(phase);
@@ -92,7 +92,7 @@ function collect(rows,root,file,design=settings,prepare=entry) {
       const {id,left,right,selected,band,peak}=row;
       const tag={id,phase,left,right,band,peak,bench:row.bench||row.style,trigger:row.trigger||prepare(row).p.trigger};
       const d=checked(path.join(root,phase),id,boards.map(b=>b.id),row.modes,n,series);
-      const all=d.modes.map(m=>({...tag,...observed(d,m)}));
+      const all=d.modes.map(m=>({...tag,...metrics(d,m)}));
       const primary=all.find(a=>a.mode===selected);
       modes.push(...all);best.push(primary);
       sub.push(...slices(d,selected,boards,phase));
