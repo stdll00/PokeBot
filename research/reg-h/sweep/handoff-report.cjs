@@ -2,7 +2,9 @@
 const path=require('node:path');
 const {checked}=require('./lab.cjs');
 const {observed,pair}=require('./assay.cjs');
-const {csv}=require('./stats.cjs');
+const {csv,read}=require('./stats.cjs');
+const {flag}=require('./events.cjs');
+const {bits}=require('./witness.cjs');
 const {field}=require('./field.cjs');
 const {list,team,marks,design}=require('./handoff.cjs');
 const metrics=(d,mode)=>{
@@ -41,5 +43,36 @@ function screen(root,file){
   console.log(best.length,'plans',modes.length,'arms',modes.reduce((s,r)=>s+r.n,0),'games',
     modes.reduce((s,r)=>s+r.other,0),'unresolved');
 }
-module.exports={metrics,screen};
+// A win with a spectacular log may still be a win in the paired control.
+// Condition only on the tested arm. Rows overlap and are descriptive.
+function matched(d,mode,ref) {
+  const i=d.modes.indexOf(mode),j=d.modes.indexOf(ref);
+  if(i<0||j<0)throw Error('Unknown comparison '+mode+'/'+ref);
+  const tags={all:0,policy:flag.policy,berryBoost:marks.berryBoost,policyBoom:marks.policyBoom,
+    doubleKO:bits.doubleKO,psych:bits.psych,costar:bits.costar,dualCopy:marks.dualCopy,copyKO:bits.copyKO,
+    song:flag.song,perish:flag.perish};
+  return Object.entries(tags).map(([event,bit])=>{
+    const a={id:d.id,mode,ref,event,n:0,win:0,refWin:0,gain:0,loss:0,delta:0,gainExample:'',lossExample:''};
+    for(const [b,games] of d.games.entries())for(const [k,row] of games.entries()){
+      if(bit&&!(Math.floor(row[i]/bit)%2))continue;
+      const win=row[i]%2,other=row[j]%2;
+      const example=d.boards[b]+' '+(k+1);
+      a.n++;a.win+=win;a.refWin+=other;a.delta+=win-other;
+      if(win>other){a.gain++;a.gainExample||=example;}
+      if(win<other){a.loss++;a.lossExample||=example;}
+    }
+    return a;
+  }).filter(a=>a.n);
+}
+function events(rows,dir,file){
+  const details=[];
+  for(const row of rows){
+    const d=read(dir,row.id);
+    for(const [a,b] of [[row.selected,'plain'],[row.selected,'standard'],...row.pairs]){
+      details.push(...matched(d,a,b));
+    }
+  }
+  csv(details,file);
+}
+module.exports={metrics,screen,matched,events};
 if(require.main===module)screen(...process.argv.slice(2));

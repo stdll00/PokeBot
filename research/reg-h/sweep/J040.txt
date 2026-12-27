@@ -1,0 +1,44 @@
+Sneasel-Hisui (M) @ Salac Berry
+Ability: Inner Focus
+Level: 50
+Tera Type: Fighting
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Fling
+- Close Combat
+- Gunk Shot
+- Fake Out
+
+Espathra (M) @ Weakness Policy
+Ability: Speed Boost
+Level: 50
+Tera Type: Psychic
+EVs: 252 HP / 4 Def / 252 SpA
+Modest Nature
+IVs: 0 Atk
+- Stored Power
+- Lumina Crash
+- Dazzling Gleam
+- Shadow Ball
+
+Flamigo (M) @ White Herb
+Ability: Costar
+Level: 50
+Tera Type: Flying
+EVs: 4 HP / 252 Atk / 252 Spe
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Throat Chop
+- Feint
+
+Kingambit (M) @ Black Glasses
+Ability: Defiant
+Level: 50
+Tera Type: Dark
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+- Protect

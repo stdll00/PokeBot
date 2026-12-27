@@ -5,7 +5,7 @@ const {loadCSV}=require('./stats.cjs');
 const {paste}=require('./catalog.cjs');
 const {experiment,revised}=require('./trial.cjs');
 const {collect}=require('./confirm.cjs');
-const {metrics}=require('./handoff-report.cjs');
+const {metrics,events}=require('./handoff-report.cjs');
 const lib=require('./handoff.cjs');
 const {play}=require('./play.cjs');
 const {observer}=require('./witness.cjs');
@@ -57,7 +57,10 @@ if(require.main===module){
   if(phase==='check'){
     rows.forEach(entry);
     console.log(rows.length,'plans',rows.reduce((s,r)=>s+r.modes.length,0),'arms');
-  }else if(phase==='report')collect(rows,root,file,design,entry,metrics);
+  }else if(phase==='report'){
+    collect(rows,root,file,design,entry,metrics);
+    events(rows,path.join(root,'fresh'),file+'-events.csv');
+  }
   else if(phase==='paste')console.log(paste(entry(rows.find(r=>r.id===root)).p.team));
   else experiment(phase,path.join(root,phase),file,shards,id,board,m,k,rows,entry,design);
 }

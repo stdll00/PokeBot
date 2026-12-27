@@ -59,3 +59,15 @@ test('An unboosted Explosion does not receive credit for the ally trigger',()=>{
   assert(!marked(y,'policyBoom'));
   assert(!(y&flag.policy));
 });
+test('Wins shared with the control are not counted as gains after a double copy',()=>{
+  const {matched}=require('./handoff-report.cjs');
+  const d={id:'example',modes:['psych','hit'],boards:['board'],games:[[
+    [lib.marks.dualCopy+1,1],[lib.marks.dualCopy,1],[1,0]
+  ]]};
+  const stats=matched(d,'psych','hit');
+  const both=stats.find(r=>r.event==='dualCopy');
+  assert.equal(both.win,1);
+  assert.equal(both.gain,0);
+  assert.equal(both.lossExample,'board 2');
+  assert.equal(stats.find(r=>r.event==='all').gain,1);
+});
