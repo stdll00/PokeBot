@@ -38,6 +38,23 @@ test('all proposed four-mon selections are legal, including both controls',()=>{
     set('black'),set('cotton'),set('volcano')]),/Beat Up/i);
 });
 
+test('Garbodor passes boosts to Flamigo and White Herb cancels the Defense drop',()=>{
+  const {plans,variant,simulate,score}=require('./confirm.cjs');
+  const {schedule}=require('./challenge.cjs');
+  const plan=plans(__dirname+'/transfer-confirm.csv').find(p=>p.id==='H136');
+  const {opponent,seed}=schedule('fresh',{series:22,n:4}).find(d=>d.id==='O026').samples[1];
+  function run(mode){
+    const p=variant(plan,mode),g=simulate(p,opponent,seed);
+    return {log:g.log,mask:score(g,p)};
+  }
+  const a=run('cash'),b=run('cashScrappy');
+  checkFlags(a.mask,'win policyGift costar copyKO recipe');
+  checkFlags(b.mask,'policyGift');
+  checkFlags(b.mask,'win costar',false);
+  assert(a.log.some(l=>l.includes('|-ability|p1b: Garbodor|Weak Armor')));
+  assert(a.log.some(l=>l.includes('|-enditem|p1a: Flamigo|White Herb')));
+});
+
 test('Battle Bond with no opponent taking damage and a Costar copy',()=>{
   const p=plan('V002');
   const guards=validate([

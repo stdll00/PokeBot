@@ -54,3 +54,20 @@ node sweep/trial-report.cjs /tmp/study sweep/trial-results
 ```
 
 分割時は出力先の後に0始まりの番号と総分割数を指定する。試合ログの最後の番号は1始まり。
+
+## 2度目の強化と勝敗の変化を照合する
+
+[勝敗が変わった試合の分類](trial-repeat.csv) ｜ [集計コード](repeat.cjs)
+
+L102 のなみのりを繰り返す指示で、単発の非勝利が勝利に変わったのは100戦、逆が62戦。2ターンとも味方への強化が成立した386戦には好転72戦と悪化26戦が含まれ、**この部分で差し引き46勝増**。残り1,150戦では28勝分の好転、36勝分の悪化。全体で38勝増。2度の強化も狙えることが実際の勝数増と重なっている。両者が2ターン目まで動けた試合が多いため、成立した試合だけを抜き出した差を因果効果としては扱わない。
+
+- all が方針全体。繰り返す方針で味方への対象特性・保険の発動を2ターン観測すれば boostTwice。干渉は2ターンだが発動は2ターンに満たなければ touchTwice。
+- ほかに、繰り返す方針だけで特性か保険が働いた試合を newActivation にする。初回が止まって再試行で発動する場合などを含む。残りは other。各分類で同じ相手と初期乱数の対照を参照する。gainExample と lossExample は対面IDと試行番号。
+- F2409-02 の初回はモロバレル＋コータスが先発。2回狙うと勝利、単発では敗戦。どちらでもバスラオの技を受けるシャリタツはよびみずで無傷。
+
+```bash
+node sweep/repeat.cjs /tmp/study trial /tmp/study/trial-repeat.csv
+node sweep/trial.cjs final /tmp/study/final 0 1 L102 F2409-02 open 1
+node sweep/trial.cjs final /tmp/study/final 0 1 L102 F2409-02 single 1
+node --test sweep/confirm.test.cjs
+```

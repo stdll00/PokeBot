@@ -1,0 +1,11 @@
+id,phase,mode,ref,group,n,win,refWin,gain,loss,delta,friendlyKO,gainExample,lossExample
+L102,final,open,single,all,1536,789,751,100,62,38,0,F2409-02 1,F2409-01 6
+L102,final,open,single,boostTwice,386,293,247,72,26,46,0,F2409-02 1,F2409-01 6
+L102,final,open,single,touchTwice,2,2,2,0,0,0,0,,
+L102,final,open,single,newActivation,0,0,0,0,0,0,0,,
+L102,final,open,single,other,1148,494,502,28,36,-8,0,F2409-03 4,F2409-03 2
+L102,hard,open,single,all,384,203,171,50,18,32,0,sun 3,sun 4
+L102,hard,open,single,boostTwice,164,124,100,37,13,24,0,psychic 7,snow 4
+L102,hard,open,single,touchTwice,0,0,0,0,0,0,0,,
+L102,hard,open,single,newActivation,0,0,0,0,0,0,0,,
+L102,hard,open,single,other,220,79,71,13,5,8,0,sun 3,sun 4
