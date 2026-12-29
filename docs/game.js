@@ -340,6 +340,13 @@ function createArena(core) {
     const options=choices(s);
     if(!options.length)throw Error('No legal pair: '+s.id+' '+s.requestState);
     if(options.length===1)return options[0];
+    // Preserve the preset's opening before handing play to the existing
+    // search. The delayed Commander plan needs a second turn for Simple Beam.
+    if(level==='combo'){
+      const t=teams[i],turns=t.stack?.delayed?2:1;
+      const opening=t.trigger&&(!t.order||t.order.startsWith('12'))&&b.turn<=turns;
+      level=opening?'normal':'expert';
+    }
     const base=baseline(s,teams[i],level,options);
     if(level!=='expert'||s.requestState!=='move')return base;
     return search(s,base,options,teams[i],teams[1-i]);

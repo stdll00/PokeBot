@@ -17,7 +17,7 @@ const short={atk:'攻',def:'防',spa:'特攻',spd:'特防',spe:'速',accuracy:'�
 const statuses={brn:'やけど',frz:'こおり',par:'まひ',psn:'どく',slp:'ねむり',tox:'もうどく',fnt:'ひんし'};
 const conditions={raindance:'雨',sunnyday:'晴れ',snow:'雪',sandstorm:'砂嵐',trickroom:'トリックルーム',tailwind:'おいかぜ',electricterrain:'エレキフィールド',psychicterrain:'サイコフィールド',grassyterrain:'グラスフィールド',mistyterrain:'ミストフィールド'};
 const weather=w=>conditions[toID(w)]||jp(w);
-const difficulty={easy:'初級',normal:'標準',expert:'上級'};
+const difficulty={easy:'初級',normal:'標準',expert:'上級',combo:'連携→上級'};
 const modes=[['single','control','片側手動'],['both','users','両側手動'],['auto','cpu','全自動']];
 const fmtMove=m=>m.id==='recharge'?'反動で動けない':m.id==='struggle'?'わるあがき':jp(Dex.moves.get(m.id).name);
 const options=(obj,current)=>Object.entries(obj).map(([key,text])=>`<option value="${key}" ${key===current?'selected':''}>${esc(text)}</option>`).join('');
@@ -25,7 +25,9 @@ const dialog=$('dialog');
 const params=new URLSearchParams(location.search);
 const preset=key=>roster.find(t=>t.id===params.get(key));
 let teams=[preset('team')||roster[0],preset('opponent')||roster.find(t=>t.id==='rain')];
-let levels=['normal','expert'],mode='single',manual=0;
+const openingLevel=params.get('ai')==='combo'?'combo':'normal';
+let levels=[openingLevel,'expert'],mode=params.get('mode')==='auto'?'auto':'single',manual=0;
+let advice=openingLevel;
 let b,playing=false,delay=1650,timer,pending,cur,choices,slot,selection,view,terastallize,committed,handoff;
 let draft,tab,logIndex=0,lastSide=0,logRows=[],flash,record=[];
 let busy=false,ticket=0;
@@ -229,7 +231,7 @@ function renderOrders(){
     <div class="moves">${actions}</div>
     <div class="actions"><span class="note">${tag(cur)}${note}</span>
     ${selection.some(x=>x&&!x.pass)?'<button class="outline" data-do="clear" aria-label="選び直す" title="選び直す">'+icon('back',16)+'</button>':''}
-    <button class="outline" data-do="suggest">${icon('sparkle',17)}AI提案</button>
+    <button class="outline" data-do="suggest" title="${difficulty[advice]}">${icon('sparkle',17)}${advice==='combo'?'連携AI提案':'AI提案'}</button>
     <button class="primary" data-do="commit" ${enabled(ready&&!busy)}>${mode==='both'&&!committed[1]&&cur===0&&b.p2.requestState?'P1 を確定':'行動を確定'}${icon('arrow',17)}</button></div>`;
 }
 function render(){
@@ -339,11 +341,13 @@ function showInfo(i,k){
     `<div class="moves">${p.moveSlots.map(m=>`<button disabled>${chip(Dex.moves.get(m.id).type)}<span>${fmtMove(m)}<small>PP ${m.pp} / ${m.maxpp}</small></span></button>`).join('')}</div>`);
 }
 function setup(i=0){
-  draft={teams:structuredClone(teams),manual,levels:[...levels],mode};
+  draft={teams:structuredClone(teams),manual,levels:[...levels],mode,advice};
   tab=i;drawSetup();
 }
 function drawSetup(){
   const t=draft.teams[tab],sets=Teams.unpack(t.packed);
+  const cpu=draft.mode==='auto'||draft.mode==='single'&&draft.manual!==tab;
+  const level=cpu?draft.levels[tab]:draft.advice;
   const list=t.order||sets.map((_,k)=>k+1).join('');
   const markup=group=>group.map(q=>`<option value="${q.id}" ${q.id===t.id?'selected':''}>${esc(q.title)}${q.trigger?'　'+q.id:''}</option>`).join('');
   const members=[...list].map((key,i)=>{
@@ -358,7 +362,8 @@ function drawSetup(){
     ${draft.mode==='single'?`<label>操作する側<select id="manual">${options({0:'P1（手前）',1:'P2（奥）'},String(draft.manual))}</select></label>`:''}</div>
     <div class="row">${[0,1].map(i=>`<button class="${i===tab?'primary':'outline'}" data-do="tab" data-i="${i}">P${i+1} の編成</button>`).join('')}<button class="outline" data-do="random">${icon('swap',15)}ランダム</button></div>
     <div class="row"><label>チーム<select id="preset"><optgroup label="研究チーム">${markup(roster.filter(q=>q.trigger))}</optgroup><optgroup label="対戦相手">${markup(roster.filter(q=>!q.trigger))}</optgroup>${t.id==='custom'?markup([t]):''}</select></label>
-    ${draft.mode==='auto'||draft.mode==='single'&&draft.manual!==tab?`<label>AIの強さ<select id="setlevel">${options(difficulty,draft.levels[tab])}</select></label>`:''}</div>
+    <label>${cpu?'AIの強さ':'AI提案（手動側共通）'}<select id="${cpu?'setlevel':'advice'}">${options(difficulty,level)}</select></label></div>
+    ${level==='combo'?'<p>研究チームの初手は標準AIで連携を狙い、以降は上級AIで判断します。SB02・SB04は2ターン目まで連携を優先。定型連携がない場合は初手から上級です。</p>':''}
     <p>${esc(t.hint||'矢印で先発と控えを入れ替えられます。')}${t.trigger&&!list.startsWith('12')?' 先発変更時はAIの定型連携が外れます。':''}</p>
     ${members}
     <details><summary>Showdown 形式で編集・読み込み</summary>
@@ -372,7 +377,8 @@ function drawSetup(){
 function help(){
   mount('遊び方',`<h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。場の駒やチームの名前から個体情報を確認できます。</p>
     <h3>操作モード</h3><p>片側手動は「対戦設定」で P1 と P2 を選択できます。両側手動は同じ端末で交互に入力します。全自動では一時停止・1手送りができます。途中でモードを切り替えると未解決の指示はリセットされます。</p>
-    <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。AI提案は標準AIの手で、変更できます。</p>
+    <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。対戦設定で、手動側のAI提案とCPUの強さを選べます。</p>
+    <h3>連携→上級</h3><p>研究チームの初手は標準AIの定型連携を使い、次のターンから上級AIが判断します。SB02・SB04は2ターン目のシンプルビームまで連携を優先します。先発を変更した場合や定型連携のないチームは最初から上級です。</p>
     <h3>今回の編成</h3>${teams.map((t,i)=>`<p>${tag(i)} ${esc(t.title)}　${esc(t.hint||'技や持ち物は対戦チームの名前から確認できます。')}</p>`).join('')}
     <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。リロードで対戦はリセットされます。</p>
     ${location.protocol==='file:'||typeof offlineHTML==='undefined'?'':`<button class="outline" data-do="offline">${icon('download')}オフライン版を保存</button>`}`);
@@ -385,7 +391,7 @@ async function offline(){
   download('PokeBot.html',offlineHTML(parts),'text/html');
 }
 function apply(){
-  teams=draft.teams;manual=draft.manual;mode=draft.mode;levels=draft.levels;
+  teams=draft.teams;manual=draft.manual;mode=draft.mode;levels=draft.levels;advice=draft.advice;
   dialog.close();restart();
 }
 function handle(key,d){
@@ -435,7 +441,7 @@ function handle(key,d){
     case 'swap':setChoice(available().find(x=>x.swap===k));return;
     case 'target':setChoice(pending.find(x=>x.target===Number(d.loc)));return;
     case 'suggest':
-      selection=[...engine.decide(b,cur,teams,'normal')];
+      selection=[...engine.decide(b,cur,teams,advice)];
       pickSlot(selection[0].pass?1:0);break;
     case 'commit':
       if(!selection.every(Boolean))return;
@@ -456,6 +462,7 @@ document.addEventListener('change',({target:t})=>{
   if(t.id==='delay'){delay=Number(t.value);schedule();return;}
   if(t.id==='manual')draft.manual=+t.value;
   else if(t.id==='setmode')draft.mode=t.value;
+  else if(t.id==='advice')draft.advice=t.value;
   else if(t.id==='setlevel')draft.levels[tab]=t.value;
   else if(t.id==='preset')draft.teams[tab]=structuredClone(roster.find(p=>p.id===t.value));
   else return;

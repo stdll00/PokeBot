@@ -116,3 +116,33 @@ test('standalone download embeds all scripts, CSS, art and licenses',()=>{
   assert.equal(html.split('<script>').length,6);
   assert.equal(html.split('</script>').length,6);
 });
+
+test('combo uses the planned setup, then exactly the existing expert search',t=>{
+  for(const [id,opening] of [
+    ['SB06',['move simplebeam -2, move shellsmash']],
+    ['RL02',['move psychup -2, move shellsmash']],
+    ['SB02',['move protect, move endure','move simplebeam -2, switch 3']],
+  ]){
+    const teams=[team(id),team('double')];
+    const b=battle(t,teams);
+    const choose=level=>game.order(game.decide(b,0,teams,level));
+    for(const expected of opening){
+      assert.equal(choose('combo'),expected);
+      const shield=game.choices(b.p2).find(p=>game.order(p)==='move protect, move protect');
+      assert.ok(shield);
+      game.resolve(b,[game.decide(b,0,teams,'combo'),shield]);
+    }
+    const before=JSON.stringify(b.toJSON());
+    assert.equal(choose('combo'),choose('expert'));
+    assert.equal(JSON.stringify(b.toJSON()),before);
+  }
+});
+
+test('combo uses expert from the start when a preset opening is unavailable',t=>{
+  for(const lead of [team('rain'),{...team('SB02'),order:'2134'}]){
+    const teams=[lead,team('sand')];
+    const b=battle(t,teams);
+    const choose=level=>game.order(game.decide(b,0,teams,level));
+    assert.equal(choose('combo'),choose('expert'));
+  }
+});
