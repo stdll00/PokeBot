@@ -47,6 +47,11 @@ jobs:
       - name: Measure AI strength
         working-directory: research/reg-h
         run: npm run strength
+      # Runs only when docs/game.js differs from the frozen baseline AI.
+      # Fails if the current AI is clearly weaker than the baseline.
+      - name: Compare AI with baseline
+        working-directory: research/reg-h
+        run: npm run versus -- 192 expert --if-changed
       - name: Check generated files are up to date
         run: |
           git status --short
