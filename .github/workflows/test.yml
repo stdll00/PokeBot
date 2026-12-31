@@ -1,0 +1,49 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show Node.js version
+        run: node --version
+      - name: Install dependencies
+        run: |
+          npm ci --prefix research/reg-h --ignore-scripts
+          npm ci --prefix research/champions --ignore-scripts
+      - name: Test SV Regulation H
+        working-directory: research/reg-h
+        run: npm test
+      - name: Test Champions mechanics
+        working-directory: research/champions
+        run: node --test mechanics.test.cjs
+      - name: Test guide
+        run: node --test research/guide/guide.test.cjs
+      # The site, offline ZIP and guide are generated and committed.
+      # Rebuild them and fail if the committed copies are out of date.
+      - name: Rebuild site, offline ZIP and guide
+        run: |
+          npm run arena --prefix research/reg-h
+          npm run offline --prefix research/reg-h
+          node research/guide/build.cjs
+      - name: Check generated files are up to date
+        run: |
+          git status --short
+          git diff --stat --exit-code
+          test -z "$(git status --porcelain)"
