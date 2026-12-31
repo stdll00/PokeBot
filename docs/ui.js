@@ -106,6 +106,7 @@ function resume(){
     lastPlayer=0;committed=[null,null];playing=false;
     $('log').replaceChildren();
     for(const [html,classname] of Array.isArray(saved.log)?saved.log:[])appendLog(String(html),String(classname));
+    $('log').scrollTop=$('log').scrollHeight;
     nextPlayer();
   }catch(err){console.error(err);return false;}
   message('前回の対戦を続きから再開しました。「再戦」で最初から始められます。');
@@ -424,6 +425,7 @@ function planCard(e,k,first,label){
   const tags=[label?`<em>${label}</em>`:k===0?'<em class="best">評価1位</em>':combo?'':`<em>${k+1}位</em>`];
   if(combo)tags.unshift('<em class="combo">チームの連携</em>');
   if(e.tags.includes('own'))tags.push('<em>いまの選択</em>');
+  if(e.tags.includes('fit')&&!label)tags.push(`<em>${name(s.active[advised.picks.findIndex(Boolean)])}は選択どおり</em>`);
   // One turn does not show what a combo is for, so say what the rank covers.
   if(k)tags.push(`<span>${combo?`この1ターンだけの評価では${k+1}位`:verdict(e)}</span>`);
   return `<button class="plan" data-do="adopt" data-k="${k}"><span class="plan-tags">${tags.join('')}</span>
@@ -432,11 +434,13 @@ function planCard(e,k,first,label){
 }
 function adviceBox(){
   const s=b.sides[cur],job=advised,result=job?.result;
-  const select=teams[cur].trigger&&b.turn<=2&&s.requestState==='move'?`<select id="adviceorder" aria-label="提案の並べ方">${options(adviceModes,advice)}</select>`:'';
+  // Without a scripted opening on the list, both orders are the same.
+  const scripted=result?.list.find(e=>e.tags.includes('combo'));
+  const select=scripted?`<select id="adviceorder" aria-label="提案の並べ方">${options(adviceModes,advice)}</select>`:'';
   const head=`<div class="command-head ${color(cur)}"><h2>${icon('sparkle')}AI提案</h2><div class="buttons">${select}<button data-do="closeadvice">${icon('back')} 自分で選ぶ</button></div></div>`;
   if(!result)return head+`<div class="center advice-wait"><p>候補の行動を試しています…</p><span class="bar"><i id="advice-progress" style="width:0%"></i></span></div>`;
   const rank=e=>result.list.indexOf(e);
-  const combo=advice==='combo'&&result.list.find(e=>e.tags.includes('combo'));
+  const combo=advice==='combo'&&scripted;
   const shown=[...new Set([combo,...result.list].filter(Boolean))].slice(0,3);
   const own=result.list.find(e=>e.tags.includes('own')),fit=result.list.find(e=>e.tags.includes('fit'));
   const fixed=job.picks.findIndex(Boolean);
@@ -454,7 +458,7 @@ function startAdvice(){
   view='advice';pending=[];
   if(advised?.key===key&&advised.battle===b&&advised.result){renderField();renderOrders();return;}
   const job=advised={key,battle:b,picks};
-  const work=engine.advise(b,cur,teams,{picks,combo:advice==='combo'});
+  const work=engine.advise(b,cur,teams,{picks,combo:true});
   // Work in short slices, so the page keeps scrolling and can be cancelled.
   const slice=()=>{
     if(advised!==job||view!=='advice')return;
@@ -611,7 +615,7 @@ function drawSetup(){
     <div class="row">${[0,1].map(i=>`<button class="${i===tab?'primary':'outline'}" data-do="tab" data-i="${i}">P${i+1} の編成</button>`).join('')}<button class="outline" data-do="random">${icon('swap',15)}ランダム</button></div>
     <div class="row"><label>チーム<select id="preset"><optgroup label="研究チーム">${markup(roster.filter(q=>q.trigger))}</optgroup><optgroup label="対戦相手">${markup(roster.filter(q=>!q.trigger))}</optgroup>${t.id==='custom'?markup([t]):''}</select></label>
     <label>${cpu?'AIの強さ':'AI提案の並べ方（手動側共通）'}<select id="${cpu?'setlevel':'advice'}">${options(cpu?difficulty:adviceModes,level)}</select></label></div>
-    ${!cpu?'<p>AI提案は上級AIと同じ読み方で候補を比べ、上位を理由つきで並べます。「連携を先頭に」は、研究チームの初手だけ定型の連携を一番上に出します。</p>':level==='combo'?'<p>研究チームの初手は標準AIで連携を狙い、以降は上級AIで判断します。SB02・SB04は2ターン目まで連携を優先。定型連携がない場合は初手から上級です。</p>':''}
+    ${!cpu?'<p>AI提案は上級AIより多くの候補を比べ、上位を理由つきで並べます。「連携を先頭に」は、研究チームの初手だけ定型の連携を一番上に出します。</p>':level==='combo'?'<p>研究チームの初手は標準AIで連携を狙い、以降は上級AIで判断します。SB02・SB04は2ターン目まで連携を優先。定型連携がない場合は初手から上級です。</p>':''}
     <p>${esc(t.hint||'矢印で先発と控えを入れ替えられます。')}${t.trigger&&!list.startsWith('12')?' 先発変更時はAIの定型連携が外れます。':''}</p>
     ${members}
     <details><summary>Showdown 形式で編集・読み込み</summary>
