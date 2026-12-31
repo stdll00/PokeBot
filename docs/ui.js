@@ -203,6 +203,29 @@ function renderTeams(){
     <div class="members">${s.pokemon.map((p,k)=>`<button class="${k>=2?'benched ':''}${p.hp?'':'out'}" data-do="info" data-i="${i}" data-k="${k}">${chip(p.getTypes()[0])}${name(p)}</button>`).join('')}</div>
     </section>`).join('');
 }
+// Pokémon images come from the PokéAPI sprites repository by URL. Until an
+// image has loaded, or when it cannot (offline, blocked, missing), the token
+// keeps its type emblem, and the name stays on the plate either way.
+const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/';
+const spriteState=new Map();
+function spriteURL(species){
+  const id=SpriteIds[species.id]??SpriteIds[toID(species.baseSpecies)];
+  return id?spriteBase+id+'.png':'';
+}
+function sprite(species){
+  const url=spriteURL(species);
+  if(!url||typeof Image!=='function')return '';
+  const state=spriteState.get(url);
+  if(state==='ok')return `<img class="sprite" src="${esc(url)}" alt="" draggable="false">`;
+  if(!state){
+    spriteState.set(url,'wait');
+    const img=new Image();
+    img.onload=()=>{spriteState.set(url,'ok');if(b)renderField();};
+    img.onerror=()=>spriteState.set(url,'fail');
+    img.src=url;
+  }
+  return '';
+}
 function fieldUnit(p,i,k){
   const loc=(cur===i?-1:1)*(k+1);
   const valid=!handoff&&view==='target'&&pending.some(x=>x.target===loc);
@@ -212,7 +235,7 @@ function fieldUnit(p,i,k){
   if(p.status)mods.unshift(`<span class="bad">${statuses[p.status]||''}</span>`);
   if(p.volatiles.perishsong)mods.unshift(`<span class="bad">滅 ${p.volatiles.perishsong.duration}</span>`);
   return `<button class="unit ${color(i)} ${k?'b':''} ${!p.hp||p.volatiles.commanding?'faint':''} ${valid?'valid':''} ${focus?'sel':''}" data-do="${valid?'target':'info'}" data-loc="${loc}" data-i="${i}" data-k="${k}" aria-label="P${i+1} ${name(p)} HP ${p.hp}/${p.maxhp}">
-    <div class="token ${p.terastallized?'tera':''}" style="--type:${types[type]?.[0]||'#588bb9'}"><div class="core"><div>${emblem(type)}</div></div></div>
+    <div class="token ${p.terastallized?'tera':''}" style="--type:${types[type]?.[0]||'#588bb9'}"><div class="core"><div>${emblem(type)}</div></div>${p.hp?sprite(p.species):''}</div>
     <div class="plate"><div class="row"><em>P${i+1}</em><span class="name">${name(p)}</span>${p.terastallized?icon('gem',14):''}<small>Lv.50</small></div>
     <span class="bar"><i style="width:${percent}%;${percent<=20?'background:#ea524a':percent<=50?'background:#f6ad31':''}"></i></span>
     <div class="hp"><b>HP</b><span>${p.volatiles.commanding?'合体中':p.hp+' / '+p.maxhp}</span></div>

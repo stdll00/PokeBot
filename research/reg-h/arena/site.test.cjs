@@ -22,14 +22,14 @@ function storage(){
   const data=new Map();
   return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
 }
-function page(search,localStorage=storage()){
+function page(search,localStorage=storage(),extra={}){
   const els={},errors=[];
   const document={getElementById:id=>els[id]||(els[id]=element()),createElement:element,
     querySelectorAll:()=>[],addEventListener(){}};
   const context=vm.createContext({document,setTimeout,clearTimeout,structuredClone,crypto,URLSearchParams,URL,Blob,
     TextEncoder,TextDecoder,btoa,atob,localStorage,
     location:{search,protocol:'https:',origin:'https://stdll00.github.io',pathname:'/PokeBot/'},
-    console:{...console,error:e=>errors.push(e)}});
+    console:{...console,error:e=>errors.push(e)},...extra});
   for(const src of scripts)vm.runInContext(fs.readFileSync(path.join(docs,src),'utf8'),context,{filename:src});
   return {els,errors,localStorage,run:code=>vm.runInContext(code,context)};
 }
@@ -156,4 +156,38 @@ test('a cut-off link explains itself in Japanese',()=>{
   const {run,els}=page('?team=custom&teamData=%%not-base64!!');
   assert.equal(run('teams[0].id'),run('Roster.roster[0].id'));
   assert.match(els.toast.textContent,/途中で切れていないか/);
+});
+
+// A stand-in for the browser's Image that loads or fails on demand.
+function images(outcome){
+  const made=[];
+  class Image{set src(url){this.url=url;made.push(this);setTimeout(()=>outcome(url)?this.onload?.():this.onerror?.(),0);}}
+  return {Image,made};
+}
+const tick=()=>new Promise(resolve=>setTimeout(resolve,20));
+test('battle tokens show the PokeAPI image once it loads, and the emblem until then',async()=>{
+  const {Image,made}=images(()=>true);
+  const {els,run}=page('?team=sun&opponent=rain',storage(),{Image});
+  assert.doesNotMatch(els.arena.innerHTML,/class="sprite"/);
+  await tick();
+  const urls=[...els.arena.innerHTML.matchAll(/<img class="sprite" src="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(urls.length,4);
+  assert.ok(urls.every(u=>u.startsWith('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/')));
+  assert.ok(urls.includes(run(`spriteURL(b.p1.active[0].species)`)));
+  assert.equal(new Set(made.map(i=>i.url)).size,made.length,'each image is requested once');
+});
+test('a missing or blocked image keeps the type emblem',async()=>{
+  const {Image}=images(()=>false);
+  const {els}=page('?team=sun&opponent=rain',storage(),{Image});
+  await tick();
+  assert.doesNotMatch(els.arena.innerHTML,/class="sprite"/);
+  assert.equal((els.arena.innerHTML.match(/<svg aria-hidden="true" viewBox="0 0 24 24"/g)||[]).length,4);
+});
+test('only the PokeAPI image host is allowed, online and in the offline file',()=>{
+  const policy=`<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: https://raw.githubusercontent.com">`;
+  assert.ok(html.includes(policy));
+  const offline=require(path.join(docs,'offline.js'));
+  const file=offline(offline.files.map(f=>fs.readFileSync(path.join(docs,f),'utf8')));
+  assert.ok(file.includes(policy));
+  assert.ok(file.includes('const SpriteIds'));
 });
