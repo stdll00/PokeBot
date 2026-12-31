@@ -61,6 +61,7 @@ aside{grid-template-rows:auto 1fr}
 .core svg{width:65%;filter:drop-shadow(0 .25cqw 0 #17194350)}
 .sprite{position:absolute;left:-12.5%;bottom:4%;width:125%;height:125%;object-fit:contain;z-index:1;pointer-events:none;user-select:none;filter:drop-shadow(0 .35cqw .2cqw #0d1a3a66)}
 .token:has(.sprite) .core svg{opacity:.3}
+.red .sprite{top:16%;bottom:auto;left:-9%;width:118%;height:118%}
 .token.tera .core{box-shadow:0 0 0 .5cqw #bafffb,0 0 1.6cqw .9cqw #ffef83}
 .unit.faint .token{visibility:hidden}
 .unit.faint .plate{opacity:.79;filter:grayscale(.75)}
