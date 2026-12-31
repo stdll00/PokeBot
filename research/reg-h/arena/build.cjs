@@ -99,5 +99,6 @@ write('licenses.txt',['@pkmn/sim and @pkmn/sets (MIT)\nhttps://github.com/pkmn/p
   fs.readFileSync(path.resolve(__dirname,'../node_modules/@pkmn/sim/LICENSE'),'utf8').trim(),
   '@pkmn/streams (MIT)',fs.readFileSync(path.resolve(__dirname,'../node_modules/@pkmn/streams/LICENSE'),'utf8').trim(),
   'Japanese names from PokeAPI (https://github.com/PokeAPI/pokeapi)\nSee research/guide/README.md for the source revision.',
+  'Common sets in the team editor come from usage statistics in pkmn/smogon\n(https://github.com/pkmn/smogon). See research/reg-h/sweep/history.cjs for the revisions.',
   'Pokémon images are loaded at run time from the PokeAPI sprites repository\n(https://github.com/PokeAPI/sprites) and are not part of this site.\nPokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc.'].join('\n\n')+'\n');
 console.log('Built',roster.length,'teams in',out);

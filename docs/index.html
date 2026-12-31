@@ -10,10 +10,12 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="sim.js"></script>
 <script defer src="roster.js"></script>
+<script defer src="dex.js"></script>
 <script defer src="game.js"></script>
 <script defer src="icons.js"></script>
 <script defer src="sprites.js"></script>
 <script defer src="offline.js"></script>
+<script defer src="team.js"></script>
 <script defer src="ui.js"></script>
 </head>
 <body>
@@ -22,8 +24,9 @@
   <nav id="modes" aria-label="操作モード"></nav>
   <div class="tools">
     <button data-do="help" title="使い方" aria-label="使い方" data-icon="help"></button>
-    <button data-do="restart" title="同じチームで再戦" data-icon="restart">再戦</button>
-    <button data-do="setup" class="dark" data-icon="settings">対戦設定</button>
+    <button data-do="restart" title="同じチームで再戦" aria-label="再戦" data-icon="restart"><span class="wide-only">再戦</span></button>
+    <button data-do="setup" title="対戦設定" aria-label="対戦設定" data-icon="settings"><span class="wide-only">対戦設定</span></button>
+    <button data-do="team" class="dark" data-icon="users">手持ち</button>
   </div>
 </div></header>
 <main class="wrap">
@@ -49,7 +52,7 @@
   <a href="licenses.txt" target="_blank">ライセンス</a>
 </footer>
 <dialog id="dialog"></dialog>
-<div id="toast" hidden role="status"></div>
+<div id="toast" popover="manual" hidden role="status"></div>
 <noscript>ブラウザの JavaScript を有効にしてください。</noscript>
 </body>
 </html>
