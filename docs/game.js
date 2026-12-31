@@ -22,7 +22,7 @@ function createArena(core,options={}) {
       if(!Dex.species.get(set.species).exists||!set.moves?.length)throw Error('ポケモンと技の英語名を確認してください。');
     }
     const errors=TeamValidator.get(formatid).validateTeam(team);
-    if(errors)throw Error(errors.slice(0,3).join('\n'));
+    if(errors)throw Object.assign(Error(errors.slice(0,3).join('\n')),{problems:errors});
     return {id:'custom',title:'マイチーム',packed:Teams.pack(team),hint:'選出順に並べた4匹を使用します。'};
   }
   function start(plans,seed){

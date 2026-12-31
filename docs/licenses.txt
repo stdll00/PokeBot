@@ -48,6 +48,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Japanese names from PokeAPI (https://github.com/PokeAPI/pokeapi)
 See research/guide/README.md for the source revision.
 
+Common sets in the team editor come from usage statistics in pkmn/smogon
+(https://github.com/pkmn/smogon). See research/reg-h/sweep/history.cjs for the revisions.
+
 Pokémon images are loaded at run time from the PokeAPI sprites repository
 (https://github.com/PokeAPI/sprites) and are not part of this site.
 Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc.
