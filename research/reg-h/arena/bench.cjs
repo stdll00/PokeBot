@@ -16,13 +16,14 @@ function duel(teams,levels,seed){
     console.error(teams.map(t=>t.id),levels,seed,b.turn,b.log.slice(-8));throw e;
   }finally{b.destroy();}
 }
-module.exports={game,roster,duel,core};
+// Fixed game i: a research team (standard AI) against an opponent team.
+const pairing=i=>({teams:[roster[i%10],roster[10+(i*7)%24]],seed:[426,8,991,i]});
+module.exports={game,roster,duel,core,pairing};
 if(require.main===module){
   const [count=24,level='expert',start=0,step=1]=process.argv.slice(2);
   const tally={P1:0,P2:0,draw:0};
   for(let i=+start;i<+count;i+=+step){
-    const a=roster[i%10],b=roster[10+(i*7)%24];
-    const seed=[426,8,991,i];
+    const {teams:[a,b],seed}=pairing(i);
     const [win,turn]=duel([a,b],['normal',level],seed);
     tally[win]++;
     console.log(i,a.id,b.id,win,turn);
