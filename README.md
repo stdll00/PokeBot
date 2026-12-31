@@ -1,5 +1,7 @@
 # PokeBot
 
+[![Test](https://github.com/stdll00/PokeBot/actions/workflows/test.yml/badge.svg)](https://github.com/stdll00/PokeBot/actions/workflows/test.yml) [![上級AI 勝率](https://img.shields.io/endpoint?url=https%3A%2F%2Fstdll00.github.io%2FPokeBot%2Fbadges%2Fexpert.json)](research/reg-h/arena/EXPERT.md) [![標準AI 勝率](https://img.shields.io/endpoint?url=https%3A%2F%2Fstdll00.github.io%2FPokeBot%2Fbadges%2Fnormal.json)](research/reg-h/arena/EXPERT.md)
+
 Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味方を攻撃したり、交代や特性を組み合わせたりする戦術を調べる。チャンピオンズ M-D と SV レギュレーションH を別々に検証する。
 
 [日本語で検索できる対戦帳](research/guide/README.md)　4匹の型、勝率差、手順ごとの差を確認できる。大爆発・滅びの歌・味方攻撃の配点も変更できる。
@@ -44,7 +46,9 @@ node arena/bench.cjs 120 normal
 node arena/bench.cjs 120 expert
 ```
 
-[Test ワークフロー](https://github.com/stdll00/PokeBot/actions/workflows/test.yml)が push と PR ごとに、全テスト、サイト・オフライン版・対戦帳の再ビルドを実行し、生成物がコミット済みのものと一致するかを確認する。
+[Test ワークフロー](https://github.com/stdll00/PokeBot/actions/workflows/test.yml)が push と PR ごとに、全テスト、サイト・オフライン版・対戦帳の再ビルドを実行し、生成物がコミット済みのものと一致するかを確認する。ビルド済みの `docs/` はブラウザーと同じ読み込み方で全チームを動かし、全自動の対戦を最後まで進めて確かめる。
+
+AIの強さは `npm run strength` で測る。上の固定120組で、研究チーム（標準AI）に対する対戦相手側の勝ち数を標準AIと上級AIで数え、`docs/badges` にバッジ用のファイルを書く。乱数は固定なので、AI・チーム・シミュレーターを変えない限り結果は変わらない。上級AIが90勝を下回るか、標準AIとの差が10勝未満になると CI が失敗する。AIを変えたら `npm run strength` を実行して結果もコミットする。バッジは GitHub Pages の公開後に更新される。
 
 </details>
 

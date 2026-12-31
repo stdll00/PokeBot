@@ -10,6 +10,7 @@
   "scripts": {
     "arena": "node arena/build.cjs",
     "offline": "node arena/pack.cjs",
+    "strength": "node arena/strength.cjs",
     "test": "node --test arena/*.test.cjs sweep/*.test.cjs"
   }
 }

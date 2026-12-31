@@ -35,13 +35,18 @@ jobs:
         run: node --test mechanics.test.cjs
       - name: Test guide
         run: node --test research/guide/guide.test.cjs
-      # The site, offline ZIP and guide are generated and committed.
+      # The site, offline ZIP, guide and badges are generated and committed.
       # Rebuild them and fail if the committed copies are out of date.
       - name: Rebuild site, offline ZIP and guide
         run: |
           npm run arena --prefix research/reg-h
           npm run offline --prefix research/reg-h
           node research/guide/build.cjs
+      # Fixed seeds, so the counts are the same on every run. Fails if the
+      # expert AI drops below its floor, and writes the README badge files.
+      - name: Measure AI strength
+        working-directory: research/reg-h
+        run: npm run strength
       - name: Check generated files are up to date
         run: |
           git status --short
