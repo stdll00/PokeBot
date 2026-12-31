@@ -85,7 +85,8 @@ function readLog(){
       case '-terastallize':text=who()+` が ${typeName(v)}テラスタル！`;break;
       case '-boost':case '-unboost':case '-setboost':
         text=`${subject(w)} の ${stat[v]||esc(v)} ${event==='-unboost'?'−':event==='-boost'?'＋':'→ '}${esc(n)}`;minor=true;break;
-      case '-weather':if(!v)text=w==='none'?'天候が元に戻った':`天候が ${weather(w)} になった。`;break;
+      // Weather set by an ability carries [from] and [of]; only per-turn upkeep repeats.
+      case '-weather':if(v!=='[upkeep]')text=w==='none'?'天候が元に戻った':`天候が ${weather(w)} になった。`;break;
       case '-copyboost':text=`${who()} が ${subject(v)} の能力変化をコピー！`;break;
       case '-enditem':text=who()+` が ${jp(v)} を消費した。`;break;
       case '-ability':text=who()+` の ${jp(v)}！`;break;
@@ -441,7 +442,8 @@ function handle(key,d){
     case 'swap':setChoice(available().find(x=>x.swap===k));return;
     case 'target':setChoice(pending.find(x=>x.target===Number(d.loc)));return;
     case 'suggest':
-      selection=[...engine.decide(b,cur,teams,advice)];
+      try{selection=[...engine.decide(b,cur,teams,advice)];}
+      catch(err){console.error(err);message('AI提案を作れませんでした。'+err.message);return;}
       pickSlot(selection[0].pass?1:0);break;
     case 'commit':
       if(!selection.every(Boolean))return;
