@@ -116,3 +116,17 @@ test('a shared link reopens a custom team in its order',()=>{
   assert.match(broken.els.toast.textContent,/読み込めませんでした/);
 });
 function Roster_first(run){return run('Roster.roster[0].id');}
+test('the log shows multi-hit counts, charging, White Herb, removed abilities and ended effects',()=>{
+  const {run,els}=page('?team=sun&opponent=rain');
+  const before=els.log.children.length;
+  run(`{
+    const a='p1a: '+b.p1.active[0].name,c='p2a: '+b.p2.active[0].name;
+    b.log.push('|-hitcount|'+a+'|5','|-prepare|'+c+'|Electro Shot','|-clearnegativeboost|'+a+'|[silent]',
+      '|-endability|'+c+'|Torrent|[from] move: Simple Beam','|-end|'+a+'|confusion','|-end|'+c+'|ability: Neutralizing Gas');
+    readLog();
+  }`);
+  const rows=els.log.children.slice(before).map(row=>row.textContent);
+  const [p1,p2]=[run(`subject('p1a: '+b.p1.active[0].name)`),run(`subject('p2a: '+b.p2.active[0].name)`)];
+  assert.deepEqual(rows,['5 回当たった！',`${p2} は エレクトロビーム の準備をしている。`,`${p1} の下がった能力が元に戻った`,
+    `${p2} の げきりゅう が消えた。`,`${p1} の混乱が解けた。`,'かがくへんかガス の効果が切れた。']);
+});
