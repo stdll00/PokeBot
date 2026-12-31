@@ -113,8 +113,9 @@ test('standalone download embeds all scripts, CSS, art and licenses',()=>{
   assert.doesNotMatch(html,/<script defer src|<link rel="stylesheet"|url\(arena\.svg\)|href="licenses.txt"/);
   assert.match(html,/data:image\/svg\+xml,/);
   assert.match(html,/data:text\/plain;charset=utf-8,/);
-  assert.equal(html.split('<script>').length,6);
-  assert.equal(html.split('</script>').length,6);
+  const scripts=offlineHTML.files.filter(file=>file.endsWith('.js')).length;
+  assert.equal(html.split('<script>').length,scripts+1);
+  assert.equal(html.split('</script>').length,scripts+1);
 });
 
 test('combo uses the planned setup, then exactly the existing expert search',t=>{
