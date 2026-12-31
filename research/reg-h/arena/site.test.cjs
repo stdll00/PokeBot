@@ -98,7 +98,7 @@ test('a shared link reopens a custom team in its order',()=>{
   run(`setup(0);
     const text=Teams.export(Teams.unpack(Roster.roster.find(t=>t.id==='rain').packed));
     draft.teams[0]=engine.custom(text);draft.teams[0].order='2143';
-    draft.teams[1]=structuredClone(Roster.roster.find(t=>t.id==='sun'));draft.advice='combo';
+    draft.teams[1]=structuredClone(Roster.roster.find(t=>t.id==='sun'));draft.levels[0]='combo';
     handle('share',{});`);
   const url=new URL(els['share-url'].value);
   assert.equal(url.origin+url.pathname,'https://stdll00.github.io/PokeBot/');
@@ -129,6 +129,85 @@ test('the log shows multi-hit counts, charging, White Herb, removed abilities an
   const [p1,p2]=[run(`subject('p1a: '+b.p1.active[0].name)`),run(`subject('p2a: '+b.p2.active[0].name)`)];
   assert.deepEqual(rows,['5 回当たった！',`${p2} は エレクトロビーム の準備をしている。`,`${p1} の下がった能力が元に戻った`,
     `${p2} の げきりゅう が消えた。`,`${p1} の混乱が解けた。`,'かがくへんかガス の効果が切れた。']);
+});
+async function advice(run){
+  run(`handle('suggest',{})`);
+  for(let n=0;n<600&&!run('!!advised?.result');n++)await new Promise(resolve=>setTimeout(resolve,20));
+  assert.ok(run('!!advised?.result'),'the suggestion finishes');
+}
+const picks=run=>run(`JSON.stringify(selection.map(x=>x?.cmd||null))`);
+test('AI suggestions keep the player\'s choice until one is tapped',async()=>{
+  const {els,errors,run}=page('?team=J040&opponent=rain');
+  run(`handle('move',{id:'closecombat'});handle('target',{loc:1})`);
+  const mine=picks(run);
+  await advice(run);
+  assert.equal(picks(run),mine);
+  const html=els.orders.innerHTML;
+  assert.match(html,/チームの連携/);
+  assert.match(html,/評価1位/);
+  assert.match(html,/ヒスイニューラの選択を残すなら/);
+  assert.match(html,/相手の行動の予想/);
+  assert.match(html,/勝率ではありません/);
+  assert.doesNotMatch(html,/undefined|NaN|\[object/);
+  // Going back leaves everything as it was.
+  run(`handle('closeadvice',{})`);
+  assert.equal(picks(run),mine);
+  assert.match(els.orders.innerHTML,/data-do="commit"/);
+  await advice(run);
+  run(`handle('adopt',{k:0})`);
+  assert.equal(picks(run),run(`JSON.stringify(advised.result.list[0].pair.map(x=>x.cmd))`));
+  assert.equal(run('b.turn'),1,'nothing is confirmed yet');
+  assert.match(els.orders.innerHTML,/両方の行動を確認してください/);
+  assert.deepEqual(errors,[]);
+});
+test('leaving the suggestion screen stops the calculation',async()=>{
+  const {errors,run}=page('?team=J040&opponent=rain');
+  run(`handle('suggest',{});handle('closeadvice',{})`);
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.ok(!run('advised?.result'));
+  run(`handle('suggest',{});restart()`);
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.equal(run('view'),'move');
+  assert.deepEqual(errors,[]);
+});
+test('a whole battle can be played on suggestions, including replacements',async()=>{
+  // A fixed seed, so that every run plays the same battle.
+  const seed=+process.env.SITE_TEST_SEED||1;
+  const crypto={getRandomValues:list=>{list.set([seed,2,3,4]);return list;}};
+  const {els,errors,run}=page('?team=swift&opponent=sun',storage(),{crypto});
+  let forced=0;
+  for(let n=0;n<60&&!run('b.ended');n++){
+    for(let w=0;w<200&&run('cur==null&&!b.ended||busy');w++)await new Promise(resolve=>setTimeout(resolve,20));
+    if(run('b.ended'))break;
+    await advice(run);
+    assert.doesNotMatch(els.orders.innerHTML,/undefined|NaN/);
+    if(run('advised.result.forced'))forced++;
+    run(`handle('adopt',{k:0})`);
+    run(`handle('commit',{})`);
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  assert.ok(run('b.ended'));
+  assert.ok(forced>0,'a replacement was suggested');
+  assert.deepEqual(errors,[]);
+});
+test('moves show their damage and plates show what the last turn changed',async()=>{
+  const {els,errors,run}=page('?team=J040&opponent=rain');
+  assert.match(els.orders.innerHTML,/左 \d+–\d+%/);
+  run(`handle('move',{id:'closecombat'})`);
+  assert.match(els.orders.innerHTML,/効果は抜群/);
+  assert.doesNotMatch(els.arena.innerHTML,/class="(down|up)"/);
+  await advice(run);
+  run(`handle('adopt',{k:0});handle('commit',{})`);
+  await new Promise(resolve=>setTimeout(resolve,400));
+  assert.match(els.arena.innerHTML,/<i class="down">−\d+<\/i>/);
+  assert.deepEqual(errors,[]);
+});
+test('old saved suggestion settings still work',()=>{
+  const first=page('?team=J040&opponent=rain');
+  first.run(`advice='normal';persist()`);
+  assert.equal(page('',first.localStorage).run('advice'),'combo');
+  first.run(`advice='expert';persist()`);
+  assert.equal(page('',first.localStorage).run('advice'),'expert');
 });
 test('a new battle replaces the saved log instead of adding to it',async()=>{
   const first=page('?mode=auto&team=sun&opponent=rain');

@@ -299,6 +299,104 @@ function createArena(core,options={}) {
     for(const {p} of sorted.slice(0,6))add(p);
     return [...out.values()].slice(0,11);
   }
+  // Sleep and confusion last a hidden number of turns, fixed when they start.
+  // A forecast for a person must not know it, so list what is still possible.
+  function hiddenTurns(b){
+    const out=[];
+    for(const s of b.sides)for(const [k,p] of s.pokemon.entries()){
+      const left=(longest,spent)=>[2,3,4,5].filter(n=>n<=longest&&n>spent).map(n=>n-spent);
+      const st=p.statusState;
+      // Rest always lasts the same time, so it is no secret.
+      if(p.status==='slp'&&st.source!==p){
+        const spent=st.startTime-st.time;
+        out.push({n:s.n,k,left:left(4,spent),set:(q,time)=>Object.assign(q.statusState,{time,startTime:time+spent})});
+      }
+      if(p.volatiles.confusion){
+        let spent=0;
+        for(const line of b.log){
+          if(line.startsWith(`|-start|${p}|confusion`))spent=0;
+          else if(line.startsWith(`|-activate|${p}|confusion`))spent++;
+        }
+        out.push({n:s.n,k,left:left(5,spent),set:(q,time)=>{q.volatiles.confusion.time=time;}});
+      }
+    }
+    return out.filter(h=>h.left.length);
+  }
+  // Read what happened in a finished rollout. `mons` lists both sides in the
+  // order they had before the turn; `first` holds the orders that were given.
+  function observe(sim,mons,hp,first,n){
+    const find=ident=>{
+      const side=ident?.startsWith('p2')?1:0,label=ident?.slice(ident.indexOf(': ')+2);
+      return [side,mons[side].findIndex(p=>p.name===label)];
+    };
+    const key=([side,k])=>side+':'+k;
+    const moved=new Set(),early=new Set(),trouble=[];
+    let last=null;
+    for(const line of sim.log){
+      const [,event,who,what,extra='']=line.split('|');
+      if(event==='move'){last=key(find(who));moved.add(last);}
+      else if(event==='faint'){const id=key(find(who));if(!moved.has(id))early.add(id);}
+      else if(event==='cant')trouble.push([key(find(who)),what==='flinch'?'flinch':'stuck']);
+      else if(event==='-miss')trouble.push([key(find(who)),'miss']);
+      else if(event==='-immune'&&last)trouble.push([last,'immune']);
+      else if(event==='-fail'&&last&&key(find(who))===last)trouble.push([last,'fail']);
+      else if(event==='-activate'&&last&&/Protect|Wide Guard|Quick Guard|Spiky Shield/.test(what+extra))trouble.push([last,'guard']);
+    }
+    const ordered=new Set(first.flatMap((pair,side)=>(pair||[]).flatMap((x,k)=>x.id?[side+':'+k]:[])));
+    const side=i=>mons[i].map((p,k)=>({
+      loss:(hp[i][k]-p.hp)/p.maxhp,ko:hp[i][k]>0&&!p.hp,early:!p.hp&&early.has(i+':'+k)&&ordered.has(i+':'+k),
+      boosts:p.hp&&p.isActive?{...p.boosts}:null,
+    }));
+    return {us:side(n),foe:side(1-n),
+      trouble:[...new Set(trouble.filter(([id])=>id.startsWith(n+':')&&ordered.has(id)).map(([id,kind])=>id.slice(2)+':'+kind))],
+      tailwind:!!sim.sides[n].sideConditions.tailwind,trickroom:!!sim.field.getPseudoWeather('trickroom')};
+  }
+  // Play one pair of orders on a copy of the battle, with its own random
+  // stream. `turns` counts resolved requests; later turns use the standard AI.
+  // Returns null when the copy rejects the orders.
+  function forecaster(s,team,opponent,{fair=false}={}){
+    const b=s.battle;
+    const hidden=fair?hiddenTurns(b):[];
+    // Do not roll out using the real RNG, input history or log. Showdown otherwise
+    // reuses the log array by reference when restoring a serialized battle.
+    const state=b.toJSON();
+    return (p,q,seed,{turns=1,reply='normal',watch=false}={})=>{
+      const plans=(sim,i)=>baseline(sim.sides[i],i===s.n?team:opponent,i===s.n?'normal':reply,choices(sim.sides[i]));
+      // Replacements after U-turn or a faint, chosen by the standard AI.
+      const refill=(sim,midTurn)=>{
+        while(!sim.ended&&sim.requestState==='switch'&&(!midTurn||sim.queue.list.some(a=>a.choice==='move'))){
+          resolve(sim,sim.sides.map((side,i)=>side.requestState?plans(sim,i):null));
+        }
+      };
+      const sim=Battle.fromJSON({...state,prng:seed,prngSeed:seed,log:[],inputLog:[]});
+      try{
+        for(const [j,h] of hidden.entries()){
+          h.set(sim.sides[h.n].pokemon[h.k],h.left[(seed[1]+seed[3]*7+j*3)%h.left.length]);
+        }
+        const mons=sim.sides.map(side=>[...side.pokemon]),hp=mons.map(list=>list.map(x=>x.hp));
+        const first=s.n===0?[p,q]:[q,p];
+        try{resolve(sim,first);}
+        catch{return null;}
+        // U-turn and similar moves pause Showdown for a replacement.
+        // Evaluate the remaining attacks too, with no input from the user.
+        refill(sim,true);
+        // A later turn is only a forecast: if it cannot be played out,
+        // score the position reached so far.
+        try{
+          for(let turn=1;turn<turns&&!sim.ended;turn++){
+            refill(sim,false);
+            if(sim.ended||sim.requestState!=='move')break;
+            resolve(sim,[0,1].map(i=>plans(sim,i)));
+            refill(sim,true);
+          }
+        }catch{}
+        const us=sim.sides[s.n];
+        const score=sim.ended?(sim.winner===us.name?15:sim.winner?-15:0):utility(us)-utility(us.foe);
+        return {score,seen:watch?observe(sim,mons,hp,first,s.n):null};
+      }finally{sim.destroy();}
+    };
+  }
+  const rollSeed=(b,j,k)=>[37,533+k*97,b.turn,1181+j*61];
   // depth: turns played out per rollout; extra: further foe replies beyond the
   // predicted and simple ones; seeds: random streams per reply.
   const {depth=1,extra=0,seeds=1}=options;
@@ -315,50 +413,187 @@ function createArena(core,options={}) {
         if(!seen.has(order(q))){seen.add(order(q));replies.push(q);}
       }
     }
-    const plans=(sim,i)=>baseline(sim.sides[i],i===s.n?team:opponent,'normal',choices(sim.sides[i]));
-    // Replacements after U-turn or a faint, chosen by the standard AI.
-    const refill=(sim,midTurn)=>{
-      while(!sim.ended&&sim.requestState==='switch'&&(!midTurn||sim.queue.list.some(a=>a.choice==='move'))){
-        resolve(sim,sim.sides.map((side,i)=>side.requestState?plans(sim,i):null));
-      }
-    };
-    // Do not roll out using the real RNG, input history or log. Showdown otherwise
-    // reuses the log array by reference when restoring a serialized battle.
-    const state=b.toJSON();
+    const play=forecaster(s,team,opponent);
     let best=base,bestScore=-Infinity;
     for(const [index,p] of pool.entries()){
       let sum=0,worst=Infinity,counted=0;
       for(const [j,q] of replies.entries())for(let k=0;k<seeds;k++){
-        const seed=[37,533+k*97,b.turn,1181+j*61];
-        const sim=Battle.fromJSON({...state,prng:seed,prngSeed:seed,log:[],inputLog:[]});
-        try{
-          // A reply the copied battle rejects is skipped instead of ending the search.
-          try{resolve(sim,s.n===0?[p,q]:[q,p]);}
-          catch{continue;}
-          // U-turn and similar moves pause Showdown for a replacement.
-          // Evaluate the remaining attacks too, with no input from the user.
-          refill(sim,true);
-          // A later turn is only a forecast: if it cannot be played out,
-          // score the position reached so far.
-          try{
-            for(let turn=1;turn<depth&&!sim.ended;turn++){
-              refill(sim,false);
-              if(sim.ended||sim.requestState!=='move')break;
-              resolve(sim,[0,1].map(i=>plans(sim,i)));
-              refill(sim,true);
-            }
-          }catch{}
-          const us=sim.sides[s.n];
-          const score=sim.ended?(sim.winner===us.name?15:sim.winner?-15:0):utility(us)-utility(us.foe);
-          sum+=score;counted++;
-          worst=Math.min(worst,score);
-        }finally{sim.destroy();}
+        // A reply the copied battle rejects is skipped instead of ending the search.
+        const result=play(p,q,rollSeed(b,j,k),{turns:depth});
+        if(!result)continue;
+        sum+=result.score;counted++;
+        worst=Math.min(worst,result.score);
       }
       if(!counted)continue;
       const score=sum/counted+.25*worst+(index===0 ? .15 : 0);
       if(score>bestScore){best=p;bestScore=score;}
     }
     return best;
+  }
+  // The scripted first turn of a research team, while its leads are in place.
+  function opening(b,team){
+    return !!team.trigger&&(!team.order||team.order.startsWith('12'))&&b.turn<=(team.stack?.delayed?2:1);
+  }
+  // Compare several pairs of orders for a person. A generator: it yields
+  // {done,total} between rollouts so that the page can keep drawing, and
+  // returns the ranked list. The person's own picks are only used to add
+  // candidates; the foe's orders are predicted, never read.
+  //   picks: the actions chosen so far, null where nothing is chosen
+  //   runs:  random streams per predicted reply for the final list
+  function* advise(b,i,teams,{picks=[null,null],combo=false,runs=6,keep=5}={}){
+    const s=b.sides[i],team=teams[i],opponent=teams[1-i];
+    const options=choices(s);
+    if(!options.length)return null;
+    const forced=s.requestState==='switch';
+    const base=baseline(s,team,'expert',options);
+    const entries=new Map();
+    const add=(pair,tag)=>{
+      const id=order(pair);
+      if(!entries.has(id))entries.set(id,{pair,tags:new Set(),scores:[],seen:[]});
+      if(tag)entries.get(id).tags.add(tag);
+      return entries.get(id);
+    };
+    for(const p of forced?options.slice(0,12):candidates(s,base,options))add(p);
+    add(base).bonus=.15;
+    if(combo&&!forced&&opening(b,team)){
+      // Call it the team's combo only when the script changed the orders.
+      const scripted=baseline(s,team,'normal',options);
+      if(order(scripted)!==order(baseline(s,{},'normal',options)))add(scripted,'combo');
+    }
+    const free=[0,1].filter(k=>!options.every(p=>p[k].pass));
+    const chosen=free.filter(k=>picks[k]);
+    if(chosen.length){
+      const fits=options.filter(p=>chosen.every(k=>p[k].cmd===picks[k].cmd));
+      if(chosen.length===free.length){if(fits[0])add(fits[0],'own');}
+      else if(fits.length){
+        const near=fits.find(p=>free.every(k=>picks[k]||p[k].cmd===base[k].cmd))||fits[0];
+        for(const p of forced?fits:candidates(s,near,fits).slice(0,6))add(p,'fit');
+      }
+    }
+    // The foe's likely orders: the standard AI with its game plan, and plain attacks.
+    const foe=s.foe,other=choices(foe);
+    const levels=['normal','easy'];
+    let replies=foe.requestState?levels.map(level=>baseline(foe,level==='easy'?{}:opponent,level,other)):[null,null];
+    if(!forced&&order(replies[0])===order(replies[1]))replies=replies.slice(0,1);
+    const each=Math.round(runs*levels.length/replies.length);
+    const play=forecaster(s,team,opponent,{fair:true});
+    const roll=(e,j,k)=>{
+      // After a replacement, play the next turn as well to see how it stands.
+      const result=play(e.pair,replies[j],rollSeed(b,j,k),{turns:forced?2:1,reply:forced?levels[j]:'normal',watch:true});
+      if(result){(e.scores[j]||=[])[k]=result.score;e.seen.push(result.seen);}
+    };
+    const rate=e=>{
+      const means=e.scores.filter(Boolean).map(list=>{
+        const v=list.filter(x=>x!==undefined);
+        return v.reduce((a,x)=>a+x,0)/v.length;
+      });
+      e.score=means.length?means.reduce((a,x)=>a+x,0)/means.length+.25*Math.min(...means)+(e.bonus||0):-Infinity;
+      return e.score;
+    };
+    const byScore=(a,c)=>c.score-a.score;
+    let list=[...entries.values()],done=0,total=list.length*replies.length+(keep+2)*replies.length*(each-1);
+    for(const e of list){
+      for(const j of replies.keys()){roll(e,j,0);yield {done:++done,total};}
+      rate(e);
+    }
+    list=list.filter(e=>e.score>-Infinity).sort(byScore);
+    const fit=list.find(e=>e.tags.has('fit'));
+    for(const e of list)if(e!==fit)e.tags.delete('fit');
+    list=list.filter((e,k)=>k<keep||e.tags.size);
+    total=done+list.length*replies.length*(each-1);
+    for(const e of list){
+      for(const j of replies.keys())for(let k=1;k<each;k++){roll(e,j,k);yield {done:++done,total};}
+      rate(e);
+    }
+    list.sort(byScore);
+    const top=list[0];
+    for(const e of list){
+      // Both lists used the same random streams, so compare run by run.
+      const d=e.scores.flatMap((v,j)=>(v||[]).flatMap((x,k)=>top.scores[j]?.[k]===undefined||x===undefined?[]:[top.scores[j][k]-x]));
+      const mean=d.reduce((a,x)=>a+x,0)/(d.length||1);
+      const sd=Math.sqrt(d.reduce((a,x)=>a+(x-mean)**2,0)/Math.max(1,d.length-1));
+      e.gap=top.score-e.score;
+      e.noise=sd/Math.sqrt(d.length||1);
+    }
+    return {forced,replies:replies.filter(Boolean),
+      list:list.map(e=>({pair:e.pair,tags:[...e.tags],score:e.score,gap:e.gap,noise:e.noise,runs:e.seen.length,seen:e.seen}))};
+  }
+  // Damage of every move as Showdown calculates it, for the position before
+  // the turn: lowest and highest roll, no critical hit. Returns
+  // out[slot][tera][move id][target loc], where tera is the user's own Tera.
+  // An ally hit after its own Tera in the same turn is under `.tera`.
+  function damages(b,i){
+    const state=b.toJSON(),out=[{},{}];
+    const s=b.sides[i];
+    if(s.requestState!=='move')return out;
+    const canTera=k=>active(s.active[k])&&s.activeRequest.active[k]?.canTerastallize;
+    for(const teraSlot of [-1,0,1]){
+      if(teraSlot>=0&&!canTera(teraSlot))continue;
+      const sim=Battle.fromJSON({...state,prng:[1,2,3,4],prngSeed:[1,2,3,4],log:[],inputLog:[]});
+      try{
+        const us=sim.sides[i].active,foes=sim.sides[1-i].active;
+        // Berries and gems change the numbers but must stay for the next move.
+        for(const q of sim.getAllActive()){q.eatItem=()=>true;q.useItem=()=>true;}
+        if(teraSlot>=0)sim.actions.terastallize(us[teraSlot]);
+        for(const [k,user] of us.entries()){
+          if(!active(user))continue;
+          const own=teraSlot===k,allyOnly=teraSlot>=0&&!own;
+          const moves=out[k][own]||={};
+          for(const m of user.moveSlots){
+            if(Dex.moves.get(m.id).category==='Status')continue;
+            const found=moves[m.id]||={};
+            for(const loc of allyOnly?[k?-1:-2]:[1,2,k?-1:-2]){
+              const t=(loc>0?foes:us)[Math.abs(loc)-1];
+              if(!active(t))continue;
+              let d=null;
+              try{d=estimate(sim,user,t,m.id);}catch{}
+              if(!d)continue;
+              if(!allyOnly)found[loc]=d;
+              else if(found[loc])found[loc].tera=d;
+            }
+          }
+        }
+      }finally{sim.destroy();}
+    }
+    return out;
+  }
+  function estimate(sim,p,t,id){
+    let move=sim.dex.getActiveMove(id);
+    sim.setActiveMove(move,p,t);
+    sim.singleEvent('ModifyType',move,null,p,t,move,move);
+    sim.singleEvent('ModifyMove',move,null,p,t,move,move);
+    move=sim.runEvent('ModifyType',p,t,move,move);
+    move=sim.runEvent('ModifyMove',p,t,move,move);
+    move.priority=sim.runEvent('ModifyPriority',p,t,move,move.priority);
+    if(id==='fling'){
+      const thrown=p.getItem();
+      if(!thrown.fling)return null;
+      move.basePower=thrown.fling.basePower;
+    }
+    const none={min:0,max:0,effect:'none',sure:false,maybe:false};
+    if(['fakeout','firstimpression'].includes(id)&&p.activeMoveActions>0)return none;
+    if(move.ignoreImmunity===undefined)move.ignoreImmunity=false;
+    if(!t.runImmunity(move.type)&&move.ignoreImmunity!==true&&!move.ignoreImmunity?.[move.type])return none;
+    if(!sim.runEvent('TryMove',p,t,move)||!sim.runEvent('TryHit',t,p,move))return none;
+    const near=p.adjacentFoes().filter(active).length+(move.target==='allAdjacent'?p.adjacentAllies().filter(active).length:0);
+    move.spreadHit=['allAdjacent','allAdjacentFoes'].includes(move.target)&&near>1;
+    if(move.willCrit===undefined)move.willCrit=false;
+    // The simulator makes the user of Final Gambit faint while it computes damage.
+    if(id==='finalgambit'){move.damageCallback=null;move.damage=p.hp;}
+    const hits=Array.isArray(move.multihit)?[p.hasItem('loadeddice')?4:move.multihit[0],move.multihit[1]]:[move.multihit||1,move.multihit||1];
+    const total=(roll,n)=>{
+      sim.randomizer=d=>sim.trunc(sim.trunc(d*roll)/100);
+      let sum=0;
+      for(move.hit=1;move.hit<=n;move.hit++)sum+=sim.actions.getDamage(p,t,move,true)||0;
+      return sum;
+    };
+    const min=total(85,hits[0]),max=total(100,hits[1]);
+    if(!max)return null;
+    const mod=t.getMoveHitData(move).typeMod||0;
+    // A full-HP Focus Sash or Sturdy survives a single hit.
+    const holds=hits[1]===1&&t.hp===t.maxhp&&(t.hasItem('focussash')||t.hasAbility('sturdy')&&!move.ignoreAbility);
+    return {min:min/t.maxhp,max:max/t.maxhp,effect:mod>0?'super':mod<0?'weak':'',holds:holds&&max>=t.hp,
+      sure:!holds&&min>=t.hp,maybe:!holds&&max>=t.hp};
   }
   function decide(b,i,teams,level='normal'){
     const s=b.sides[i];
@@ -369,14 +604,12 @@ function createArena(core,options={}) {
     // Preserve the preset's opening before handing play to the existing
     // search. The delayed Commander plan needs a second turn for Simple Beam.
     if(level==='combo'){
-      const t=teams[i],turns=t.stack?.delayed?2:1;
-      const opening=t.trigger&&(!t.order||t.order.startsWith('12'))&&b.turn<=turns;
-      level=opening?'normal':'expert';
+      level=opening(b,teams[i])?'normal':'expert';
     }
     const base=baseline(s,teams[i],level,options);
     if(level!=='expert'||s.requestState!=='move')return base;
     return search(s,base,options,teams[i],teams[1-i]);
   }
-  return {start,custom,choices,decide,resolve,order,formatid};
+  return {start,custom,choices,decide,advise,damages,resolve,order,formatid};
 }
 if(typeof module==='object')module.exports=createArena;
