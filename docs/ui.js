@@ -18,6 +18,8 @@ const statuses={brn:'やけど',frz:'こおり',par:'まひ',psn:'どく',slp:'�
 const conditions={raindance:'雨',sunnyday:'晴れ',snow:'雪',sandstorm:'砂嵐',trickroom:'トリックルーム',tailwind:'おいかぜ',electricterrain:'エレキフィールド',psychicterrain:'サイコフィールド',grassyterrain:'グラスフィールド',mistyterrain:'ミストフィールド'};
 const weather=w=>conditions[toID(w)]||jp(w);
 const difficulty={easy:'初級',normal:'標準',expert:'上級',combo:'連携→上級'};
+// Order of the AI suggestions for a person. Both show the same comparison.
+const adviceModes={combo:'連携を先頭に',expert:'評価順'};
 const modes=[['single','control','片側手動'],['both','users','両側手動'],['auto','cpu','全自動']];
 const fmtMove=m=>m.id==='recharge'?'反動で動けない':m.id==='struggle'?'わるあがき':jp(Dex.moves.get(m.id).name);
 const options=(obj,current)=>Object.entries(obj).map(([key,text])=>`<option value="${key}" ${key===current?'selected':''}>${esc(text)}</option>`).join('');
@@ -56,10 +58,11 @@ const saved=linked?null:store.get();
 let teams=saved?.teams||[fromLink('team')||roster[0],fromLink('opponent')||roster.find(t=>t.id==='rain')];
 const openingLevel=params.get('ai')==='combo'?'combo':'normal';
 let levels=saved?.levels||[openingLevel,'expert'],mode=saved?.mode||(params.get('mode')==='auto'?'auto':'single'),manual=saved?.manual??0;
-let advice=saved?.advice||openingLevel;
+let advice=adviceModes[saved?.advice]?saved.advice:'combo';
 let b,playing=false,delay=1650,timer,pending,cur,choices,slot,selection,view,terastallize,committed,handoff;
 let draft,tab,logIndex=0,lastSide=0,logRows=[],logItems=[],flash,record=[];
 let busy=false,ticket=0;
+let advised=null,estimates=null,shift=new Map();
 const human=i=>mode==='both'||(mode==='single'&&manual===i);
 const identity=i=>human(i)?'プレイヤー '+(i+1):'CPU';
 function message(text){
@@ -114,7 +117,7 @@ function boot(){
   if(resume())return;
   try{restart();return;}
   catch(err){console.error(err);}
-  teams=[roster[0],roster.find(t=>t.id==='rain')];levels=['normal','expert'];mode='single';manual=0;advice='normal';
+  teams=[roster[0],roster.find(t=>t.id==='rain')];levels=['normal','expert'];mode='single';manual=0;advice='combo';
   restart();
   message('保存データを読み込めなかったため、初期設定で始めました。');
 }
@@ -231,14 +234,16 @@ function fieldUnit(p,i,k){
   const valid=!handoff&&view==='target'&&pending.some(x=>x.target===loc);
   const focus=cur===i&&slot===k&&!handoff&&view==='move';
   const type=p.getTypes()[0],percent=hp(p);
+  // HP at the start of the last turn, to show what the turn changed.
+  const was=shift.get(p)??p.hp,change=p.hp-was;
   const mods=Object.entries(p.boosts).filter(([,v])=>v).map(([key,v])=>`<span class="${v<0?'bad':''}">${short[key]}${v>0?'+':''}${v}</span>`);
   if(p.status)mods.unshift(`<span class="bad">${statuses[p.status]||''}</span>`);
   if(p.volatiles.perishsong)mods.unshift(`<span class="bad">滅 ${p.volatiles.perishsong.duration}</span>`);
   return `<button class="unit ${color(i)} ${k?'b':''} ${!p.hp||p.volatiles.commanding?'faint':''} ${valid?'valid':''} ${focus?'sel':''}" data-do="${valid?'target':'info'}" data-loc="${loc}" data-i="${i}" data-k="${k}" aria-label="P${i+1} ${name(p)} HP ${p.hp}/${p.maxhp}">
     <div class="token ${p.terastallized?'tera':''}" style="--type:${types[type]?.[0]||'#588bb9'}"><div class="core"><div>${emblem(type)}</div></div>${p.hp?sprite(p.species):''}</div>
     <div class="plate"><div class="row"><em>P${i+1}</em><span class="name">${name(p)}</span>${p.terastallized?icon('gem',14):''}<small>Lv.50</small></div>
-    <span class="bar"><i style="width:${percent}%;${percent<=20?'background:#ea524a':percent<=50?'background:#f6ad31':''}"></i></span>
-    <div class="hp"><b>HP</b><span>${p.volatiles.commanding?'合体中':p.hp+' / '+p.maxhp}</span></div>
+    <span class="bar" style="--was:${Math.ceil(100*was/p.maxhp)}%"><i style="width:${percent}%;${percent<=20?'background:#ea524a':percent<=50?'background:#f6ad31':''}"></i></span>
+    <div class="hp"><b>HP</b>${change?`<i class="${change<0?'down':'up'}">${change<0?'−':'＋'}${Math.abs(change)}</i>`:''}<span>${p.volatiles.commanding?'合体中':p.hp+' / '+p.maxhp}</span></div>
     ${p.hp?`<div class="mods">${mods.join('')}</div>`:''}</div></button>`;
 }
 function renderField(){
@@ -266,6 +271,27 @@ function detailOrder(s,x,pair){
   const target=swap?s.pokemon[swap-1]:x.target&&(x.target>0?s.foe:s).active[Math.abs(x.target)-1];
   return (x.tera?'◆ ':'')+fmtMove(x)+(target?' → '+name(target):'');
 }
+// Damage of each move this turn, calculated once per turn and side.
+function damageNow(){
+  const key=[cur,b.turn,b.log.length].join();
+  if(estimates?.key!==key||estimates.battle!==b){
+    let list=[{},{}];
+    try{list=engine.damages(b,cur);}catch(err){console.error(err);}
+    estimates={key,battle:b,list};
+  }
+  return estimates.list;
+}
+const range=d=>{
+  const lo=Math.floor(d.min*100),hi=Math.floor(d.max*100);
+  return d.effect==='none'?'無効':(lo===hi?lo:lo+'–'+hi)+'%';
+};
+const damageText=(d,label='')=>`<i class="${d.sure?'sure':d.maybe?'maybe':''}">${label}${d.sure?'倒せる':range(d)}</i>`;
+function damageNote(d){
+  if(!d)return '';
+  const effect={super:'効果は抜群',weak:'効果はいまひとつ'}[d.effect];
+  const text=range(d)+(d.sure?' 倒せる':d.maybe?' 乱数で倒せる':d.holds?' HP1で耐える':'');
+  return `<small class="reach"><i class="${d.sure?'sure':d.maybe?'maybe':''}">${text}</i>${effect?`<i>${effect}</i>`:''}${d.tera?`<i>テラスタル後 ${range(d.tera)}</i>`:''}</small>`;
+}
 function moveCard(m,list,p){
   const d=Dex.moves.get(m.id);
   const type=m.id==='terablast'&&(terastallize||p.terastallized)?p.teraType:d.type;
@@ -276,8 +302,11 @@ function moveCard(m,list,p){
     ['waterspout','eruption'].includes(m.id)?Math.max(1,Math.floor(150*p.hp/p.maxhp)):
     m.id==='fling'?Dex.items.get(p.item).fling?.basePower:m.id==='acrobatics'&&!p.item?110:d.basePower;
   const sub=d.category==='Status'?'変化':(d.category==='Physical'?'物理':'特殊')+'　威力 '+(bp||'—');
+  const hits=damageNow()[slot]?.[terastallize]?.[m.id]||damageNow()[slot]?.[false]?.[m.id]||{};
+  const foes=[1,2].filter(loc=>hits[loc]),ally=d.target==='allAdjacent'&&(hits[-1]||hits[-2]);
+  const reach=foes.map(loc=>damageText(hits[loc],foes.length>1||b.sides[1-cur].active.filter(q=>q.hp).length>1?loc===1?'左 ':'右 ':'')).join('')+(ally?damageText(ally,'味方 '):'');
   return `<button class="${cls}" ${enabled(can)} data-do="move" data-id="${m.id}" title="${fmtMove(m)} ${typeName(type)} ${sub} 命中 ${d.accuracy===true?'必中':d.accuracy||'—'}">
-    ${chip(type)}<span><b>${fmtMove(m)}</b><small>${sub}${pp?`<span class="mobile-pp">　PP ${m.pp}</span>`:''}</small></span>
+    ${chip(type)}<span><b>${fmtMove(m)}</b><small>${sub}${pp?`<span class="mobile-pp">　PP ${m.pp}</span>`:''}</small>${reach?`<small class="reach">${reach}</small>`:''}</span>
     <span class="pp">${pp?'PP '+pp:''}</span></button>`;
 }
 function autoBox(){
@@ -296,6 +325,7 @@ function renderOrders(){
   if(handoff||cur==null){
     panel.innerHTML=`<div class="center">${icon('control',28)}${handoff?'前のプレイヤーの行動は非表示です。':'CPU が交代を選んでいます…'}</div>`;return;
   }
+  if(view==='advice'){panel.innerHTML=adviceBox();return;}
   const s=b.sides[cur],p=s.active[slot],list=available();
   const forced=s.requestState==='switch';
   const current=s.activeRequest.active?.[slot];
@@ -315,7 +345,8 @@ function renderOrders(){
     actions=pending.map(a=>{
       const q=(a.target>0?s.foe:s).active[Math.abs(a.target)-1];
       const side=a.target>0?'相手':q===p?'自分':'味方';
-      return `<button data-do="target" class="${a.target<0?'ally':''}" data-loc="${a.target}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${side}　HP ${q.hp}/${q.maxhp}</small></span></button>`;
+      const d=(damageNow()[slot]?.[!!a.tera]||{})[a.id]?.[a.target];
+      return `<button data-do="target" class="${a.target<0?'ally':''}" data-loc="${a.target}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${side}　HP ${q.hp}/${q.maxhp}</small>${damageNote(d)}</span></button>`;
     }).join('');
   }else if(isSwitch){
     buttons=forced?`<b>${swaps[0]?.revival?'蘇生するポケモン':'次に出すポケモン'}</b>`:`<button data-do="cancel">${icon('back')} 技に戻る</button>`;
@@ -335,8 +366,117 @@ function renderOrders(){
     <div class="moves">${actions}</div>
     <div class="actions"><span class="note">${tag(cur)}${note}</span>
     ${selection.some(x=>x&&!x.pass)?'<button class="outline" data-do="clear" aria-label="選び直す" title="選び直す">'+icon('back',16)+'</button>':''}
-    <button class="outline" data-do="suggest" title="${difficulty[advice]}">${icon('sparkle',17)}${advice==='combo'?'連携AI提案':'AI提案'}</button>
+    <button class="outline" data-do="suggest" title="候補の行動を比べる">${icon('sparkle',17)}AI提案</button>
     <button class="primary" data-do="commit" ${enabled(ready&&!busy)}>${mode==='both'&&!committed[1]&&cur===0&&b.p2.requestState?'P1 を確定':'行動を確定'}${icon('arrow',17)}</button></div>`;
+}
+// The suggestion panel. Every line below is counted from the rollouts that
+// engine.advise ran; nothing here is a win rate.
+const troubles={miss:'が外れる',guard:'が守られる',immune:'が無効',fail:'が失敗する',flinch:'がひるむ',stuck:'が動けない'};
+function reasons(entry,most){
+  const n=entry.runs,s=b.sides[cur],good=[],bad=[];
+  const often=c=>c===n?'毎回':`${n}回中${c}回`;
+  const average=list=>list.reduce((a,x)=>a+x,0)/n;
+  const add=(list,weight,text)=>list.push([weight,text]);
+  for(const [side,list,verb,hurt] of [[s.foe,good,'倒す','を'],[s,bad,'倒れる','が']]){
+    const key=side===s?'us':'foe';
+    side.pokemon.forEach((p,k)=>{
+      const seen=entry.seen.map(x=>x[key][k]);
+      const ko=seen.filter(x=>x.ko).length,early=seen.filter(x=>x.early).length,loss=average(seen.map(x=>x.loss));
+      const nm=name(p),pct=Math.round(Math.abs(loss)*100);
+      const down=`${nm}${hurt}${early>=ko*.6?'行動前に':''}${verb}（${often(ko)}）`;
+      const hit=side===s?`${nm}が平均${pct}%受ける`:`${nm}に平均${pct}%`;
+      if(ko>=n/2)add(list,2+ko/n,down);
+      else if(loss>=.08)add(list,1+loss+ko/n,hit+(ko?`（${verb}のは${often(ko)}）`:''));
+      else if(ko)add(list,1+ko/n,down);
+      if(loss<=-.08)add(side===s?good:bad,.6,`${nm}が平均${pct}%回復`);
+      const ups=[],downs=[];
+      for(const key of Object.keys(stat)){
+        const moved=seen.filter(x=>x.boosts).map(x=>x.boosts[key]-p.boosts[key]).filter(Boolean);
+        if(moved.length<n/2)continue;
+        const v=Math.round(moved.reduce((a,x)=>a+x,0)/moved.length);
+        if(v>0)ups.push(stat[key]+'＋'+v);else if(v<0)downs.push(stat[key]+'−'+-v);
+      }
+      if(ups.length===5&&new Set(ups.map(x=>x.at(-1))).size===1)ups.splice(0,5,'全能力＋'+ups[0].at(-1));
+      if(ups.length)add(side===s?good:bad,1.2,`${nm}の${ups.join('・')}`);
+      if(downs.length)add(side===s?bad:good,.7,`${nm}の${downs.join('・')}`);
+    });
+  }
+  const half=key=>entry.seen.filter(x=>x[key]).length>=n/2;
+  if(half('tailwind')&&!s.sideConditions.tailwind)add(good,1.4,'追い風になる');
+  const room=!!b.field.getPseudoWeather('trickroom');
+  if(half('trickroom')!==room)add(good,1.4,room?'トリックルームが終わる':'トリックルームになる');
+  const counts={};
+  for(const x of entry.seen)for(const id of x.trouble)counts[id]=(counts[id]||0)+1;
+  for(const [id,c] of Object.entries(counts)){
+    const [k,kind]=id.split(':'),x=entry.pair[k];
+    if(c<n*.15||!x?.id||kind==='immune'&&!x.target)continue;
+    add(bad,.8+c/n,(['flinch','stuck'].includes(kind)?name(s.active[k]):fmtMove(x))+troubles[kind]+`（${often(c)}）`);
+  }
+  const pick=list=>list.sort((a,c)=>c[0]-a[0]).slice(0,most).map(x=>x[1]).join('、');
+  return [pick(good),pick(bad)];
+}
+function verdict(e){
+  return e.gap<=Math.max(.1,e.noise)?'1位とほぼ同じ':e.gap<=.6?'1位よりやや下':'1位よりかなり下';
+}
+function planCard(e,k,first,label){
+  const s=b.sides[cur],[good,bad]=reasons(e,first?3:2);
+  const combo=e.tags.includes('combo');
+  const tags=[label?`<em>${label}</em>`:k===0?'<em class="best">評価1位</em>':combo?'':`<em>${k+1}位</em>`];
+  if(combo)tags.unshift('<em class="combo">チームの連携</em>');
+  if(e.tags.includes('own'))tags.push('<em>いまの選択</em>');
+  // One turn does not show what a combo is for, so say what the rank covers.
+  if(k)tags.push(`<span>${combo?`この1ターンだけの評価では${k+1}位`:verdict(e)}</span>`);
+  return `<button class="plan" data-do="adopt" data-k="${k}"><span class="plan-tags">${tags.join('')}</span>
+    ${e.pair.map((x,n)=>x.pass?'':`<span class="plan-order"><b>${name(s.active[n])}</b>${detailOrder(s,x,e.pair).replace('◆ ','テラスタルして ')}</span>`).join('')}
+    ${good?`<span class="plan-good">${good}</span>`:''}${bad?`<span class="plan-bad">${bad}</span>`:''}${good||bad?'':'<span>大きな動きはない見込み</span>'}</button>`;
+}
+function adviceBox(){
+  const s=b.sides[cur],job=advised,result=job?.result;
+  const select=teams[cur].trigger&&b.turn<=2&&s.requestState==='move'?`<select id="adviceorder" aria-label="提案の並べ方">${options(adviceModes,advice)}</select>`:'';
+  const head=`<div class="command-head ${color(cur)}"><h2>${icon('sparkle')}AI提案</h2><div class="buttons">${select}<button data-do="closeadvice">${icon('back')} 自分で選ぶ</button></div></div>`;
+  if(!result)return head+`<div class="center advice-wait"><p>候補の行動を試しています…</p><span class="bar"><i id="advice-progress" style="width:0%"></i></span></div>`;
+  const rank=e=>result.list.indexOf(e);
+  const combo=advice==='combo'&&result.list.find(e=>e.tags.includes('combo'));
+  const shown=[...new Set([combo,...result.list].filter(Boolean))].slice(0,3);
+  const own=result.list.find(e=>e.tags.includes('own')),fit=result.list.find(e=>e.tags.includes('fit'));
+  const fixed=job.picks.findIndex(Boolean);
+  const more=own&&!shown.includes(own)?planCard(own,rank(own)):
+    fit&&!shown.includes(fit)?planCard(fit,rank(fit),false,`${name(s.active[fixed])}の選択を残すなら`):'';
+  const foe=result.replies.map(pair=>pair.map((x,k)=>x.pass?'':`${name(s.foe.active[k])} ${detailOrder(s.foe,x,pair)}`).filter(Boolean).join('、'));
+  const runs=result.list[0].runs;
+  return head+`<div class="plans">${shown.map((e,k)=>planCard(e,rank(e),k===0)).join('')}${more}</div>
+    <div class="advice-note">${foe.length?`<p><b>${result.forced?'相手の交代':'相手の行動'}の予想</b>　${[...new Set(foe)].join('<br>または　')}</p>`:''}
+    <p>${result.forced?'交代したあとの1ターンを':'この1ターンを'}${runs}回ずつ試した結果です。勝率ではありません。押すと選択に入り、確定するまで変えられます。</p></div>`;
+}
+function startAdvice(){
+  const picks=selection.map((x,k)=>x&&!choices.every(c=>c[k].pass)?x:null);
+  const key=[cur,b.turn,b.log.length,advice,picks.map(x=>x?.cmd||'')].join('|');
+  view='advice';pending=[];
+  if(advised?.key===key&&advised.battle===b&&advised.result){renderField();renderOrders();return;}
+  const job=advised={key,battle:b,picks};
+  const work=engine.advise(b,cur,teams,{picks,combo:advice==='combo'});
+  // Work in short slices, so the page keeps scrolling and can be cancelled.
+  const slice=()=>{
+    if(advised!==job||view!=='advice')return;
+    const until=Date.now()+14;
+    let step;
+    try{
+      do step=work.next();while(!step.done&&Date.now()<until);
+      if(step.done&&!step.value?.list.length)throw Error('試せる行動がありませんでした。');
+    }catch(err){
+      console.error(err);advised=null;closeAdvice();renderField();renderOrders();
+      message('AI提案を作れませんでした。'+err.message);return;
+    }
+    if(step.done){job.result=step.value;renderOrders();return;}
+    const bar=$('advice-progress');
+    if(bar?.style)bar.style.width=Math.min(100,Math.round(100*step.value.done/step.value.total))+'%';
+    setTimeout(slice,0);
+  };
+  renderField();renderOrders();
+  setTimeout(slice,0);
+}
+function closeAdvice(){
+  view=b.sides[cur].requestState==='switch'||selection[slot]?.swap?'switch':'move';
 }
 function render(){
   $('modes').innerHTML=modes.map(([id,sym,text])=>`<button data-do="mode" data-mode="${id}" aria-pressed="${id===mode}">${icon(sym,17)}${text}</button>`).join('');
@@ -389,6 +529,7 @@ function playStep(){
       const inputs=b.sides.map((s,i)=>committed[i]||engine.decide(b,i,teams,levels[i]));
       const orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x,pair)]):[]);
       const turn=b.turn;
+      if(b.sides.some(s=>s.requestState==='move'))shift=new Map(b.sides.flatMap(s=>s.pokemon.map(p=>[p,p.hp])));
       engine.resolve(b,inputs);
       record.push({turn,orders});
       readLog();
@@ -426,7 +567,7 @@ function restart(){
   b?.destroy();
   const seed=Array.from(crypto.getRandomValues(new Uint16Array(4)));
   b=engine.start(teams,seed);
-  logIndex=0;logRows=[];logItems=[];record=[];lastPlayer=0;committed=[null,null];
+  logIndex=0;logRows=[];logItems=[];record=[];shift=new Map();advised=null;lastPlayer=0;committed=[null,null];
   $('log').replaceChildren();
   appendLog('バトル開始','turnline');
   playing=mode==='auto';
@@ -469,8 +610,8 @@ function drawSetup(){
     ${draft.mode==='single'?`<label>操作する側<select id="manual">${options({0:'P1（手前）',1:'P2（奥）'},String(draft.manual))}</select></label>`:''}</div>
     <div class="row">${[0,1].map(i=>`<button class="${i===tab?'primary':'outline'}" data-do="tab" data-i="${i}">P${i+1} の編成</button>`).join('')}<button class="outline" data-do="random">${icon('swap',15)}ランダム</button></div>
     <div class="row"><label>チーム<select id="preset"><optgroup label="研究チーム">${markup(roster.filter(q=>q.trigger))}</optgroup><optgroup label="対戦相手">${markup(roster.filter(q=>!q.trigger))}</optgroup>${t.id==='custom'?markup([t]):''}</select></label>
-    <label>${cpu?'AIの強さ':'AI提案（手動側共通）'}<select id="${cpu?'setlevel':'advice'}">${options(difficulty,level)}</select></label></div>
-    ${level==='combo'?'<p>研究チームの初手は標準AIで連携を狙い、以降は上級AIで判断します。SB02・SB04は2ターン目まで連携を優先。定型連携がない場合は初手から上級です。</p>':''}
+    <label>${cpu?'AIの強さ':'AI提案の並べ方（手動側共通）'}<select id="${cpu?'setlevel':'advice'}">${options(cpu?difficulty:adviceModes,level)}</select></label></div>
+    ${!cpu?'<p>AI提案は上級AIと同じ読み方で候補を比べ、上位を理由つきで並べます。「連携を先頭に」は、研究チームの初手だけ定型の連携を一番上に出します。</p>':level==='combo'?'<p>研究チームの初手は標準AIで連携を狙い、以降は上級AIで判断します。SB02・SB04は2ターン目まで連携を優先。定型連携がない場合は初手から上級です。</p>':''}
     <p>${esc(t.hint||'矢印で先発と控えを入れ替えられます。')}${t.trigger&&!list.startsWith('12')?' 先発変更時はAIの定型連携が外れます。':''}</p>
     ${members}
     <details><summary>Showdown 形式で編集・読み込み</summary>
@@ -484,9 +625,10 @@ function drawSetup(){
     <div class="actions"><button data-do="close">キャンセル</button><button class="primary" data-do="apply">新しい対戦を開始 ${icon('arrow')}</button></div>`);
 }
 function help(){
-  mount('遊び方',`<h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。場の駒やチームの名前から個体情報を確認できます。</p>
+  mount('遊び方',`<h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。技の下の数字は、相手の最大HPに対するダメージの目安です。左右は相手の並び順で、急所と命中率は含みません。場の駒やチームの名前から個体情報を確認できます。</p>
+    <h3>AI提案</h3><p>候補の行動を、予想した相手の行動に対して乱数を変えながら1ターン試し、上位と理由を並べます。先に自分の行動を選んでおくと、それも一緒に比べます。押した案は選択に入るだけで、「行動を確定」までは変えられます。</p><p>見ているのは、個体情報の画面で確認できる両側の技・持ち物・能力と、現在の盤面です。相手が入力した行動、実際の乱数、ねむりやこんらんが何ターン続くかは使いません。先の展開までは読まないので、数ターンかけて効く手は低めに出ます。</p>
     <h3>操作モード</h3><p>片側手動は「対戦設定」で P1 と P2 を選択できます。両側手動は同じ端末で交互に入力します。全自動では一時停止・1手送りができます。途中でモードを切り替えると未解決の指示はリセットされます。</p>
-    <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。対戦設定で、手動側のAI提案とCPUの強さを選べます。</p>
+    <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。CPUの強さは対戦設定で選べます。</p>
     <h3>連携→上級</h3><p>研究チームの初手は標準AIの定型連携を使い、次のターンから上級AIが判断します。SB02・SB04は2ターン目のシンプルビームまで連携を優先します。先発を変更した場合や定型連携のないチームは最初から上級です。</p>
     <h3>今回の編成</h3>${teams.map((t,i)=>`<p>${tag(i)} ${esc(t.title)}　${esc(t.hint||'技や持ち物は対戦チームの名前から確認できます。')}</p>`).join('')}
     <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。設定・編成・対戦はこの端末のブラウザーに保存され、再読み込みしても続きから再開します。「対戦設定」の「共有リンクをコピー」で、同じ編成と設定を開くリンクを作れます。</p>
@@ -533,7 +675,7 @@ function handle(key,d){
       return;
     case 'apply':apply();return;
     case 'share':{
-      const url=shareLink(draft.teams,draft.levels[0]==='combo'||draft.advice==='combo'?'combo':'',draft.mode);
+      const url=shareLink(draft.teams,draft.levels[0]==='combo'?'combo':'',draft.mode);
       const field=$('share-url');
       field.value=url;field.hidden=false;
       Promise.resolve(globalThis.navigator?.clipboard?.writeText(url))
@@ -557,9 +699,11 @@ function handle(key,d){
     case 'pass':setChoice(available().find(x=>x.pass));return;
     case 'swap':setChoice(available().find(x=>x.swap===k));return;
     case 'target':setChoice(pending.find(x=>x.target===Number(d.loc)));return;
-    case 'suggest':
-      try{selection=[...engine.decide(b,cur,teams,advice)];}
-      catch(err){console.error(err);message('AI提案を作れませんでした。'+err.message);return;}
+    case 'suggest':startAdvice();return;
+    case 'closeadvice':closeAdvice();break;
+    case 'adopt':
+      if(!advised?.result)return;
+      selection=[...advised.result.list[k].pair];
       pickSlot(selection[0].pass?1:0);break;
     case 'commit':
       if(!selection.every(Boolean))return;
@@ -570,6 +714,8 @@ function handle(key,d){
     default:return;
   }
   renderField();renderOrders();
+  // The suggestion list is taller than the panel that replaces it.
+  if(key==='adopt'||key==='closeadvice')$('orders').scrollIntoView?.({block:'nearest'});
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-do]');
@@ -577,6 +723,7 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('change',({target:t})=>{
   if(t.dataset.level!=null){levels[+t.dataset.level]=t.value;persist();return;}
+  if(t.id==='adviceorder'){advice=t.value;persist();startAdvice();return;}
   if(t.id==='delay'){delay=Number(t.value);schedule();return;}
   if(t.id==='manual')draft.manual=+t.value;
   else if(t.id==='setmode')draft.mode=t.value;
