@@ -8,6 +8,7 @@ const {pack}=require('../sweep/catalog.cjs');
 const {teams}=require('../../guide/plans.cjs');
 const {build:stackTeam}=require('./stack.cjs');
 const {build:relayTeam,presets}=require('./relay.cjs');
+const {sets:roomTeam}=require('./tactics/rooms.cjs');
 const out=path.resolve(__dirname,'../../../docs');
 const write=(name,text)=>fs.writeFileSync(path.join(out,name),text);
 const research={
@@ -41,9 +42,9 @@ const {sets:lead,trigger,tera}=plans.get('K001');
 plans.set('K001F',{sets:variant({team:lead},'sashFish').team,trigger,tera});
 const roster=[];
 const names=new Map();
-function add(id,title,team,hint='',trigger='',tera=-1,stack,relay){
+function add(id,title,team,hint='',trigger='',tera=-1,stack,relay,room){
   const packed=pack(structuredClone(team));
-  roster.push({id,title,hint,trigger,tera,packed,stack,relay});
+  roster.push({id,title,hint,trigger,tera,packed,stack,relay,room});
   names.set(id,{sets:team});
 }
 function addPlan(id,[title,hint]){
@@ -70,6 +71,11 @@ for(const [id,[key,title,hint,mode]] of Object.entries(presets)){
   const p=relayTeam(key,mode);
   add(id,title,p.team,hint,p.trigger,-1,undefined,p.relay);
 }
+// Trick Room on turn one. The partner's order is left to the search. See ROOM.md.
+const rooms={
+  TR01:['psyLuna','サイコフィールド＋トリックルーム','初手はイエッサン♀がトリックルーム。ガチグマは攻撃かまもるで、かえんだまのやけどを待つ。次のターンから遅い方が先に動く。相手のねこだましはサイコフィールドで防げる。控えはグレンアルマのワイドフォースと、コータスのふんか。'],
+};
+for(const [id,[key,title,hint]] of Object.entries(rooms))add(id,title,roomTeam(key),hint,'trickroom',-1,undefined,undefined,true);
 if(process.argv[2]){
   const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'arena-'));
   const src=path.join(temp,'teams.json');

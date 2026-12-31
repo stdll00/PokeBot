@@ -8,7 +8,7 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 
 ## ダブルバトルを遊ぶ
 
-**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用30チームと対戦相手24チームを用意した。
+**[ブラウザーで対戦する](https://stdll00.github.io/PokeBot/)**　｜　**[オフライン版をダウンロード](https://raw.githubusercontent.com/stdll00/PokeBot/master/PokeBot.zip)**　ZIP を展開し、`PokeBot.html` をブラウザーで開く。インストールや通信は不要。SV レギュレーションH、Lv.50、4匹選出。研究用31チームと対戦相手24チームを用意した。
 
 | モード | 操作 |
 | --- | --- |
@@ -66,6 +66,10 @@ AIの強さは `npm run strength` で測る。上の固定120組で、研究チ�
 | [ゴルダック＋カメックス](https://stdll00.github.io/PokeBot/?team=SB06&opponent=rain&ai=combo) | 52/96勝 | 69/100勝 |
 
 毒寿司できょうえんをきもったまに替えると固定24構築に31勝、別の100組に44勝。[全2,864戦の結果、標準AIとの比較、苦手な相手](research/reg-h/arena/EXPERT.md)
+
+## 上級AIが見落とすトリックルーム
+
+**[イエッサン♀＋ガチグマで試す](https://stdll00.github.io/PokeBot/?team=TR01&opponent=swift&ai=combo)**。初手はイエッサン♀がトリックルーム、ガチグマは攻撃かまもる。これを決めるだけで、上級AI相手の未使用400組に288勝（72%）。同じ4匹を上級AIに任せると203勝。連携を使う構築では一番強く、連携なしで強い雨構築（279勝）と同じくらい。追い風や高速アタッカーに強く、ドドゲザンやサーフゴーは苦手。[動かし方、苦手な相手、うまくいかなかった73案](research/reg-h/arena/ROOM.md)
 
 ## からをやぶるを隣で生かす
 

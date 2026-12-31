@@ -13,7 +13,7 @@ const battle=(t,teams)=>{
 };
 
 test('every preset is legal, with no shared reserve or double tera in the available orders',t=>{
-  assert.equal(roster.length,54);
+  assert.equal(roster.length,55);
   assert.equal(roster.filter(t=>!t.trigger).length,24);
   const validator=core.TeamValidator.get(game.formatid);
   for(const r of roster){
