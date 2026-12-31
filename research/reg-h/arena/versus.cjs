@@ -37,13 +37,22 @@ function game(teams,seed,ais,level,times){
       if(++steps>4*turnLimit)throw Error('No progress');
       const plans=ais.map((ai,s)=>{
         const t=performance.now();
-        const plan=ai.decide(b,s,teams,level);
-        if(plan&&times)times[ai===load().current?'current':'baseline'].push(performance.now()-t);
+        let plan;
+        // An AI that throws stops a real game, so it forfeits here.
+        try{plan=ai.decide(b,s,teams,level);}
+        catch(err){
+          if(times)times.crashes[ai===load().current?'current':'baseline']++;
+          throw Object.assign(err,{forfeit:s});
+        }
+        if(plan&&times)times.ms[ai===load().current?'current':'baseline'].push(performance.now()-t);
         return plan;
       });
       ais[0].resolve(b,plans);
     }
     return b.winner==='P1'?1:b.winner==='P2'?0:.5;
+  }catch(err){
+    if(err.forfeit===undefined)throw err;
+    return err.forfeit===0?0:1;
   }finally{b.destroy();}
 }
 // Score for the current AI over both games of pair i: 0, 0.5, 1, 1.5 or 2.
@@ -52,6 +61,7 @@ function pair(i,level='expert',ais,times){
   const teams=teamsFor(i,env.opponents),seed=[71,9,i,2027];
   return game(teams,seed,[x,y],level,times)+(1-game(teams,seed,[y,x],level,times));
 }
+const newTimes=()=>({ms:{current:[],baseline:[]},crashes:{current:0,baseline:0}});
 function quantile(list,q){
   const s=list.toSorted((a,b)=>a-b);
   return s.length?s[Math.min(s.length-1,Math.floor(q*s.length))]:0;
@@ -65,7 +75,8 @@ function summarize(scores,times){
   const pct=v=>(50+50*v).toFixed(1)+'%';
   return {games:2*n,points,mean,clearlyWorse:mean+half<0,rate:pct(mean),low:pct(mean-half),high:pct(mean+half),
     better:d.filter(v=>v>0).length,worse:d.filter(v=>v<0).length,
-    ms:Object.fromEntries(Object.entries(times).map(([k,v])=>[k,{median:quantile(v,.5),p95:quantile(v,.95),max:quantile(v,1)}]))};
+    crashes:times.crashes||{current:0,baseline:0},
+    ms:Object.fromEntries(Object.entries(times.ms||{}).map(([k,v])=>[k,{median:quantile(v,.5),p95:quantile(v,.95),max:quantile(v,1)}]))};
 }
 function report(r,level){
   const f=v=>v.toFixed(0);
@@ -74,6 +85,7 @@ function report(r,level){
     `| 現在のAIの勝ち点 | ${r.points}/${r.games} |`,
     `| 勝率（95%区間） | ${r.rate}（${r.low}〜${r.high}） |`,
     `| 組の勝ち越し / 負け越し | ${r.better} / ${r.worse} |`,
+    `| 途中で止まった回数（現在 / 基準、負け扱い） | ${r.crashes.current} / ${r.crashes.baseline} |`,
     ...Object.entries(r.ms).map(([k,v])=>`| ${k==='current'?'現在':'基準'}AIの思考時間 中央値 / 95% / 最大 | ${f(v.median)} / ${f(v.p95)} / ${f(v.max)} ms |`)].join('\n');
 }
 async function main(){
@@ -88,10 +100,13 @@ async function main(){
     const worker=new Worker(__filename,{workerData:{w,workers,pairs,level}});
     worker.once('message',resolve);worker.once('error',reject);
   })));
-  const scores=new Array(pairs),times={current:[],baseline:[]};
+  const scores=new Array(pairs),times=newTimes();
   for(const p of parts){
     for(const [i,s] of p.scores)scores[i]=s;
-    for(const k of Object.keys(times))times[k].push(...p.times[k]);
+    for(const k of ['current','baseline']){
+      times.ms[k].push(...p.times.ms[k]);
+      times.crashes[k]+=p.times.crashes[k];
+    }
   }
   const r=summarize(scores,times),text=report(r,level);
   console.log(text);
@@ -99,7 +114,7 @@ async function main(){
   if(r.clearlyWorse){console.error('The current AI is clearly weaker than the baseline.');process.exitCode=1;}
 }
 if(!isMainThread&&workerData){
-  const {w,workers,pairs,level}=workerData,scores=[],times={current:[],baseline:[]};
+  const {w,workers,pairs,level}=workerData,scores=[],times=newTimes();
   for(let i=w;i<pairs;i+=workers)scores.push([i,pair(i,level,undefined,times)]);
   parentPort.postMessage({scores,times});
 }else if(require.main===module){
