@@ -10,13 +10,18 @@ const color=i=>i===0?'blue':'red';
 const hp=p=>Math.ceil(100*p.hp/p.maxhp);
 const tag=i=>`<span class="badge ${color(i)}">P${i+1}</span>`;
 const typeName=t=>types[t]?.[1]||t;
-const name=p=>jp(p.species.name).replace(/^(.+)（(ヒスイ|アローラ|ガラル|パルデア|ヒート|ウォッシュ|フロスト|スピン|カット)）$/,'$2$1');
+const callName=species=>jp(species).replace(/^(.+)（(ヒスイ|アローラ|ガラル|パルデア|ヒート|ウォッシュ|フロスト|スピン|カット)）$/,'$2$1');
+const name=p=>callName(p.species.name);
 const enabled=v=>v?'':'disabled';
 const stat={atk:'攻撃',def:'防御',spa:'特攻',spd:'特防',spe:'素早さ',accuracy:'命中',evasion:'回避'};
 const short={atk:'攻',def:'防',spa:'特攻',spd:'特防',spe:'速',accuracy:'命',evasion:'避'};
 const statuses={brn:'やけど',frz:'こおり',par:'まひ',psn:'どく',slp:'ねむり',tox:'もうどく',fnt:'ひんし'};
-const conditions={raindance:'雨',sunnyday:'晴れ',snow:'雪',sandstorm:'砂嵐',trickroom:'トリックルーム',tailwind:'おいかぜ',electricterrain:'エレキフィールド',psychicterrain:'サイコフィールド',grassyterrain:'グラスフィールド',mistyterrain:'ミストフィールド'};
+const conditions={raindance:'雨',sunnyday:'晴れ',snow:'雪',sandstorm:'砂嵐',trickroom:'トリックルーム',tailwind:'追い風',electricterrain:'エレキフィールド',psychicterrain:'サイコフィールド',grassyterrain:'グラスフィールド',mistyterrain:'ミストフィールド'};
 const weather=w=>conditions[toID(w)]||jp(w);
+// Conditions of one side, in the order they are shown.
+const sideNames={tailwind:'追い風',reflect:'リフレクター',lightscreen:'ひかりのかべ',auroraveil:'オーロラベール',safeguard:'しんぴのまもり',mist:'しろいきり',
+  stealthrock:'ステルスロック',spikes:'まきびし',toxicspikes:'どくびし',stickyweb:'ねばねばネット',grasspledge:'湿原',firepledge:'火の海',waterpledge:'虹'};
+const roomNames={trickroom:'トリックルーム',gravity:'じゅうりょく',magicroom:'マジックルーム',wonderroom:'ワンダールーム'};
 const difficulty={easy:'初級',normal:'標準',expert:'上級',combo:'連携→上級'};
 // Order of the AI suggestions for a person. Both show the same comparison.
 const adviceModes={combo:'連携を先頭に',expert:'評価順'};
@@ -99,7 +104,7 @@ function subject(id){
   const raw=id.split(': ')[1]||'';
   const team=Teams.unpack(teams[sideOf(id)].packed);
   const set=team.find(p=>p.name===raw||Dex.species.get(p.species).baseSpecies===raw);
-  return jp(set?.species||raw);
+  return callName(set?.species||raw);
 }
 function appendLog(html,classname){
   const el=document.createElement('div');
@@ -149,68 +154,6 @@ function shareLink(list,ai,startMode){
   if(startMode==='auto')query.set('mode','auto');
   return base+'?'+query;
 }
-function readLog(){
-  const labels={'-crit':'急所に当たった！','-supereffective':'効果は抜群！','-resisted':'効果はいまひとつ…','-immune':'効果がない！','-miss':'攻撃が外れた','-fail':'技が失敗した','-clearallboost':'能力変化が元に戻った'};
-  const log=$('log');
-  for(;logIndex<b.log.length;logIndex++){
-    let line=b.log[logIndex];
-    // Split requests contain exact HP and the public percentage twice.
-    if(line.startsWith('|split|')){line=b.log[logIndex+1];logIndex+=2;}
-    const [,event,w='',v='',n='',info='']=line.split('|');
-    if(event==='turn'){appendLog('TURN '+String(w).padStart(2,'0'),'turnline');continue;}
-    const i=/^p[12]/.test(w)?sideOf(w):lastSide;
-    const who=()=>`<strong>${subject(w)}</strong>`;
-    let text='',minor=false;
-    switch(event){
-      case 'switch':case 'drag':text=`P${i+1} は ${who()} を繰り出した！`;break;
-      case 'move':
-        lastSide=i;
-        text=`${who()} の <b>${jp(v)}</b>！`;
-        if(/^p[12]/.test(n)&&n!==w&&!info.includes('spread'))text+=` → ${sideOf(n)===i?'味方の':''}${subject(n)}`;
-        break;
-      case '-damage':case '-heal':text=subject(w)+(event==='-heal'?' が回復':' にダメージ')+'　HP '+esc(v.split(' ')[0]);minor=true;break;
-      case 'faint':text=who()+' は倒れた。';break;
-      case '-terastallize':text=who()+` が ${typeName(v)}テラスタル！`;break;
-      case '-boost':case '-unboost':case '-setboost':
-        text=`${subject(w)} の ${stat[v]||esc(v)} ${event==='-unboost'?'−':event==='-boost'?'＋':'→ '}${esc(n)}`;minor=true;break;
-      // Weather set by an ability carries [from] and [of]; only per-turn upkeep repeats.
-      case '-weather':if(v!=='[upkeep]')text=w==='none'?'天候が元に戻った':`天候が ${weather(w)} になった。`;break;
-      case '-copyboost':text=`${who()} が ${subject(v)} の能力変化をコピー！`;break;
-      case '-enditem':text=who()+` が ${teamName(v)} を消費した。`;break;
-      case '-ability':text=who()+` の ${jp(v)}！`;break;
-      case '-activate':
-        if(v==='ability: Symbiosis')text=who()+' のきょうせい！ '+subject(info.replace('[of] ',''))+' に '+jp(n)+' を渡した。';
-        if(v==='ability: Commander')text=who()+' のしれいとう！ ヘイラッシャと合体！';
-        break;
-      case '-status':text=who()+` は ${statuses[v]||esc(v)} になった。`;break;
-      case '-curestatus':text=who()+` の ${statuses[v]||esc(v)} が治った。`;break;
-      case '-fieldstart':case '-fieldend':text=weather(w.replace('move: ',''))+(event==='-fieldstart'?' が始まった。':' が終わった。');break;
-      case '-sidestart':case '-sideend':text=`P${i+1} の `+weather(v.replace('move: ',''))+(event==='-sidestart'?' が始まった。':' が終わった。');break;
-      case '-start':
-        if(v.startsWith('perish'))text=who()+' のほろびのカウント '+esc(v.at(-1));
-        else if(v==='confusion')text=who()+' は混乱した。';
-        else if(v==='Substitute')text=who()+' はみがわりを出した。';
-        else if(v.startsWith('ability: '))text=who()+' の '+jp(v.slice(9))+'！';
-        break;
-      case '-hitcount':text=`${esc(v)} 回当たった！`;minor=true;break;
-      case '-prepare':text=who()+` は ${jp(v)} の準備をしている。`;break;
-      case '-clearnegativeboost':text=subject(w)+' の下がった能力が元に戻った';minor=true;break;
-      case '-endability':text=who()+` の ${jp(v)} が消えた。`;break;
-      case '-end':
-        if(v==='confusion')text=who()+' の混乱が解けた。';
-        else if(v==='Substitute')text=who()+' のみがわりが消えた。';
-        else if(v.startsWith('ability: '))text=jp(v.slice(9))+' の効果が切れた。';
-        break;
-      case '-singleturn':text=who()+' の '+jp(v.replace('move: ',''))+'！';minor=true;break;
-      case 'cant':text=who()+' は'+(v==='flinch'?'ひるんだ！':'動けない！');break;
-      case 'win':text=esc(w)+' の勝利！';break;
-      case 'tie':text='引き分け';break;
-      default:if(labels[event]){text=labels[event];minor=true;}
-    }
-    if(text)appendLog(text,'event '+color(i)+(minor?' muted':''));
-  }
-  log.scrollTop=log.scrollHeight;
-}
 function renderTeams(){
   $('teams').innerHTML=`<div class="panelhead"><h2>${icon('users')} 対戦チーム</h2><button data-do="team" title="手持ちを変える" aria-label="手持ちを変える">${icon('edit',17)}</button></div>`+
     b.sides.map((s,i)=>`<section class="side ${color(i)}">
@@ -253,18 +196,29 @@ function fieldUnit(p,i,k){
   const mods=Object.entries(p.boosts).filter(([,v])=>v).map(([key,v])=>`<span class="${v<0?'bad':''}">${short[key]}${v>0?'+':''}${v}</span>`);
   if(p.status)mods.unshift(`<span class="bad">${statuses[p.status]||''}</span>`);
   if(p.volatiles.perishsong)mods.unshift(`<span class="bad">滅 ${p.volatiles.perishsong.duration}</span>`);
-  return `<button class="unit ${color(i)} ${k?'b':''} ${!p.hp||p.volatiles.commanding?'faint':''} ${valid?'valid':''} ${focus?'sel':''}" data-do="${valid?'target':'info'}" data-loc="${loc}" data-i="${i}" data-k="${k}" aria-label="P${i+1} ${name(p)} HP ${p.hp}/${p.maxhp}">
+  return `<button class="unit ${color(i)} ${k?'b':''} ${!p.hp||p.volatiles.commanding?'faint':''} ${valid?i===cur?'valid own':'valid':''} ${focus?'sel':''}" data-do="${valid?'target':'info'}" data-loc="${loc}" data-i="${i}" data-k="${k}" aria-label="P${i+1} ${name(p)} HP ${p.hp}/${p.maxhp}">
     <div class="token ${p.terastallized?'tera':''}" style="--type:${types[type]?.[0]||'#588bb9'}"><div class="core"><div>${emblem(type)}</div></div>${p.hp?sprite(p.species):''}</div>
     <div class="plate"><div class="row"><em>P${i+1}</em><span class="name">${name(p)}</span>${p.terastallized?icon('gem',14):''}<small>Lv.50</small></div>
     <span class="bar" style="--was:${Math.ceil(100*was/p.maxhp)}%"><i style="width:${percent}%;${percent<=20?'background:#ea524a':percent<=50?'background:#f6ad31':''}"></i></span>
     <div class="hp"><b>HP</b>${change?`<i class="${change<0?'down':'up'}">${change<0?'−':'＋'}${Math.abs(change)}</i>`:''}<span>${p.volatiles.commanding?'合体中':p.hp+' / '+p.maxhp}</span></div>
     ${p.hp?`<div class="mods">${mods.join('')}</div>`:''}</div></button>`;
 }
+// A field effect with the turns it has left. The simulator counts down at the
+// end of each turn, so before a turn the number includes the one to come.
+function fieldTag(label,state,side='',mark=''){
+  const left=state.duration||0,layers=state.layers||0;
+  const count=left?`<b class="${left===1?'last':''}">残り${left}</b>`:layers>1?`<b>×${layers}</b>`:'';
+  return `<span class="env ${side}" title="${label}${left?`　このターンを含めて残り${left}ターン`:''}">${mark}${label}${count}</span>`;
+}
 function renderField(){
   const f=b.field;
-  const env=[f.weather,f.terrain,f.getPseudoWeather('trickroom')?'trickroom':''].filter(Boolean).map(t=>`<span class="env">${t==='raindance'?icon('rain',16):''}${weather(t)}</span>`);
-  for(const s of b.sides)if(s.sideConditions.tailwind)env.push(`<span class="env">P${s.n+1} 追い風</span>`);
-  $('arena').innerHTML=`<div class="fieldtags"><span>TURN <strong>${String(b.turn).padStart(2,'0')}</strong></span>${env.join('')}</div>
+  const tags=[[f.weather,weather(f.weather),f.weatherState],[f.terrain,weather(f.terrain),f.terrainState],
+    ...Object.entries(roomNames).map(([id,label])=>[f.getPseudoWeather(id)&&id,label,f.pseudoWeather[id]])]
+    .filter(([id])=>id).map(([id,label,state])=>fieldTag(label,state,'',id==='raindance'?icon('rain',16):'')).join('');
+  const sides=b.sides.map((s,i)=>Object.entries(sideNames).filter(([id])=>s.sideConditions[id])
+    .map(([id,label])=>fieldTag(label,s.sideConditions[id],color(i),`<em>P${i+1}</em>`)).join(''));
+  $('arena').innerHTML=`<div class="fieldtags"><span>TURN <strong>${String(b.turn).padStart(2,'0')}</strong></span>${tags}${sides[1]}</div>
+  ${sides[0]?`<div class="fieldtags near">${sides[0]}</div>`:''}
   <div class="pad red"></div><div class="pad"></div>`+b.sides.map((s,i)=>s.active.map((p,k)=>fieldUnit(p,i,k)).join('')).join('');
   let content='';
   if(b.ended)content=`<h2>${b.winner?esc(b.winner)+' の勝利！':'引き分け'}</h2><p>${b.turn} ターンで決着</p><button data-do="restart" class="primary">${icon('restart')}もう一度対戦</button>`;
@@ -283,7 +237,8 @@ function detailOrder(s,x,pair){
   if(x.swap)return (x.revival?'蘇生 ':'交代 ')+name(s.pokemon[x.swap-1]);
   const swap=x.target<0&&pair[-x.target-1]?.swap;
   const target=swap?s.pokemon[swap-1]:x.target&&(x.target>0?s.foe:s).active[Math.abs(x.target)-1];
-  return (x.tera?'◆ ':'')+fmtMove(x)+(target?' → '+name(target):'');
+  const whose=x.target<0&&target!==s.active[pair.indexOf(x)]?'味方の':'';
+  return (x.tera?'◆ ':'')+fmtMove(x)+(target?' → '+whose+name(target):'');
 }
 // Damage of each move this turn, calculated once per turn and side.
 function damageNow(){
@@ -299,10 +254,12 @@ const range=d=>{
   const lo=Math.floor(d.min*100),hi=Math.floor(d.max*100);
   return d.effect==='none'?'無効':(lo===hi?lo:lo+'–'+hi)+'%';
 };
-const damageText=(d,label='')=>`<i class="${d.sure?'sure':d.maybe?'maybe':''}">${label}${d.sure?'倒せる':range(d)}</i>`;
+const damageText=(d,label='')=>`<i class="${d.wait?'':d.sure?'sure':d.maybe?'maybe':''}">${label}${d.sure&&!d.wait?'倒せる':range(d)}</i>`;
+const laterText='<i>当たるのは次のターン</i>';
 function damageNote(d){
   if(!d)return '';
   const effect={super:'効果は抜群',weak:'効果はいまひとつ'}[d.effect];
+  if(d.wait)return `<small class="reach"><i>${range(d)}</i>${laterText}</small>`;
   const text=range(d)+(d.sure?' 倒せる':d.maybe?' 乱数で倒せる':d.holds?' HP1で耐える':'');
   return `<small class="reach"><i class="${d.sure?'sure':d.maybe?'maybe':''}">${text}</i>${effect?`<i>${effect}</i>`:''}${d.tera?`<i>テラスタル後 ${range(d.tera)}</i>`:''}</small>`;
 }
@@ -317,8 +274,10 @@ function moveCard(m,list,p){
     m.id==='fling'?Dex.items.get(p.item).fling?.basePower:m.id==='acrobatics'&&!p.item?110:d.basePower;
   const sub=d.category==='Status'?'変化':(d.category==='Physical'?'物理':'特殊')+'　威力 '+(bp||'—');
   const hits=damageNow()[slot]?.[terastallize]?.[m.id]||damageNow()[slot]?.[false]?.[m.id]||{};
-  const foes=[1,2].filter(loc=>hits[loc]),ally=d.target==='allAdjacent'&&(hits[-1]||hits[-2]);
-  const reach=foes.map(loc=>damageText(hits[loc],foes.length>1||b.sides[1-cur].active.filter(q=>q.hp).length>1?loc===1?'左 ':'右 ':'')).join('')+(ally?damageText(ally,'味方 '):'');
+  // A charged move goes to the target it was given on the turn before.
+  const aimed=p.volatiles[m.id]?.targetLoc;
+  const foes=[1,2].filter(loc=>hits[loc]&&(!aimed||loc===aimed)),ally=d.target==='allAdjacent'&&(hits[-1]||hits[-2]);
+  const reach=foes.map(loc=>damageText(hits[loc],foes.length>1||b.sides[1-cur].active.filter(q=>q.hp).length>1?loc===1?'左 ':'右 ':'')).join('')+(ally?damageText(ally,'味方 '):'')+(foes.some(loc=>hits[loc].wait)?laterText:'');
   return `<button class="${cls}" ${enabled(can)} data-do="move" data-id="${m.id}" title="${fmtMove(m)} ${typeName(type)} ${sub} 命中 ${d.accuracy===true?'必中':d.accuracy||'—'}">
     ${chip(type)}<span><b>${fmtMove(m)}</b><small>${sub}${pp?`<span class="mobile-pp">　PP ${m.pp}</span>`:''}</small>${reach?`<small class="reach">${reach}</small>`:''}</span>
     <span class="pp">${pp?'PP '+pp:''}</span></button>`;
@@ -356,12 +315,7 @@ function renderOrders(){
   if(view==='target'){
     buttons=`<button data-do="cancel">${icon('back')} 技に戻る</button>`;
     note=`${fmtMove(pending[0])} の対象を選択`;
-    actions=pending.map(a=>{
-      const q=(a.target>0?s.foe:s).active[Math.abs(a.target)-1];
-      const side=a.target>0?'相手':q===p?'自分':'味方';
-      const d=(damageNow()[slot]?.[!!a.tera]||{})[a.id]?.[a.target];
-      return `<button data-do="target" class="${a.target<0?'ally':''}" data-loc="${a.target}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${side}　HP ${q.hp}/${q.maxhp}</small>${damageNote(d)}</span></button>`;
-    }).join('');
+    actions=aimRows(s,p);
   }else if(isSwitch){
     buttons=forced?`<b>${swaps[0]?.revival?'蘇生するポケモン':'次に出すポケモン'}</b>`:`<button data-do="cancel">${icon('back')} 技に戻る</button>`;
     note=swaps[0]?.revival?'ひんしの味方を選択':'控えを選択';
@@ -377,11 +331,26 @@ function renderOrders(){
   if(complete&&view!=='target')note='両方の行動を確認してください';
   const ready=complete&&view!=='target';
   panel.innerHTML=(b.turn===1&&!record.length?teamStrip():'')+`<div class="command-head ${color(cur)}"><div class="tabs">${tabs}</div><div class="buttons">${buttons}</div></div>
-    <div class="moves">${actions}</div>
+    <div class="${view==='target'?'aims':'moves'}">${actions}</div>
     <div class="actions"><span class="note">${tag(cur)}${note}</span>
     ${selection.some(x=>x&&!x.pass)?'<button class="outline" data-do="clear" aria-label="選び直す" title="選び直す">'+icon('back',16)+'</button>':''}
     <button class="outline" data-do="suggest" title="候補の行動を比べる">${icon('sparkle',17)}AI提案</button>
     <button class="primary" data-do="commit" ${enabled(ready&&!busy)}>${mode==='both'&&!committed[1]&&cur===0&&b.p2.requestState?'P1 を確定':'行動を確定'}${icon('arrow',17)}</button></div>`;
+}
+// Targets laid out like the field: one row for each side, P2 above P1, and the
+// left Pokémon on the left, so that foes and the ally never share a row.
+function aimRows(s,user){
+  return [1,0].map(i=>{
+    const own=i===cur,active=b.sides[i].active;
+    if(!pending.some(a=>a.target<0===own))return '';
+    const seats=active.map((q,k)=>{
+      const a=pending.find(x=>x.target===(own?-1:1)*(k+1)),where=k?'右':'左';
+      if(!a)return `<span class="seat-off">${q?name(q):''}<small>${!q?.hp?'ひんし':q===user?'技を使う':'選べない'}</small></span>`;
+      const d=(damageNow()[slot]?.[!!a.tera]||{})[a.id]?.[a.target];
+      return `<button data-do="target" data-loc="${a.target}">${chip(q.getTypes()[0])}<span><b>${name(q)}</b><small>${where}　HP ${q.hp}/${q.maxhp}</small>${damageNote(d)}</span></button>`;
+    }).join('');
+    return `<div class="aim ${color(i)} ${own?'ally':'foe'}"><b class="aim-side">${own?'味方':'相手'}</b>${seats}</div>`;
+  }).join('');
 }
 // Before the first turn, show that the team is the player's to choose.
 function teamStrip(){
@@ -524,7 +493,11 @@ function nextPlayer(){
   view='move';pending=[];slot=null;selection=[null,null];
   handoff=mode==='both'&&cur!=null&&cur!==lastPlayer;
   if(cur!=null){
+    // Imprison hides from the request that a shared move cannot be used.
+    const banned=(x,k)=>x.id&&!x.locked&&b.sides[cur].active[k].moveSlots.find(m=>m.id===x.id)?.disabled;
     choices=engine.choices(b.sides[cur]);
+    const usable=choices.filter(pair=>!pair.some(banned));
+    if(usable.length)choices=usable;
     for(const k of [0,1])if(choices.every(pair=>pair[k].pass))selection[k]=choices[0][k];
     pickSlot(selection[0]?1:0);
     lastPlayer=cur;
@@ -548,11 +521,21 @@ function playStep(){
   setTimeout(()=>{
     if(ticket!==id)return;
     try{
-      const inputs=b.sides.map((s,i)=>committed[i]||engine.decide(b,i,teams,levels[i]));
-      const orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x,pair)]):[]);
-      const turn=b.turn;
-      if(b.sides.some(s=>s.requestState==='move'))shift=new Map(b.sides.flatMap(s=>s.pokemon.map(p=>[p,p.hp])));
-      engine.resolve(b,inputs);
+      const turn=b.turn,moving=b.sides.some(s=>s.requestState==='move'),hp=new Map(b.sides.flatMap(s=>s.pokemon.map(p=>[p,p.hp])));
+      let orders;
+      for(let tries=0;;tries++){
+        const inputs=b.sides.map((s,i)=>committed[i]||engine.decide(b,i,teams,levels[i]));
+        orders=inputs.map((pair,i)=>pair?pair.map((x,k)=>[name(b.sides[i].active[k]),detailOrder(b.sides[i],x,pair)]):[]);
+        try{watching(()=>engine.resolve(b,inputs));break;}
+        catch(err){
+          // The simulator refuses a move sealed by Imprison only when it is
+          // chosen, and marks it. The CPU then chooses again.
+          const refused=b.sides.some((s,i)=>!committed[i]&&s.choice.error);
+          for(const s of b.sides)s.clearChoice();
+          if(!refused||tries>=8)throw err;
+        }
+      }
+      if(moving)shift=hp;
       record.push({turn,orders});
       readLog();
       committed=[null,null];
@@ -588,7 +571,8 @@ function restart(){
   stop();
   b?.destroy();
   const seed=Array.from(crypto.getRandomValues(new Uint16Array(4)));
-  b=engine.start(teams,seed);
+  b=null;told.clear();
+  b=watching(()=>engine.start(teams,seed));
   logIndex=0;logRows=[];logItems=[];record=[];shift=new Map();advised=null;lastPlayer=0;committed=[null,null];
   $('log').replaceChildren();
   appendLog('バトル開始','turnline');
@@ -659,7 +643,8 @@ function drawSettings(){
 }
 function help(){
   mount('遊び方',`<h3>手持ちを選ぶ</h3><p>「手持ち」から、レギュレーションHで使えるポケモンを自由に選べます。選ぶとよく使われる技・持ち物・努力値が入り、どれも変えられます。登録は4〜6匹で、上の4匹が出場します。組んだチームはこの端末に残ります。用意されたチームを1匹だけ変えることもできますが、変えると定型の連携は使わなくなります。</p>
-    <h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。技の下の数字は、相手の最大HPに対するダメージの目安です。左右は相手の並び順で、急所と命中率は含みません。場の駒やチームの名前から個体情報を確認できます。</p>
+    <h3>行動を決める</h3><p>技を選び、攻撃する相手か味方をクリックします。対象の画面は場と同じ並びで、相手と味方の行が分かれています。2匹の行動を決めたら「行動を確定」。テラスタルは技を選ぶ前に指定します。技の下の数字は、相手の最大HPに対するダメージの目安です。左右は相手の並び順で、急所と命中率は含みません。「当たるのは次のターン」は、今のターンは力をためるだけの技です。場の駒やチームの名前から個体情報を確認できます。</p>
+    <h3>場の表示とログ</h3><p>天候・フィールド・追い風・壁などの「残り3」は、これから行動するターンを含めてあと3ターン続くという意味です。「残り1」はこのターンの終わりに切れます。ログの「特攻 が 2 段階下がった（＋1 → −1）」は、変化の前と後の段階です。駒の横に出る「特攻-1」は現在の段階で、ログの右側の数字と同じです。</p>
     <h3>AI提案</h3><p>候補の行動を、予想した相手の行動に対して乱数を変えながら1ターン試し、上位と理由を並べます。先に自分の行動を選んでおくと、それも一緒に比べます。押した案は選択に入るだけで、「行動を確定」までは変えられます。</p><p>見ているのは、個体情報の画面で確認できる両側の技・持ち物・能力と、現在の盤面です。相手が入力した行動、実際の乱数、ねむりやこんらんが何ターン続くかは使いません。先の展開までは読まないので、数ターンかけて効く手は低めに出ます。</p>
     <h3>操作モード</h3><p>片側手動は「対戦設定」で P1 と P2 を選択できます。両側手動は同じ端末で交互に入力します。全自動では一時停止・1手送りができます。途中でモードを切り替えると未解決の指示はリセットされます。</p>
     <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。CPUの強さは対戦設定で選べます。</p>

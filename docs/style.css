@@ -43,8 +43,8 @@ aside{grid-template-rows:auto 1fr}
 .pad{position:absolute;border:2px solid #ecffffd4;box-shadow:inset 0 0 0 4px #ffffff5c,inset 0 0 0 9px #398aa63d,0 5px 1px #12628d72,0 12px 16px #2756694a;background:linear-gradient(180deg,#519ac6,#84deec 24%,#b9f3f2);border-radius:100%;left:2.5%;width:51%;top:63%;height:21%}
 .pad.red{left:50%;top:37%;width:47%;height:15%}
 .pad:after{content:"";position:absolute;inset:17% 3%;border-radius:100%;border:2px solid #ffffffbf}
-.blue{--team:var(--p1)}
-.red{--team:var(--p2)}
+.blue{--team:var(--p1);--tint:#eef2ff;--edge:#b9c5fa}
+.red{--team:var(--p2);--tint:#fef0ee;--edge:#f3b9b4}
 .unit{position:absolute;top:47%;height:49%;width:24%;padding:0;background:none;border:0;flex-direction:column;gap:0;justify-content:flex-end;left:3.4%;transition:filter .18s}
 .unit.b{left:28.5%}
 .unit.red{top:5%;left:50%;width:22.7%;height:41%;flex-direction:column-reverse}
@@ -110,7 +110,6 @@ aside{grid-template-rows:auto 1fr}
 .moves{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:16px 0;align-content:start;flex:1}
 .moves button{padding:12px 15px;text-align:left;gap:12px;justify-content:flex-start;border:1px solid var(--line);background:#fbfcff;min-height:69px;border-radius:11px}
 .moves button:not(:disabled):hover,.moves button.picked{border-color:var(--blue);background:#f1f5ff;box-shadow:0 0 0 1px var(--blue)}
-.moves button.ally{border:1px solid #6295fb;background:#eef5ff}
 .moves button .type{width:36px}
 .moves b{font-weight:720;font-size:16px}
 .moves small,.tabs small,.roster-member small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:3px}
@@ -393,4 +392,46 @@ h3+.pick{border:1px solid var(--line);border-radius:10px}
   .thumb{width:40px;height:40px}
   .roster-member .member{gap:9px;padding-inline:2px}
   .slots .pick b{font-size:13.5px}
+}
+
+/* Turns left on field effects. The near side's own effects sit beside it. */
+.fieldtags .env{white-space:nowrap}
+.fieldtags .env b{padding:1px 6px;border-radius:5px;background:#26416c;color:#fff;font-weight:750;white-space:nowrap}
+.fieldtags .env b.last{background:#b54708}
+.fieldtags .env.blue,.fieldtags .env.red{box-shadow:inset 3px 0 var(--team);padding-left:12px}
+.fieldtags .env em{color:var(--team);font-style:normal;font-weight:800}
+.fieldtags.near{top:auto;left:auto;right:2.6%;bottom:6%;max-width:41%;justify-content:flex-end}
+/* Choosing a target: one row for each side, as on the field */
+.aims{display:grid;gap:10px;padding:16px 0;align-content:start;flex:1}
+.aim{display:grid;grid-template-columns:34px 1fr 1fr;gap:10px;padding:8px;border-radius:13px;background:var(--tint)}
+.aim-side{display:grid;place-items:center;border-radius:8px;background:var(--team);color:#fff;font-size:13px;font-weight:800;writing-mode:vertical-rl;letter-spacing:.12em}
+.aim.ally{background:none;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.aim.ally .aim-side{background:#fff;color:var(--team);box-shadow:inset 0 0 0 1.5px var(--team)}
+.aim button,.seat-off{min-width:0;min-height:62px;padding:9px 13px;border-radius:10px;gap:11px;justify-content:flex-start;text-align:left}
+.aim button{border:1.5px solid var(--team)}
+.aim.ally button{border-style:dashed}
+.aim button:hover:not(:disabled){background:var(--tint);box-shadow:0 0 0 1px var(--team)}
+.aim button .type{width:32px}
+.aim b{font-size:15px;font-weight:720}
+.aim .aim-side{font-size:13px}
+.aim small{display:block;margin-top:2px;color:var(--muted);font-weight:500;font-size:11.5px}
+.aim button>span:last-child{min-width:0}
+.aim .reach i{white-space:normal}
+.aim .reach{display:flex;flex-wrap:wrap;gap:1px 9px;color:#40516e;font-weight:650}
+.seat-off{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;color:#8797af;font-size:13px}
+.unit.valid.own .plate{outline:3px dashed #dfe8ff}
+.unit.valid.own .core{filter:none}
+@media(max-width:620px){
+  .aims{gap:8px;padding:10px 0 12px}
+  .aim{grid-template-columns:24px 1fr 1fr;gap:6px;padding:6px;border-radius:11px}
+  .aim .aim-side{font-size:11.5px}
+  .aim button,.seat-off{padding:7px 8px;gap:7px;min-height:58px}
+  .aim button .type{width:22px}
+  .aim b{font-size:13px}
+  .aim small,.aim .reach{font-size:10.5px}
+  .fieldtags{gap:3px}
+  .fieldtags .env{padding:2px 5px;font-size:9.5px;gap:3px}
+  .fieldtags .env b{padding:0 4px}
+  .fieldtags .env.blue,.fieldtags .env.red{padding-left:7px}
+  .fieldtags.near{max-width:36%;bottom:4%}
 }

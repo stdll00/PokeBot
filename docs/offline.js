@@ -9,5 +9,5 @@ function offlineHTML([html,css,art,license,...js]){
     .replace('href="licenses.txt"','download="licenses.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(license)+'"')
     .replace('</body>',()=>js.map(src=>'<script>'+src.replace(/<\/script/ig,'<\\/script')+'</script>').join('\n')+'</body>');
 }
-offlineHTML.files=['index.html','style.css','arena.svg','licenses.txt','sim.js','roster.js','dex.js','game.js','icons.js','sprites.js','team.js','ui.js'];
+offlineHTML.files=['index.html','style.css','arena.svg','licenses.txt','sim.js','roster.js','dex.js','game.js','icons.js','sprites.js','team.js','log.js','ui.js'];
 if(typeof module==='object')module.exports=offlineHTML;
