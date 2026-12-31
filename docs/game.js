@@ -543,7 +543,8 @@ function createArena(core,options={}) {
   // Damage of every move as Showdown calculates it, for the position before
   // the turn: lowest and highest roll, no critical hit. Returns
   // out[slot][tera][move id][target loc], where tera is the user's own Tera.
-  // An ally hit after its own Tera in the same turn is under `.tera`.
+  // An ally hit after its own Tera in the same turn is under `.tera`. `.wait`
+  // marks a move that only charges this turn.
   function damages(b,i){
     const state=b.toJSON(),out=[{},{}];
     const s=b.sides[i];
@@ -568,7 +569,11 @@ function createArena(core,options={}) {
               const t=(loc>0?foes:us)[Math.abs(loc)-1];
               if(!active(t))continue;
               let d=null;
-              try{d=estimate(sim,user,t,m.id);}catch{}
+              // A charging move raises stats first and may only hit next turn.
+              const kept={...user.boosts},ready=!!user.volatiles[m.id];
+              try{d=estimate(sim,user,t,m.id,ready);}catch{}
+              user.boosts=kept;
+              if(!ready){delete user.volatiles.twoturnmove;delete user.volatiles[m.id];}
               if(!d)continue;
               if(!allyOnly)found[loc]=d;
               else if(found[loc])found[loc].tera=d;
@@ -579,9 +584,10 @@ function createArena(core,options={}) {
     }
     return out;
   }
-  function estimate(sim,p,t,id){
+  function estimate(sim,p,t,id,ready){
     let move=sim.dex.getActiveMove(id);
     sim.setActiveMove(move,p,t);
+    const wait=!!move.flags.charge&&!ready&&sim.singleEvent('TryMove',move,null,p,t,move)===null;
     sim.singleEvent('ModifyType',move,null,p,t,move,move);
     sim.singleEvent('ModifyMove',move,null,p,t,move,move);
     move=sim.runEvent('ModifyType',p,t,move,move);
@@ -614,7 +620,7 @@ function createArena(core,options={}) {
     const mod=t.getMoveHitData(move).typeMod||0;
     // A full-HP Focus Sash or Sturdy survives a single hit.
     const holds=hits[1]===1&&t.hp===t.maxhp&&(t.hasItem('focussash')||t.hasAbility('sturdy')&&!move.ignoreAbility);
-    return {min:min/t.maxhp,max:max/t.maxhp,effect:mod>0?'super':mod<0?'weak':'',holds:holds&&max>=t.hp,
+    return {min:min/t.maxhp,max:max/t.maxhp,wait,effect:mod>0?'super':mod<0?'weak':'',holds:holds&&max>=t.hp,
       sure:!holds&&min>=t.hp,maybe:!holds&&max>=t.hp};
   }
   function decide(b,i,teams,level='normal'){
