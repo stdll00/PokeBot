@@ -37,8 +37,13 @@ function fromLink(key){
   const id=params.get(key);
   let team=null;
   if(id==='custom'&&params.get(key+'Data')){
-    try{team=engine.custom(Teams.export(Teams.unpack(unb64(params.get(key+'Data')))));}
-    catch(err){linkError='リンクのチームを読み込めませんでした。'+err.message;}
+    let packed='';
+    try{packed=unb64(params.get(key+'Data'));}
+    catch{linkError='リンクのチームを読み込めませんでした。リンクが途中で切れていないか確認してください。';}
+    if(packed){
+      try{team=engine.custom(Teams.export(Teams.unpack(packed)));}
+      catch(err){linkError='リンクのチームを読み込めませんでした。'+err.message;}
+    }
   }else team=roster.find(t=>t.id===id);
   if(!team)return null;
   team=structuredClone(team);
@@ -91,17 +96,27 @@ function persist(){
 // Continue the saved battle after a reload. Returns false to start a new one.
 function resume(){
   if(!saved?.battle)return false;
-  let next;
-  try{next=PokeCore.Battle.fromJSON(saved.battle);}
-  catch(err){console.error(err);return false;}
-  b=next;
-  logIndex=b.log.length;logRows=[];logItems=[];record=saved.record||[];lastSide=saved.lastSide||0;
-  lastPlayer=0;committed=[null,null];playing=false;
-  $('log').replaceChildren();
-  for(const [html,classname] of saved.log||[])appendLog(html,classname);
-  nextPlayer();
+  try{
+    b=PokeCore.Battle.fromJSON(saved.battle);
+    logIndex=b.log.length;logRows=[];logItems=[];
+    record=Array.isArray(saved.record)?saved.record:[];lastSide=saved.lastSide===1?1:0;
+    lastPlayer=0;committed=[null,null];playing=false;
+    $('log').replaceChildren();
+    for(const [html,classname] of Array.isArray(saved.log)?saved.log:[])appendLog(String(html),String(classname));
+    nextPlayer();
+  }catch(err){console.error(err);return false;}
   message('前回の対戦を続きから再開しました。「再戦」で最初から始められます。');
   return true;
+}
+// Start from the saved battle, or a new one. Damaged saved data falls back
+// to the default teams and settings instead of leaving a blank page.
+function boot(){
+  if(resume())return;
+  try{restart();return;}
+  catch(err){console.error(err);}
+  teams=[roster[0],roster.find(t=>t.id==='rain')];levels=['normal','expert'];mode='single';manual=0;advice='normal';
+  restart();
+  message('保存データを読み込めなかったため、初期設定で始めました。');
 }
 // A link that opens the same teams, order and AI settings.
 function shareLink(list,ai,startMode){
@@ -388,7 +403,7 @@ function restart(){
   b?.destroy();
   const seed=Array.from(crypto.getRandomValues(new Uint16Array(4)));
   b=engine.start(teams,seed);
-  logIndex=0;logRows=[];record=[];lastPlayer=0;committed=[null,null];
+  logIndex=0;logRows=[];logItems=[];record=[];lastPlayer=0;committed=[null,null];
   $('log').replaceChildren();
   appendLog('バトル開始','turnline');
   playing=mode==='auto';
@@ -550,5 +565,5 @@ document.addEventListener('change',({target:t})=>{
 });
 dialog.addEventListener('close',schedule);
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
-if(!resume())restart();
+boot();
 if(linkError)message(linkError);

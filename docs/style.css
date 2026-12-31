@@ -150,7 +150,7 @@ dialog::backdrop{background:#0c1a37a1;backdrop-filter:blur(3px)}
 dialog .panelhead{background:white;position:sticky;top:0;z-index:4}
 .dialog-body{padding:19px 22px}
 .dialog-body p,.caption{line-height:1.8;font-size:13px;color:#526580;margin:7px 0 18px;white-space:pre-line}
-.dialog-body select,.dialog-body textarea{padding:10px;border:1px solid #cdd7e7;border-radius:8px;width:100%;background:#fff;margin-top:6px}
+.dialog-body select,.dialog-body textarea,#share-url{padding:10px;border:1px solid #cdd7e7;border-radius:8px;width:100%;background:#fff;margin-top:6px}
 .dialog-body label{font-size:13px;font-weight:700;flex:1;display:block}
 .dialog-body textarea{height:172px;resize:vertical;font:12px/1.55 monospace}
 .dialog-body .row{gap:9px;margin:9px 0 13px}
