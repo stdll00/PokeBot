@@ -18,14 +18,20 @@ function element(){
     showModal(){this.open=true;}, close(){this.open=false;},
     addEventListener(){}, insertAdjacentHTML(){}};
 }
-function page(search){
+function storage(){
+  const data=new Map();
+  return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+}
+function page(search,localStorage=storage()){
   const els={},errors=[];
   const document={getElementById:id=>els[id]||(els[id]=element()),createElement:element,
     querySelectorAll:()=>[],addEventListener(){}};
   const context=vm.createContext({document,setTimeout,clearTimeout,structuredClone,crypto,URLSearchParams,URL,Blob,
-    location:{search,protocol:'https:'},console:{...console,error:e=>errors.push(e)}});
+    TextEncoder,TextDecoder,btoa,atob,localStorage,
+    location:{search,protocol:'https:',origin:'https://stdll00.github.io',pathname:'/PokeBot/'},
+    console:{...console,error:e=>errors.push(e)}});
   for(const src of scripts)vm.runInContext(fs.readFileSync(path.join(docs,src),'utf8'),context,{filename:src});
-  return {els,errors,run:code=>vm.runInContext(code,context)};
+  return {els,errors,localStorage,run:code=>vm.runInContext(code,context)};
 }
 test('index.html loads every script that the offline build embeds',()=>{
   const offline=require(path.join(docs,'offline.js'));
@@ -60,3 +66,53 @@ test('an automatic battle in the page runs to the end and logs ability weather',
   assert.ok(log.includes('天候が 晴れ になった。'),'sun from Drought');
   assert.ok(log.some(row=>row.endsWith('の勝利！')||row==='引き分け'));
 });
+
+async function steps(run,n){
+  for(let i=0;i<n&&!run('b.ended');i++){
+    run(`handle('step',{})`);
+    await new Promise(resolve=>setTimeout(resolve,60));
+  }
+}
+test('a reload continues the saved battle with its log and settings',async()=>{
+  const first=page('?mode=auto&team=sun&opponent=rain');
+  await steps(first.run,3);
+  const turn=first.run('b.turn'),rows=first.els.log.children.length;
+  assert.ok(turn>=3);
+  const again=page('',first.localStorage);
+  assert.deepEqual(again.errors,[]);
+  assert.equal(again.run('b.turn'),turn);
+  assert.equal(again.run('teams.map(t=>t.id).join()'),'sun,rain');
+  assert.equal(again.run('mode'),'auto');
+  assert.equal(again.els.log.children.length,rows);
+  assert.match(again.els.toast.textContent,/続きから再開/);
+  await steps(again.run,2);
+  assert.ok(again.run('b.turn')>turn||again.run('b.ended'));
+  assert.deepEqual(again.errors,[]);
+  // A link starts the battle it names instead of the saved one.
+  const linked=page('?team=rain&opponent=sun',first.localStorage);
+  assert.equal(linked.run('teams.map(t=>t.id).join()'),'rain,sun');
+  assert.equal(linked.run('b.turn'),1);
+});
+test('a shared link reopens a custom team in its order',()=>{
+  const {run,els}=page('');
+  run(`setup(0);
+    const text=Teams.export(Teams.unpack(Roster.roster.find(t=>t.id==='rain').packed));
+    draft.teams[0]=engine.custom(text);draft.teams[0].order='2143';
+    draft.teams[1]=structuredClone(Roster.roster.find(t=>t.id==='sun'));draft.advice='combo';
+    handle('share',{});`);
+  const url=new URL(els['share-url'].value);
+  assert.equal(url.origin+url.pathname,'https://stdll00.github.io/PokeBot/');
+  assert.equal(url.searchParams.get('team'),'custom');
+  assert.equal(url.searchParams.get('ai'),'combo');
+  const opened=page(url.search);
+  assert.deepEqual(opened.errors,[]);
+  assert.equal(opened.run('teams[0].order'),'2143');
+  assert.equal(opened.run('teams[0].packed'),run('draft.teams[0].packed'));
+  assert.equal(opened.run('teams[1].id'),'sun');
+  assert.equal(opened.run('levels[0]'),'combo');
+  assert.equal(opened.run('b.p1.active[0].species.id'),run('Teams.unpack(draft.teams[0].packed)[1].species.toLowerCase()'));
+  const broken=page('?team=custom&teamData=bm90LWEtdGVhbQ');
+  assert.equal(broken.run('teams[0].id'),Roster_first(broken.run));
+  assert.match(broken.els.toast.textContent,/読み込めませんでした/);
+});
+function Roster_first(run){return run('Roster.roster[0].id');}
