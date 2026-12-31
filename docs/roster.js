@@ -584,6 +584,15 @@ const Roster = {
         "ghost": false,
         "copy": false
       }
+    },
+    {
+      "id": "TR01",
+      "title": "サイコフィールド＋トリックルーム",
+      "hint": "初手はイエッサン♀がトリックルーム。ガチグマは攻撃かまもるで、かえんだまのやけどを待つ。次のターンから遅い方が先に動く。相手のねこだましはサイコフィールドで防げる。控えはグレンアルマのワイドフォースと、コータスのふんか。",
+      "trigger": "trickroom",
+      "tera": -1,
+      "packed": "Indeedee|IndeedeeF|PsychicSeed|PsychicSurge|FollowMe,TrickRoom,HelpingHand,Psychic|Relaxed|252,,252,,4,|F|,,,,,0||50|,,,,,Fairy]Ursaluna||FlameOrb|Guts|Facade,HeadlongRush,Earthquake,Protect|Brave|252,252,,,4,|M|,,,,,0||50|,,,,,Normal]Armarouge||LifeOrb|FlashFire|ExpandingForce,HeatWave,TrickRoom,Protect|Quiet|252,,,252,4,|M|,0,,,,0||50|,,,,,Psychic]Torkoal||Charcoal|Drought|Eruption,WeatherBall,EarthPower,Protect|Quiet|252,,,252,4,|M|,0,,,,0||50|,,,,,Fire",
+      "room": true
     }
   ],
   "ja": {

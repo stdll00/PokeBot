@@ -174,6 +174,9 @@ function createArena(core,options={}) {
         relayPlan(s,team,cmds,can);
       }else if(team.stack){
         stackPlan(s,team.stack,cmds,can);
+      }else if(team.room){
+        // Set Trick Room at once. The partner attacks beside it.
+        if(b.turn===1&&can(0,'trickroom'))cmds[0]='move trickroom';
       }else if(team.id==='B006'&&l.species.id==='shiftry'&&r.species.id==='rabsca'&&can(0,'explosion')){
         cmds[0]='move explosion'+(s.activeRequest.active[0].canTerastallize?' terastallize':'');
         cmds[1]=can(1,'revivalblessing')?'move revivalblessing':'move protect';
@@ -624,6 +627,10 @@ function createArena(core,options={}) {
     // search. The delayed Commander plan needs a second turn for Simple Beam.
     if(level==='combo'){
       level=opening(b,teams[i])?'normal':'expert';
+      // Trick Room teams fix only the setter's move and search the partner's.
+      const set=level==='normal'&&teams[i].room&&s.requestState==='move'?
+        options.filter(p=>p[0].id==='trickroom'&&!p[0].tera):[];
+      if(set.length)return search(s,baseline(s,teams[i],'expert',set),set,teams[i],teams[1-i]);
     }
     const base=baseline(s,teams[i],level,options);
     if(level!=='expert'||s.requestState!=='move')return base;

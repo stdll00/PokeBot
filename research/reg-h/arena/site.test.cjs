@@ -50,7 +50,7 @@ test('the bundled engine plays every preset against the default opponent',()=>{
     }
     return out;
   })()`);
-  assert.equal(result.length,54);
+  assert.equal(result.length,55);
   assert.ok(result.every(turn=>turn>=2));
 });
 test('an automatic battle in the page runs to the end and logs ability weather',async()=>{
