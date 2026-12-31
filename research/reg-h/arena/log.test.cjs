@@ -101,6 +101,19 @@ test('a charging move shows the damage after its own boost, and when it lands',(
     if(!run(`b.log.some(l=>l.startsWith('|-crit'))`))assert.ok(dealt>=d.min-1e-9&&dealt<=d.max+1e-9,`${dealt} not in ${d.min}..${d.max}`);
   }
 });
+test('damage is still shown on later turns, for charging moves too',()=>{
+  const {run,els}=page('');
+  run(helpers);
+  run(`mode='single';manual=0;stage4(${JSON.stringify([['Pelipper',['Splash'],'','Drizzle'],['Archaludon',['Electro Shot','Meteor Beam','Splash'],'','Stamina']])},${JSON.stringify([['Snorlax',['Splash'],'','Thick Fat'],['Dondozo',['Splash']]])})`);
+  for(const order of ['electroshot 1','splash','splash']){
+    const turn=run('b.turn'),d=run(`engine.damages(b,0)[1][false]`);
+    for(const id of ['electroshot','meteorbeam'])for(const loc of [1,2])assert.ok(d[id][loc]?.max>0,`${id} on turn ${turn}`);
+    run(`handle('slot',{k:1})`);
+    assert.equal((els.orders.innerHTML.match(/<small class="reach">/g)||[]).length,2,'turn '+turn);
+    run(`play(['splash','${order}'])`);
+    assert.equal(run('b.turn'),turn+1);
+  }
+});
 test('a move sealed by Imprison is not offered, and does not stop the CPU',async()=>{
   const {run,els,errors}=page('');
   run(helpers);

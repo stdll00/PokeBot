@@ -555,6 +555,8 @@ function createArena(core,options={}) {
       const sim=Battle.fromJSON({...state,prng:[1,2,3,4],prngSeed:[1,2,3,4],log:[],inputLog:[]});
       try{
         const us=sim.sides[i].active,foes=sim.sides[1-i].active;
+        // The copy starts with an empty log, so no earlier move line is there to mark.
+        sim.lastMoveLine=-1;
         // Berries and gems change the numbers but must stay for the next move.
         for(const q of sim.getAllActive()){q.eatItem=()=>true;q.useItem=()=>true;}
         if(teraSlot>=0)sim.actions.terastallize(us[teraSlot]);
