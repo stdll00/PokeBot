@@ -130,3 +130,30 @@ test('the log shows multi-hit counts, charging, White Herb, removed abilities an
   assert.deepEqual(rows,['5 回当たった！',`${p2} は エレクトロビーム の準備をしている。`,`${p1} の下がった能力が元に戻った`,
     `${p2} の げきりゅう が消えた。`,`${p1} の混乱が解けた。`,'かがくへんかガス の効果が切れた。']);
 });
+test('a new battle replaces the saved log instead of adding to it',async()=>{
+  const first=page('?mode=auto&team=sun&opponent=rain');
+  await steps(first.run,2);
+  first.run(`restart()`);
+  const rows=first.els.log.children.length;
+  const again=page('',first.localStorage);
+  assert.equal(again.els.log.children.length,rows);
+  assert.equal(again.els.log.children.filter(row=>row.textContent==='バトル開始').length,1);
+});
+test('damaged saved data still starts a battle',()=>{
+  for(const value of ['{broken','null','[]','{"battle":{"bad":1},"log":"x"}','{"teams":[{"id":"x"},{}],"battle":null}',
+    '{"teams":"sun","levels":3,"mode":{},"battle":null}']){
+    const storage=storage_with(value);
+    const {run}=page('',storage);
+    assert.ok(run('b&&b.turn>=1&&!b.ended'),value);
+    assert.equal(run('b.sides.length'),2,value);
+  }
+});
+function storage_with(value){
+  const data=new Map([['pokebot:v1',value]]);
+  return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+}
+test('a cut-off link explains itself in Japanese',()=>{
+  const {run,els}=page('?team=custom&teamData=%%not-base64!!');
+  assert.equal(run('teams[0].id'),run('Roster.roster[0].id'));
+  assert.match(els.toast.textContent,/途中で切れていないか/);
+});
