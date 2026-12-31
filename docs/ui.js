@@ -160,6 +160,15 @@ function readLog(){
         else if(v==='Substitute')text=who()+' はみがわりを出した。';
         else if(v.startsWith('ability: '))text=who()+' の '+jp(v.slice(9))+'！';
         break;
+      case '-hitcount':text=`${esc(v)} 回当たった！`;minor=true;break;
+      case '-prepare':text=who()+` は ${jp(v)} の準備をしている。`;break;
+      case '-clearnegativeboost':text=subject(w)+' の下がった能力が元に戻った';minor=true;break;
+      case '-endability':text=who()+` の ${jp(v)} が消えた。`;break;
+      case '-end':
+        if(v==='confusion')text=who()+' の混乱が解けた。';
+        else if(v==='Substitute')text=who()+' のみがわりが消えた。';
+        else if(v.startsWith('ability: '))text=jp(v.slice(9))+' の効果が切れた。';
+        break;
       case '-singleturn':text=who()+' の '+jp(v.replace('move: ',''))+'！';minor=true;break;
       case 'cant':text=who()+' は'+(v==='flinch'?'ひるんだ！':'動けない！');break;
       case 'win':text=esc(w)+' の勝利！';break;
