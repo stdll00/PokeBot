@@ -31,14 +31,15 @@ Pokémon Showdown の対戦エンジンを使い、4匹選出のダブルで味�
 
 [GitHub Actions](https://github.com/stdll00/PokeBot/actions/workflows/pages.yml) が `master` の [docs](docs) または公開ワークフローに変更が入ると配信する。手動で再公開する場合も同じワークフローで `master` を選ぶ。ローカルでサイトを確認する場合はリポジトリ直下で `python -m http.server 8000 --bind 127.0.0.1 --directory docs` を起動し、`http://127.0.0.1:8000/` を開く。
 
-開発用には Node.js と ZIP 作成用の `zip` コマンドを用意する。UIやチームを変更したらオフライン版も更新する。
+開発用には Node.js と ZIP 作成用の `zip` コマンドを用意する。UIやチームを変更したらオフライン版も更新する。`npm run arena` はチャンピオンズ側のチーム定義も読むため、`research/champions` の依存も入れる。
 
 ```sh
 cd research/reg-h
 npm ci
+npm ci --prefix ../champions
 npm run arena
 npm run offline
-node --test arena/*.test.cjs
+npm test
 node arena/bench.cjs 120 normal
 node arena/bench.cjs 120 expert
 ```
