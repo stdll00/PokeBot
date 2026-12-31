@@ -44,6 +44,8 @@ node arena/bench.cjs 120 normal
 node arena/bench.cjs 120 expert
 ```
 
+[Test ワークフロー](https://github.com/stdll00/PokeBot/actions/workflows/test.yml)が push と PR ごとに、全テスト、サイト・オフライン版・対戦帳の再ビルドを実行し、生成物がコミット済みのものと一致するかを確認する。
+
 </details>
 
 ## 上級AIに4割勝てる連携
