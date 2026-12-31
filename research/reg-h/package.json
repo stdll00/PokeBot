@@ -9,6 +9,7 @@
   },
   "scripts": {
     "arena": "node arena/build.cjs",
-    "offline": "node arena/pack.cjs"
+    "offline": "node arena/pack.cjs",
+    "test": "node --test arena/*.test.cjs"
   }
 }
