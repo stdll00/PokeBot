@@ -11,6 +11,7 @@
     "arena": "node arena/build.cjs",
     "offline": "node arena/pack.cjs",
     "strength": "node arena/strength.cjs",
+    "versus": "node arena/versus.cjs",
     "test": "node --test arena/*.test.cjs sweep/*.test.cjs"
   }
 }
