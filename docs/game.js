@@ -1,7 +1,9 @@
 'use strict';
 // Only the resolver receives the human orders. The AI runs before either
 // side has submitted choices to the battle, even in pass-and-play mode.
-function createArena(core) {
+// options tune the expert search for experiments (arena/versus.cjs --tuning).
+// The defaults are what the site uses: one turn, two predicted replies, one seed.
+function createArena(core,options={}) {
   const {Battle,Teams,TeamValidator,Dex,toID,counter,danger,active,attack,rank,endgame,noSpread}=core;
   const formatid='gen9vgc2024regh';
   const pass={cmd:'pass',pass:true};
@@ -297,39 +299,63 @@ function createArena(core) {
     for(const {p} of sorted.slice(0,6))add(p);
     return [...out.values()].slice(0,11);
   }
+  // depth: turns played out per rollout; extra: further foe replies beyond the
+  // predicted and simple ones; seeds: random streams per reply.
+  const {depth=1,extra=0,seeds=1}=options;
   function search(s,base,options,team,opponent){
     const b=s.battle;
     const pool=candidates(s,base,options);
     const foe=s.foe,other=choices(foe);
     const predicted=baseline(foe,opponent,'normal',other);
     const replies=[predicted,baseline(foe,{},'easy',other)];
+    if(extra){
+      const seen=new Set(replies.map(order));
+      for(const q of candidates(foe,predicted,other)){
+        if(replies.length>=2+extra)break;
+        if(!seen.has(order(q))){seen.add(order(q));replies.push(q);}
+      }
+    }
+    const plans=(sim,i)=>baseline(sim.sides[i],i===s.n?team:opponent,'normal',choices(sim.sides[i]));
+    // Replacements after U-turn or a faint, chosen by the standard AI.
+    const refill=(sim,midTurn)=>{
+      while(!sim.ended&&sim.requestState==='switch'&&(!midTurn||sim.queue.list.some(a=>a.choice==='move'))){
+        resolve(sim,sim.sides.map((side,i)=>side.requestState?plans(sim,i):null));
+      }
+    };
     // Do not roll out using the real RNG, input history or log. Showdown otherwise
     // reuses the log array by reference when restoring a serialized battle.
     const state=b.toJSON();
     let best=base,bestScore=-Infinity;
     for(const [index,p] of pool.entries()){
-      let sum=0,worst=Infinity;
-      for(const [j,q] of replies.entries()){
-        const seed=[37,533,b.turn,1181+j*61];
+      let sum=0,worst=Infinity,counted=0;
+      for(const [j,q] of replies.entries())for(let k=0;k<seeds;k++){
+        const seed=[37,533+k*97,b.turn,1181+j*61];
         const sim=Battle.fromJSON({...state,prng:seed,prngSeed:seed,log:[],inputLog:[]});
         try{
-          resolve(sim,s.n===0?[p,q]:[q,p]);
+          // A reply the copied battle rejects is skipped instead of ending the search.
+          try{resolve(sim,s.n===0?[p,q]:[q,p]);}
+          catch{continue;}
           // U-turn and similar moves pause Showdown for a replacement.
           // Evaluate the remaining attacks too, with no input from the user.
-          while(!sim.ended&&sim.requestState==='switch'&&sim.queue.list.some(a=>a.choice==='move')){
-            const replacements=sim.sides.map((side,i)=>{
-              if(!side.requestState)return null;
-              return baseline(side,i===s.n?team:opponent,'normal',choices(side));
-            });
-            resolve(sim,replacements);
-          }
+          refill(sim,true);
+          // A later turn is only a forecast: if it cannot be played out,
+          // score the position reached so far.
+          try{
+            for(let turn=1;turn<depth&&!sim.ended;turn++){
+              refill(sim,false);
+              if(sim.ended||sim.requestState!=='move')break;
+              resolve(sim,[0,1].map(i=>plans(sim,i)));
+              refill(sim,true);
+            }
+          }catch{}
           const us=sim.sides[s.n];
           const score=sim.ended?(sim.winner===us.name?15:sim.winner?-15:0):utility(us)-utility(us.foe);
-          sum+=score;
+          sum+=score;counted++;
           worst=Math.min(worst,score);
         }finally{sim.destroy();}
       }
-      const score=sum/2+.25*worst+(index===0 ? .15 : 0);
+      if(!counted)continue;
+      const score=sum/counted+.25*worst+(index===0 ? .15 : 0);
       if(score>bestScore){best=p;bestScore=score;}
     }
     return best;

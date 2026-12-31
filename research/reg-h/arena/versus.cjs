@@ -4,8 +4,9 @@
 // seats and seed, swapping only which AI controls which side. Team and seat
 // advantages cancel, and two identical AIs score exactly 50%.
 //
-//   node arena/versus.cjs [pairs=192] [level=expert] [--if-changed]
+//   node arena/versus.cjs [pairs=192] [level=expert] [--if-changed] [--tuning='{"extra":2}']
 //
+// --tuning passes search options to the current AI only (see docs/game.js).
 // To accept a new AI as the reference, copy docs/game.js over the baseline.
 const fs=require('node:fs');
 const path=require('node:path');
@@ -13,13 +14,13 @@ const os=require('node:os');
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const files={current:path.resolve(__dirname,'../../../docs/game.js'),baseline:path.join(__dirname,'baseline/game.js')};
 const turnLimit=60;
-let cached;
+let cached,tuning={};
 function load(){
   if(cached)return cached;
   const core=require('./core.cjs');
   const {roster}=require('./bench.cjs');
   cached={core,opponents:roster.filter(t=>!t.trigger),
-    current:require(files.current)(core),baseline:require(files.baseline)(core)};
+    current:require(files.current)(core,tuning),baseline:require(files.baseline)(core)};
   return cached;
 }
 // Pair i: all 552 ordered pairs of the 24 opponent teams before repeating.
@@ -91,13 +92,15 @@ function report(r,level){
 async function main(){
   const args=process.argv.slice(2).filter(a=>!a.startsWith('--'));
   const pairs=+(args[0]||192),level=args[1]||'expert';
+  const option=process.argv.find(a=>a.startsWith('--tuning='));
+  if(option)tuning=JSON.parse(option.slice(9));
   if(process.argv.includes('--if-changed')&&fs.readFileSync(files.current,'utf8')===fs.readFileSync(files.baseline,'utf8')){
     console.log('docs/game.js is identical to the baseline; skipped.');
     return;
   }
   const workers=Math.min(os.availableParallelism(),pairs);
   const parts=await Promise.all(Array.from({length:workers},(_,w)=>new Promise((resolve,reject)=>{
-    const worker=new Worker(__filename,{workerData:{w,workers,pairs,level}});
+    const worker=new Worker(__filename,{workerData:{w,workers,pairs,level,tuning}});
     worker.once('message',resolve);worker.once('error',reject);
   })));
   const scores=new Array(pairs),times=newTimes();
@@ -108,13 +111,14 @@ async function main(){
       times.crashes[k]+=p.times.crashes[k];
     }
   }
-  const r=summarize(scores,times),text=report(r,level);
+  const r=summarize(scores,times),text=report(r,level+(option?' '+JSON.stringify(tuning):''));
   console.log(text);
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,text+'\n');
   if(r.clearlyWorse){console.error('The current AI is clearly weaker than the baseline.');process.exitCode=1;}
 }
 if(!isMainThread&&workerData){
   const {w,workers,pairs,level}=workerData,scores=[],times=newTimes();
+  tuning=workerData.tuning;
   for(let i=w;i<pairs;i+=workers)scores.push([i,pair(i,level,undefined,times)]);
   parentPort.postMessage({scores,times});
 }else if(require.main===module){
