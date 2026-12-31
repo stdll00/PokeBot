@@ -23,13 +23,37 @@ const fmtMove=m=>m.id==='recharge'?'反動で動けない':m.id==='struggle'?'�
 const options=(obj,current)=>Object.entries(obj).map(([key,text])=>`<option value="${key}" ${key===current?'selected':''}>${esc(text)}</option>`).join('');
 const dialog=$('dialog');
 const params=new URLSearchParams(location.search);
-const preset=key=>roster.find(t=>t.id===params.get(key));
-let teams=[preset('team')||roster[0],preset('opponent')||roster.find(t=>t.id==='rain')];
+// Settings, teams and the battle are kept on this device between visits.
+const storeKey='pokebot:v1';
+const store={
+  get(){try{return JSON.parse(localStorage.getItem(storeKey)||'null');}catch{return null;}},
+  set(value){try{localStorage.setItem(storeKey,JSON.stringify(value));}catch{}},
+};
+// Custom teams travel in links as the packed team in base64url.
+const b64=text=>btoa(String.fromCharCode(...new TextEncoder().encode(text))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const unb64=text=>new TextDecoder().decode(Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)));
+let linkError='';
+function fromLink(key){
+  const id=params.get(key);
+  let team=null;
+  if(id==='custom'&&params.get(key+'Data')){
+    try{team=engine.custom(Teams.export(Teams.unpack(unb64(params.get(key+'Data')))));}
+    catch(err){linkError='リンクのチームを読み込めませんでした。'+err.message;}
+  }else team=roster.find(t=>t.id===id);
+  if(!team)return null;
+  team=structuredClone(team);
+  const order=params.get(key+'Order')||'',size=Teams.unpack(team.packed).length;
+  if([...order].sort().join('')===Array.from({length:size},(_,k)=>k+1).join(''))team.order=order;
+  return team;
+}
+const linked=['team','opponent','ai','mode'].some(key=>params.has(key));
+const saved=linked?null:store.get();
+let teams=saved?.teams||[fromLink('team')||roster[0],fromLink('opponent')||roster.find(t=>t.id==='rain')];
 const openingLevel=params.get('ai')==='combo'?'combo':'normal';
-let levels=[openingLevel,'expert'],mode=params.get('mode')==='auto'?'auto':'single',manual=0;
-let advice=openingLevel;
+let levels=saved?.levels||[openingLevel,'expert'],mode=saved?.mode||(params.get('mode')==='auto'?'auto':'single'),manual=saved?.manual??0;
+let advice=saved?.advice||openingLevel;
 let b,playing=false,delay=1650,timer,pending,cur,choices,slot,selection,view,terastallize,committed,handoff;
-let draft,tab,logIndex=0,lastSide=0,logRows=[],flash,record=[];
+let draft,tab,logIndex=0,lastSide=0,logRows=[],logItems=[],flash,record=[];
 let busy=false,ticket=0;
 const human=i=>mode==='both'||(mode==='single'&&manual===i);
 const identity=i=>human(i)?'プレイヤー '+(i+1):'CPU';
@@ -59,7 +83,39 @@ function subject(id){
 function appendLog(html,classname){
   const el=document.createElement('div');
   el.className=classname;el.innerHTML=html;
-  $('log').append(el);logRows.push(el.textContent);
+  $('log').append(el);logRows.push(el.textContent);logItems.push([html,classname]);
+}
+function persist(){
+  store.set({teams,levels,mode,manual,advice,battle:b?.toJSON()??null,log:logItems,record,lastSide});
+}
+// Continue the saved battle after a reload. Returns false to start a new one.
+function resume(){
+  if(!saved?.battle)return false;
+  let next;
+  try{next=PokeCore.Battle.fromJSON(saved.battle);}
+  catch(err){console.error(err);return false;}
+  b=next;
+  logIndex=b.log.length;logRows=[];logItems=[];record=saved.record||[];lastSide=saved.lastSide||0;
+  lastPlayer=0;committed=[null,null];playing=false;
+  $('log').replaceChildren();
+  for(const [html,classname] of saved.log||[])appendLog(html,classname);
+  nextPlayer();
+  message('前回の対戦を続きから再開しました。「再戦」で最初から始められます。');
+  return true;
+}
+// A link that opens the same teams, order and AI settings.
+function shareLink(list,ai,startMode){
+  const base=location.protocol==='file:'?'https://stdll00.github.io/PokeBot/':location.origin+location.pathname;
+  const query=new URLSearchParams();
+  list.forEach((t,i)=>{
+    const key=i?'opponent':'team';
+    query.set(key,t.id);
+    if(t.id==='custom')query.set(key+'Data',b64(t.packed));
+    if(t.order)query.set(key+'Order',t.order);
+  });
+  if(ai==='combo')query.set('ai','combo');
+  if(startMode==='auto')query.set('mode','auto');
+  return base+'?'+query;
 }
 function readLog(){
   const labels={'-crit':'急所に当たった！','-supereffective':'効果は抜群！','-resisted':'効果はいまひとつ…','-immune':'効果がない！','-miss':'攻撃が外れた','-fail':'技が失敗した','-clearallboost':'能力変化が元に戻った'};
@@ -291,6 +347,7 @@ function playStep(){
       readLog();
       committed=[null,null];
       if(b.ended)playing=false;
+      persist();
     }catch(err){
       console.error(err);
       playing=false;
@@ -315,6 +372,7 @@ function changeMode(newMode){
   stop();mode=newMode;committed=[null,null];lastPlayer=0;
   playing=mode==='auto'&&!b.ended;
   nextPlayer();
+  persist();
 }
 function restart(){
   stop();
@@ -326,6 +384,7 @@ function restart(){
   appendLog('バトル開始','turnline');
   playing=mode==='auto';
   nextPlayer();readLog();
+  persist();
 }
 function showInfo(i,k){
   const p=b.sides[i].pokemon[k];
@@ -373,6 +432,8 @@ function drawSetup(){
       <div id="import-error" role="alert"></div>
       <button class="outline" data-do="import">この編成を読み込む</button>
     </details>
+    <div class="row"><button class="outline" data-do="share">共有リンクをコピー</button></div>
+    <input id="share-url" aria-label="共有リンク" readonly hidden>
     <div class="actions"><button data-do="close">キャンセル</button><button class="primary" data-do="apply">新しい対戦を開始 ${icon('arrow')}</button></div>`);
 }
 function help(){
@@ -381,7 +442,7 @@ function help(){
     <h3>上級AIの読み方</h3><p>両側の編成と盤面を参照し、候補の行動を別の乱数で1ターン先まで試します。プレイヤーが入力した行動は参照しません。対戦設定で、手動側のAI提案とCPUの強さを選べます。</p>
     <h3>連携→上級</h3><p>研究チームの初手は標準AIの定型連携を使い、次のターンから上級AIが判断します。SB02・SB04は2ターン目のシンプルビームまで連携を優先します。先発を変更した場合や定型連携のないチームは最初から上級です。</p>
     <h3>今回の編成</h3>${teams.map((t,i)=>`<p>${tag(i)} ${esc(t.title)}　${esc(t.hint||'技や持ち物は対戦チームの名前から確認できます。')}</p>`).join('')}
-    <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。リロードで対戦はリセットされます。</p>
+    <h3>ローカル動作</h3><p>SV レギュレーションH。計算はすべて端末内で行い、編成や対戦ログは送信しません。設定・編成・対戦はこの端末のブラウザーに保存され、再読み込みしても続きから再開します。「対戦設定」の「共有リンクをコピー」で、同じ編成と設定を開くリンクを作れます。</p>
     ${location.protocol==='file:'||typeof offlineHTML==='undefined'?'':`<button class="outline" data-do="offline">${icon('download')}オフライン版を保存</button>`}`);
 }
 // Produce a single local HTML file from the same static assets served by Pages.
@@ -424,6 +485,14 @@ function handle(key,d){
       catch(e){$('import-error').textContent=e.message;}
       return;
     case 'apply':apply();return;
+    case 'share':{
+      const url=shareLink(draft.teams,draft.levels[0]==='combo'||draft.advice==='combo'?'combo':'',draft.mode);
+      const field=$('share-url');
+      field.value=url;field.hidden=false;
+      Promise.resolve(globalThis.navigator?.clipboard?.writeText(url))
+        .then(()=>message('共有リンクをコピーしました。'),()=>message('下のリンクをコピーしてください。'));
+      return;
+    }
     case 'info':showInfo(i,k);return;
     case 'ready':handoff=false;break;
     case 'play':playing=!playing;schedule();break;
@@ -460,7 +529,7 @@ document.addEventListener('click',event=>{
   if(button&&!button.disabled)handle(button.dataset.do,button.dataset);
 });
 document.addEventListener('change',({target:t})=>{
-  if(t.dataset.level!=null){levels[+t.dataset.level]=t.value;return;}
+  if(t.dataset.level!=null){levels[+t.dataset.level]=t.value;persist();return;}
   if(t.id==='delay'){delay=Number(t.value);schedule();return;}
   if(t.id==='manual')draft.manual=+t.value;
   else if(t.id==='setmode')draft.mode=t.value;
@@ -472,4 +541,5 @@ document.addEventListener('change',({target:t})=>{
 });
 dialog.addEventListener('close',schedule);
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
-restart();
+if(!resume())restart();
+if(linkError)message(linkError);
