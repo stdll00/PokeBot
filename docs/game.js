@@ -491,12 +491,31 @@ function createArena(core,options={}) {
       return e.score;
     };
     const byScore=(a,c)=>c.score-a.score;
-    let list=[...entries.values()],done=0,total=list.length*replies.length+(keep+2)*replies.length*(each-1);
+    let list=[...entries.values()],done=0;
+    const near=forced?0:20;
+    let total=(list.length+near)*replies.length+(keep+2)*replies.length*(each-1);
     for(const e of list){
       for(const j of replies.keys()){roll(e,j,0);yield {done:++done,total};}
       rate(e);
     }
     list=list.filter(e=>e.score>-Infinity).sort(byScore);
+    // The first list holds few of the possible pairs. Keep one action of the
+    // two best and try others beside it, so that a good mix is not missed.
+    if(!forced){
+      for(const {pair} of list.slice(0,2))for(const k of free){
+        const beside=options.filter(p=>p[1-k].cmd===pair[1-k].cmd);
+        for(const p of candidates(s,pair,beside).slice(0,6)){
+          if(entries.has(order(p)))continue;
+          const e=add(p);
+          for(const j of replies.keys()){roll(e,j,0);yield {done:++done,total};}
+          rate(e);
+        }
+      }
+      list=[...entries.values()].filter(e=>e.score>-Infinity).sort(byScore);
+    }
+    if(chosen.length&&chosen.length<free.length){
+      for(const e of list)if(chosen.every(k=>e.pair[k].cmd===picks[k].cmd))e.tags.add('fit');
+    }
     const fit=list.find(e=>e.tags.has('fit'));
     for(const e of list)if(e!==fit)e.tags.delete('fit');
     list=list.filter((e,k)=>k<keep||e.tags.size);

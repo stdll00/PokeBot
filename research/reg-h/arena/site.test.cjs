@@ -144,8 +144,9 @@ test('AI suggestions keep the player\'s choice until one is tapped',async()=>{
   assert.equal(picks(run),mine);
   const html=els.orders.innerHTML;
   assert.match(html,/チームの連携/);
+  assert.match(html,/id="adviceorder"/);
   assert.match(html,/評価1位/);
-  assert.match(html,/ヒスイニューラの選択を残すなら/);
+  assert.match(html,/ヒスイニューラの選択を残すなら|ヒスイニューラは選択どおり/);
   assert.match(html,/相手の行動の予想/);
   assert.match(html,/勝率ではありません/);
   assert.doesNotMatch(html,/undefined|NaN|\[object/);
@@ -182,6 +183,8 @@ test('a whole battle can be played on suggestions, including replacements',async
     await advice(run);
     assert.doesNotMatch(els.orders.innerHTML,/undefined|NaN/);
     if(run('advised.result.forced'))forced++;
+    // This team has no scripted opening, so there is no order to choose.
+    assert.doesNotMatch(els.orders.innerHTML,/id="adviceorder"/);
     run(`handle('adopt',{k:0})`);
     run(`handle('commit',{})`);
     await new Promise(resolve=>setTimeout(resolve,50));

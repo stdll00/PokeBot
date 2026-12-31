@@ -43,6 +43,21 @@ test('the player\'s own choice is compared, whole or half',()=>{
   assert.ok(half.list.some(e=>e.tags.includes('fit')&&e.pair[0].cmd===own[0].cmd));
   b.destroy();
 });
+// Seen on the public site: Protect beside Brave Bird was the best pair, but it
+// was offered only after Protect had been picked by hand.
+test('the best pair is found without picking half of it first',()=>{
+  const teams=[{...team('J040'),order:'4312'},team('rain')],b=game.start(teams,[1,2,3,4]);
+  const [pelipper,archaludon]=b.p2.active;
+  pelipper.sethp(49);archaludon.sethp(127);
+  b.actions.terastallize(archaludon);
+  Object.assign(archaludon.boosts,{def:1,spa:1});
+  for(const a of b.p1.activeRequest.active)delete a.canTerastallize;
+  const protect=game.choices(b.p1).map(p=>p[0]).find(x=>x.id==='protect');
+  const best=picks=>game.order(finish(game.advise(b,0,teams,{picks})).list[0].pair);
+  assert.equal(best([protect,null]),'move protect, move bravebird 1');
+  assert.equal(best([null,null]),'move protect, move bravebird 1');
+  b.destroy();
+});
 test('suggestions do not see the real random stream or how long sleep and confusion last',()=>{
   const {teams,b}=started(['swift','sun'],1);
   const foe=b.p2.active.find(p=>p.hp),mine=b.p1.active.find(p=>p.hp);
